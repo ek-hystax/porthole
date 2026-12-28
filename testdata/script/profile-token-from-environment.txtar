@@ -1,0 +1,16 @@
+# Tokens from the file and the environment are used and never printed.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+chmod 600 config.yaml
+exec porthole profile show backend
+stdout '^github.token: \(set\)$'
+stdout '^jira.token: \(not set\)$'
+! stdout 'fake-'
+
+env JIRA_API_TOKEN=fake-jira-token
+exec porthole profile show backend
+stdout '^jira.token: \(set\)$'
+! stdout 'fake-'
+
+-- config.yaml --
+github: {token: fake-github-token}
+profiles: {backend: {repo: yourorg/backend}}

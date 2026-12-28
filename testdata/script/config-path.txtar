@@ -1,0 +1,22 @@
+# Without other settings, the file is in the user's config directory.
+[!windows] env HOME=$WORK/home
+[windows] env AppData=$WORK/home/.config
+exec porthole profile list
+stdout '^from-home$'
+
+# XDG_CONFIG_HOME moves the directory on macOS and Linux.
+[!windows] env XDG_CONFIG_HOME=$WORK/xdg
+[!windows] exec porthole profile list
+[!windows] stdout '^from-xdg$'
+
+# PORTHOLE_CONFIG moves the file on every system, and wins.
+env PORTHOLE_CONFIG=$WORK/custom.yaml
+exec porthole profile list
+stdout '^from-variable$'
+
+-- home/.config/porthole/config.yaml --
+profiles: {from-home: {repo: yourorg/backend}}
+-- xdg/porthole/config.yaml --
+profiles: {from-xdg: {repo: yourorg/backend}}
+-- custom.yaml --
+profiles: {from-variable: {repo: yourorg/backend}}

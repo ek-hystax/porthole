@@ -1,0 +1,9 @@
+# A file with only comments counts as empty and points at init.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+chmod 600 config.yaml
+exits 1 porthole profile show
+! stdout .
+stderr '^porthole: the config file .*config\.yaml is empty\. Run "porthole init" to fill it in$'
+
+-- config.yaml --
+# nothing here yet

@@ -1,0 +1,44 @@
+# The profile comes from a checkout and a linked worktree that git itself made.
+[!exec:git] skip
+env PORTHOLE_CONFIG=$WORK/config.yaml
+env GIT_CONFIG_NOSYSTEM=1
+env GIT_CONFIG_GLOBAL=$WORK/gitconfig
+chmod 600 config.yaml
+
+exec git init -q main
+cd main
+exec git remote add origin git@github.com:yourorg/backend.git
+exec git commit -q --allow-empty -m first
+exec git worktree add -q -b feature ../linked
+
+exec porthole profile show
+stdout '^profile: backend$'
+! stderr .
+exec porthole profile list
+stdout '^backend \(current\)$'
+stdout '^web$'
+
+cd ../linked
+exec porthole profile show
+stdout '^profile: backend$'
+exec porthole profile list
+stdout '^backend \(current\)$'
+
+# --profile wins over the checkout.
+exec porthole profile show --profile web
+stdout '^profile: web$'
+
+# Outside a checkout, the error says how to pick one.
+cd $WORK
+exits 1 porthole profile show
+! stdout .
+stderr '^porthole: not inside a git checkout\. Pick a profile with --profile NAME\. Profiles: backend, web$'
+
+-- gitconfig --
+[user]
+  name = Test
+  email = test@example.com
+-- config.yaml --
+profiles:
+  backend: {repo: yourorg/backend}
+  web: {repo: yourorg/web}
