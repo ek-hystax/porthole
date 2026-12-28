@@ -1,0 +1,8 @@
+/bin/
+/dist/
+/porthole
+/porthole.exe
+*.test
+*.out
+.DS_Store
+.idea/
