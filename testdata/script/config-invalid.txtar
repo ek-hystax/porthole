@@ -1,0 +1,20 @@
+# Every problem is reported in one run, by line, and no value is printed.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+chmod 600 config.yaml
+exits 1 porthole profile show backend
+! stdout .
+stderr '^porthole: cannot use the config file .*config\.yaml$'
+stderr '^config\.yaml:2: unknown key "tokn", expected one of: token, user$'
+stderr '^config\.yaml:7: "approval_threshold" must be a whole number$'
+stderr '^config\.yaml:8: unknown key "approvl"'
+! stderr 'fake-secret'
+
+-- config.yaml --
+github:
+  tokn: fake-secret-one
+profiles:
+  backend:
+    repo: yourorg/backend
+    # a comment moves the lines below it
+    approval_threshold: fake-secret-two
+    approvl: 2

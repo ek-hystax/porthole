@@ -1,0 +1,9 @@
+# With no config file, the error says where it should be and how to create it.
+env PORTHOLE_CONFIG=$WORK/none/config.yaml
+exits 1 porthole profile show
+! stdout .
+stderr '^porthole: there is no config file at .*config\.yaml\. Run "porthole init" to create it$'
+
+# The error uses the name the program was started as.
+exits 1 prt profile list
+stderr '^prt: there is no config file at .*Run "prt init"'

@@ -1,0 +1,16 @@
+# File modes do not say who can read a file on Windows.
+[windows] skip
+
+env PORTHOLE_CONFIG=$WORK/config.yaml
+chmod 644 config.yaml
+exec porthole profile list
+stdout '^backend$'
+stderr '^porthole: warning: other users on this machine can read .*config\.yaml.*chmod 600'
+
+chmod 600 config.yaml
+exec porthole profile list
+stdout '^backend$'
+! stderr .
+
+-- config.yaml --
+profiles: {backend: {repo: yourorg/backend}}

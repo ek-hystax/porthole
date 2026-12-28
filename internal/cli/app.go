@@ -20,6 +20,8 @@ type App struct {
 	Stdout io.Writer
 	Stderr io.Writer
 
+	// Dir is the current directory, or "" when it is not known.
+	Dir string
 	// Terminal says what the streams are connected to.
 	Terminal Terminal
 	// HTTP sends every request to GitHub and Jira.
@@ -43,7 +45,7 @@ type Terminal struct {
 // Run runs the command line in args and returns the exit code. args[0] is the
 // name the program was started as, like os.Args[0].
 func (a *App) Run(ctx context.Context, args []string) int {
-	root := newRootCmd(programName(args[0]))
+	root := newRootCmd(a, programName(args[0]))
 	root.SetArgs(args[1:])
 	root.SetIn(a.Stdin)
 	root.SetOut(a.Stdout)
