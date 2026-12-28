@@ -4,7 +4,7 @@ Porthole is a command-line tool that shows which pull requests need your attenti
 
 It ships as one binary for macOS, Linux and Windows. The command is `porthole`, with `prt` as a short alias.
 
-The project is at an early stage and nothing is released yet.
+The project is at an early stage. It is not usable yet and nothing is released.
 
 ## Licence
 

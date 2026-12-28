@@ -1,0 +1,47 @@
+version: "3"
+
+vars:
+  # The same version is in ci.yml and vuln.yml under .github/workflows.
+  # Dependabot updates none of them.
+  GOVULNCHECK: golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+tasks:
+  default:
+    desc: List the tasks
+    cmd: task --list
+    silent: true
+
+  check:
+    desc: Run every check and build, before pushing
+    cmds:
+      - task: lint
+      - task: test
+      - task: vuln
+      - task: build
+
+  fmt:
+    desc: Format the code and fix what the linters can fix
+    cmds:
+      - go mod tidy
+      - golangci-lint run --fix
+
+  lint:
+    desc: Check formatting, lint rules and go.mod
+    cmds:
+      - golangci-lint config verify
+      - golangci-lint run
+      - go mod tidy -diff
+
+  test:
+    desc: Run the tests, for example "task test -- -run TestVersion ./internal/cli"
+    cmd: go test {{.CLI_ARGS | default "./..."}}
+
+  vuln:
+    desc: Look for known vulnerabilities in code this project calls
+    cmd: go run {{.GOVULNCHECK}} ./...
+
+  build:
+    desc: Build the binary for this machine into ./bin
+    cmd: go build -trimpath -o bin/ .
+    env:
+      CGO_ENABLED: "0"

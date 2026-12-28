@@ -1,0 +1,121 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose # HTTP response bodies are closed
+    - depguard # import rules between packages
+    - errorlint # errors.Is and errors.As instead of == and type assertions
+    - exhaustive # a switch over an enum handles every value
+    - gosec # file permissions, weak crypto, unsafe TLS settings
+    - misspell # common typos in code and comments
+    - modernize # old Go idioms that have a newer form
+    - noctx # HTTP requests carry a context, so they can time out
+    - nolintlint # every nolint comment names a linter and gives a reason
+    - revive # naming and doc comments on exported names
+
+  settings:
+    depguard:
+      rules:
+        # If the review package moves, change the globs in both rules: a rule
+        # that matches no files reports nothing.
+        review:
+          list-mode: original # the deny list wins over the allow list
+          files:
+            - "**/internal/review/**"
+            - "!$test"
+          # Everything not listed here is denied, including the rest of the
+          # standard library and Porthole's other packages. Add a package when a
+          # rule needs it and it opens no file, connection or process. A
+          # trailing $ means this package only, not the ones below it.
+          allow:
+            - cmp$
+            - errors$
+            - fmt$
+            - maps$
+            - net/url$
+            - regexp$
+            - slices$
+            - strconv$
+            - strings$
+            - time$
+            - unicode$
+            - unicode/utf8$
+          deny: # these would be denied anyway, the entries add the reason
+            - pkg: net$
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: net/http
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: net/rpc
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: net/smtp
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: net/textproto
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: crypto/tls
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: log/syslog
+              desc: the review package makes no network calls, put this in a service package
+            - pkg: os
+              desc: the review package reads no files or environment and starts no processes
+            - pkg: io/ioutil
+              desc: the review package reads no files
+            - pkg: path/filepath
+              desc: the review package reads no files
+            - pkg: syscall
+              desc: the review package makes no system calls
+        # Tests of the review package may read testdata, so they get the whole
+        # standard library except the network. Porthole's other packages stay
+        # denied, because they are not on the allow list.
+        review-tests:
+          list-mode: original
+          files:
+            - "**/internal/review/**_test.go"
+          allow:
+            - $gostd
+            - github.com/ek-hystax/porthole/internal/review
+            - github.com/google/go-cmp/cmp
+          deny:
+            - pkg: net$
+              desc: tests of the review package make no network calls
+            - pkg: net/http
+              desc: tests of the review package make no network calls
+            - pkg: net/rpc
+              desc: tests of the review package make no network calls
+            - pkg: net/smtp
+              desc: tests of the review package make no network calls
+            - pkg: net/textproto
+              desc: tests of the review package make no network calls
+            - pkg: crypto/tls
+              desc: tests of the review package make no network calls
+    exhaustive:
+      default-signifies-exhaustive: true
+    gosec:
+      excludes:
+        - G304 # reading a file whose path is a variable is this tool's job
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+  exclusions:
+    presets:
+      - std-error-handling # unchecked Close, Flush and Fprint errors
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - noctx
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ek-hystax/porthole
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false # one line can break two rules, show both
