@@ -1,0 +1,89 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "limit": 30,
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "involves:@me is:open -is:draft -author:@me sort:created-asc repo:yourorg/backend type:pr"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "pageInfo": {
+            "hasNextPage": false
+          },
+          "nodes": [
+            {
+              "number": 101,
+              "title": "Ready",
+              "url": "https://github.com/yourorg/backend/pull/101",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-02T09:00:00Z",
+              "headRefName": "branch-101",
+              "headRefOid": "0000000000000000000000000000000000000065",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "your-login"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

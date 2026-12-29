@@ -47,6 +47,8 @@ type machine struct {
 	gh map[string]string
 	// http answers requests. When it is nil, a request fails the test.
 	http http.RoundTripper
+	// now is the time on the clock. When it is zero, the clock is the real one.
+	now time.Time
 }
 
 // newMachine writes config as the only config file. The current directory is
@@ -109,13 +111,17 @@ func (m *machine) run(t *testing.T, args ...string) result {
 	if transport == nil {
 		transport = replay.New(t, t.TempDir())
 	}
+	now := time.Now
+	if !m.now.IsZero() {
+		now = func() time.Time { return m.now }
+	}
 	app := cli.App{
 		Stdin:  strings.NewReader(""),
 		Stdout: &stdout,
 		Stderr: &stderr,
 		Dir:    m.dir,
 		HTTP:   transport,
-		Now:    time.Now,
+		Now:    now,
 		Getenv: func(name string) string { return m.env[name] },
 		GHToken: func(_ context.Context, user string) (string, error) {
 			if m.gh == nil {

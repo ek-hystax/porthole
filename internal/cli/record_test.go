@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -21,7 +22,7 @@ import (
 // testdata/recordings. It only reads from GitHub, as the account that is active
 // in gh:
 //
-//	go test -tags record -run TestRecord -count=1 ./internal/cli
+//	go test -tags record -run '^TestRecord$' -count=1 ./internal/cli
 //
 // Look at the changed files before you commit them.
 func TestRecord(t *testing.T) {
@@ -33,6 +34,32 @@ func TestRecord(t *testing.T) {
 		t.Fatalf("the command failed: %s", got.stderr)
 	}
 	if err := recorder.Save(filepath.Join("testdata", "recordings", "profile-show")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestRecordTodo records "todo --json" for a real repo, given as owner/name:
+//
+//	PORTHOLE_RECORD_REPO=owner/name go test -tags record -run TestRecordTodo -count=1 ./internal/cli
+//
+// It shows whether GitHub still accepts the query. The recordings that the tests
+// use are written by hand, because no real repo has every case. This one has the
+// real numbers and times of PRs, so it is not meant to be committed when the
+// repo is private.
+func TestRecordTodo(t *testing.T) {
+	repo := os.Getenv("PORTHOLE_RECORD_REPO")
+	owner, name, ok := strings.Cut(repo, "/")
+	if !ok {
+		t.Skip("PORTHOLE_RECORD_REPO is not set to owner/name")
+	}
+	recorder := replay.NewRecorder(ghAPI{}, map[string]string{repo: "yourorg/backend", owner: "yourorg", name: "backend"},
+		"involves", "me", "is", "open", "draft", "-is", "-author", "sort", "created-asc", "repo", "type", "pr")
+	m := newMachine(t, "github: {token: fake-config-token}\nprofiles: {backend: {repo: "+repo+"}}\n")
+	m.http = recorder
+	if got := m.run(t, "todo", "--json", "--include-drafts", "--profile", "backend"); got.code != 0 {
+		t.Fatalf("the command failed: %s", got.stderr)
+	}
+	if err := recorder.Save(filepath.Join("testdata", "recordings", "todo-real")); err != nil {
 		t.Fatal(err)
 	}
 }

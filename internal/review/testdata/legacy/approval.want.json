@@ -1,0 +1,432 @@
+[
+  {
+    "name": "no reviews",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "requested and not reviewed",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "someone else is requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "approval of the head commit",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "approval of an older commit",
+    "approvers": [],
+    "staleApprovers": [
+      "ann"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "approval of a commit that is gone",
+    "approvers": [],
+    "staleApprovers": [
+      "ann"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a later comment cancels an approval",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a comment before an approval changes nothing",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a dismissed approval",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "changes requested, then approved",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "approved, then changes requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "ann"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "changes requested, then a comment",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "changes requested on an older commit still count",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "ann"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "changes requested beside enough approvals",
+    "approvers": [
+      "ann",
+      "bob"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "cid"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "the latest review comes first in the list",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "two reviews at the same time, the later in the list counts",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "ann"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "reviewers are listed by name, capitals first",
+    "approvers": [
+      "Zoe",
+      "ann",
+      "bob"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "the author's own review does not count",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a review of a deleted account counts",
+    "approvers": [
+      ""
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "reviews of deleted accounts count as one reviewer",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      ""
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a draft review does not cancel an approval",
+    "approvers": [
+      "me"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "only a draft review",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "fresh and stale approvals",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [
+      "bob"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 met by fresh approvals",
+    "approvers": [
+      "ann",
+      "bob"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 met only with a stale approval",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [
+      "bob"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 met by stale approvals alone",
+    "approvers": [],
+    "staleApprovers": [
+      "ann",
+      "bob"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 with one fresh approval",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 with one stale approval",
+    "approvers": [],
+    "staleApprovers": [
+      "ann"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "threshold 2 met with a stale approval beside changes requested",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [
+      "bob"
+    ],
+    "changesRequestedBy": [
+      "cid"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "reviewed by me, nothing new since",
+    "approvers": [
+      "me"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T11:00:00Z"
+  },
+  {
+    "name": "reviewed by me, updated since",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "reviewed by me and updated at the same moment",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "reviewed by me twice",
+    "approvers": [
+      "me"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T12:00:00Z"
+  },
+  {
+    "name": "requested again after my review",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "me"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "a PR by an app, changes requested by a person with its name",
+    "approvers": [
+      "ann",
+      "bob"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "some-app"
+    ],
+    "verdict": "awaiting",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a PR by an app, approved by a person with its name",
+    "approvers": [
+      "some-app"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  }
+]

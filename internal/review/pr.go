@@ -1,0 +1,88 @@
+package review
+
+import (
+	"slices"
+	"time"
+)
+
+// PR is a pull request and what is known about its review.
+type PR struct {
+	Number    int
+	Title     string
+	URL       string
+	Branch    string
+	Author    string // a login, or empty when the account is deleted
+	ByApp     bool   // the author is an app and not a person
+	Draft     bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	Head      string   // the ID of the newest commit
+	Reviews   []Review // in the order the code host lists them
+	// MoreReviews says that the code host has more reviews than are in Reviews.
+	MoreReviews bool
+	Requested   []Reviewer // whose review is asked for
+}
+
+// Reviewer is someone whose review is asked for.
+type Reviewer struct {
+	Login string
+}
+
+// Review is one review of a PR.
+type Review struct {
+	ID          string
+	Author      string // a login, or empty when the account is deleted
+	State       State
+	SubmittedAt time.Time // zero while the review is a draft
+	Commit      string    // the ID of the commit it is about, or empty when that is gone
+}
+
+// State is what a review says.
+type State string
+
+// The states of a review.
+const (
+	Approved         State = "approved"
+	ChangesRequested State = "changes_requested"
+	Commented        State = "commented"
+	Dismissed        State = "dismissed"
+	Pending          State = "pending" // a draft that only its author sees
+)
+
+// IsRequested says whether the review of this person is asked for by name.
+func (pr PR) IsRequested(login string) bool {
+	return slices.Contains(pr.Requested, Reviewer{Login: login})
+}
+
+// IsReviewer says whether this person has reviewed the PR or is asked to. A
+// draft review counts.
+func (pr PR) IsReviewer(login string) bool {
+	_, reviewed := pr.reviewBy(login)
+	return reviewed || pr.IsRequested(login)
+}
+
+// WaitingSince says since when the PR waits for this person: since its last
+// change, or since their own review when nothing changed after it, or since it
+// was opened when they have not reviewed it. When the review was asked for is not
+// known here.
+func (pr PR) WaitingSince(login string) time.Time {
+	last, reviewed := pr.reviewBy(login)
+	switch {
+	case !reviewed || last.SubmittedAt.IsZero():
+		return pr.CreatedAt
+	case pr.UpdatedAt.After(last.SubmittedAt):
+		return pr.UpdatedAt
+	}
+	return last.SubmittedAt
+}
+
+// reviewBy returns the last review of a person in the list, drafts included. The
+// approval rules go by the time of a review instead, which a draft does not have.
+func (pr PR) reviewBy(login string) (Review, bool) {
+	for _, r := range slices.Backward(pr.Reviews) {
+		if r.Author == login {
+			return r, true
+		}
+	}
+	return Review{}, false
+}

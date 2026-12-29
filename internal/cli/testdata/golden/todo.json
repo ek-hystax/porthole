@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "command": "todo",
+  "generatedAt": "2026-12-29T12:00:00Z",
+  "repo": "yourorg/backend",
+  "viewer": "your-login",
+  "prs": [
+    {
+      "number": 101,
+      "url": "https://github.com/yourorg/backend/pull/101",
+      "title": "Requested from me and from a team",
+      "branch": "branch-101",
+      "author": "ann",
+      "isDraft": false,
+      "createdAt": "2026-12-01T09:00:00Z",
+      "updatedAt": "2026-12-02T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000000065",
+      "reviews": [],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": true
+    },
+    {
+      "number": 102,
+      "url": "https://github.com/yourorg/backend/pull/102",
+      "title": "Opened in the same second as 103",
+      "branch": "branch-102",
+      "author": "bob",
+      "isDraft": false,
+      "createdAt": "2026-12-03T09:00:00Z",
+      "updatedAt": "2026-12-06T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000000066",
+      "reviews": [
+        {
+          "id": "review-4",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-04T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000000001"
+        },
+        {
+          "id": "review-5",
+          "author": "your-login",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-05T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000000066"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "your-login"
+        ],
+        "staleApprovers": [
+          "cid"
+        ],
+        "changesRequestedBy": [],
+        "decision": "approved_stale"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": false
+    },
+    {
+      "number": 103,
+      "url": "https://github.com/yourorg/backend/pull/103",
+      "title": "My comment cancelled my approval",
+      "branch": "branch-103",
+      "author": "ann",
+      "isDraft": false,
+      "createdAt": "2026-12-03T09:00:00Z",
+      "updatedAt": "2026-12-05T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000000067",
+      "reviews": [
+        {
+          "id": "review-1",
+          "author": "your-login",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-04T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000000067"
+        },
+        {
+          "id": "review-2",
+          "author": "your-login",
+          "state": "COMMENTED",
+          "submittedAt": "2026-12-04T10:00:00Z",
+          "commitOid": "0000000000000000000000000000000000000067"
+        },
+        {
+          "id": "review-3",
+          "author": "ann",
+          "state": "COMMENTED",
+          "submittedAt": "2026-12-04T11:00:00Z",
+          "commitOid": "0000000000000000000000000000000000000067"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": false
+    },
+    {
+      "number": 104,
+      "url": "https://github.com/yourorg/backend/pull/104",
+      "title": "Opened by an app",
+      "branch": "branch-104",
+      "author": "app/some-app",
+      "isDraft": false,
+      "createdAt": "2026-12-04T09:00:00Z",
+      "updatedAt": "2026-12-04T09:30:00Z",
+      "headOid": "0000000000000000000000000000000000000068",
+      "reviews": [
+        {
+          "id": "review-6",
+          "author": "some-app",
+          "state": "COMMENTED",
+          "submittedAt": "2026-12-04T09:10:00Z",
+          "commitOid": "0000000000000000000000000000000000000068"
+        },
+        {
+          "id": "review-7",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-04T09:20:00Z",
+          "commitOid": "0000000000000000000000000000000000000068"
+        },
+        {
+          "id": "review-8",
+          "author": "bob",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-04T09:30:00Z",
+          "commitOid": "0000000000000000000000000000000000000068"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "bob",
+          "cid"
+        ],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "approved"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": true
+    },
+    {
+      "number": 106,
+      "url": "https://github.com/yourorg/backend/pull/106",
+      "title": "Quotes \" and <b>tags</b> & an emoji 🚢",
+      "branch": "branch-106",
+      "author": "ann",
+      "isDraft": false,
+      "createdAt": "2026-12-06T09:00:00Z",
+      "updatedAt": "2026-12-06T10:00:00Z",
+      "headOid": "000000000000000000000000000000000000006a",
+      "reviews": [
+        {
+          "id": "review-10",
+          "author": "",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-06T09:30:00Z",
+          "commitOid": "000000000000000000000000000000000000006a"
+        },
+        {
+          "id": "review-11",
+          "author": "bob",
+          "state": "CHANGES_REQUESTED",
+          "submittedAt": "2026-12-06T10:00:00Z",
+          "commitOid": ""
+        },
+        {
+          "id": "review-12",
+          "author": "your-login",
+          "state": "PENDING",
+          "submittedAt": null,
+          "commitOid": "000000000000000000000000000000000000006a"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          ""
+        ],
+        "staleApprovers": [],
+        "changesRequestedBy": [
+          "bob"
+        ],
+        "decision": "awaiting"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": false
+    },
+    {
+      "number": 107,
+      "url": "https://github.com/yourorg/backend/pull/107",
+      "title": "Opened by a deleted account",
+      "branch": "branch-107",
+      "author": "app/",
+      "isDraft": false,
+      "createdAt": "2026-12-07T09:00:00Z",
+      "updatedAt": "2026-12-07T10:00:00Z",
+      "headOid": "000000000000000000000000000000000000006b",
+      "reviews": [],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "requestedFromMe": true
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "limit": 30,
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "involves:@me is:open -is:draft -author:@me sort:created-asc repo:yourorg/backend type:pr"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "pageInfo": {
+            "hasNextPage": false
+          },
+          "nodes": [
+            {
+              "number": 101,
+              "title": "Requested from me and from a team",
+              "url": "https://github.com/yourorg/backend/pull/101",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-02T09:00:00Z",
+              "headRefName": "branch-101",
+              "headRefOid": "0000000000000000000000000000000000000065",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "bob"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {
+                      "login": "your-login"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {}
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": []
+              }
+            },
+            {
+              "number": 103,
+              "title": "My comment cancelled my approval",
+              "url": "https://github.com/yourorg/backend/pull/103",
+              "isDraft": false,
+              "createdAt": "2026-12-03T09:00:00Z",
+              "updatedAt": "2026-12-05T09:00:00Z",
+              "headRefName": "branch-103",
+              "headRefOid": "0000000000000000000000000000000000000067",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": []
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-1",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-04T09:00:00Z",
+                    "author": {
+                      "login": "your-login"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000067"
+                    }
+                  },
+                  {
+                    "id": "review-2",
+                    "state": "COMMENTED",
+                    "submittedAt": "2026-12-04T10:00:00Z",
+                    "author": {
+                      "login": "your-login"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000067"
+                    }
+                  },
+                  {
+                    "id": "review-3",
+                    "state": "COMMENTED",
+                    "submittedAt": "2026-12-04T11:00:00Z",
+                    "author": {
+                      "login": "ann"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000067"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 102,
+              "title": "Opened in the same second as 103",
+              "url": "https://github.com/yourorg/backend/pull/102",
+              "isDraft": false,
+              "createdAt": "2026-12-03T09:00:00Z",
+              "updatedAt": "2026-12-06T09:00:00Z",
+              "headRefName": "branch-102",
+              "headRefOid": "0000000000000000000000000000000000000066",
+              "author": {
+                "__typename": "User",
+                "login": "bob"
+              },
+              "reviewRequests": {
+                "nodes": []
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-4",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-04T09:00:00Z",
+                    "author": {
+                      "login": "cid"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000001"
+                    }
+                  },
+                  {
+                    "id": "review-5",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-05T09:00:00Z",
+                    "author": {
+                      "login": "your-login"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000066"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 104,
+              "title": "Opened by an app",
+              "url": "https://github.com/yourorg/backend/pull/104",
+              "isDraft": false,
+              "createdAt": "2026-12-04T09:00:00Z",
+              "updatedAt": "2026-12-04T09:30:00Z",
+              "headRefName": "branch-104",
+              "headRefOid": "0000000000000000000000000000000000000068",
+              "author": {
+                "__typename": "Bot",
+                "login": "some-app"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "your-login"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-6",
+                    "state": "COMMENTED",
+                    "submittedAt": "2026-12-04T09:10:00Z",
+                    "author": {
+                      "login": "some-app"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000068"
+                    }
+                  },
+                  {
+                    "id": "review-7",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-04T09:20:00Z",
+                    "author": {
+                      "login": "cid"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000068"
+                    }
+                  },
+                  {
+                    "id": "review-8",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-04T09:30:00Z",
+                    "author": {
+                      "login": "bob"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000068"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 105,
+              "title": "I am only mentioned here",
+              "url": "https://github.com/yourorg/backend/pull/105",
+              "isDraft": false,
+              "createdAt": "2026-12-05T09:00:00Z",
+              "updatedAt": "2026-12-05T10:00:00Z",
+              "headRefName": "branch-105",
+              "headRefOid": "0000000000000000000000000000000000000069",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "cid"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-9",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-05T10:00:00Z",
+                    "author": {
+                      "login": "bob"
+                    },
+                    "commit": {
+                      "oid": "0000000000000000000000000000000000000069"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 106,
+              "title": "Quotes \" and <b>tags</b> & an emoji 🚢",
+              "url": "https://github.com/yourorg/backend/pull/106",
+              "isDraft": false,
+              "createdAt": "2026-12-06T09:00:00Z",
+              "updatedAt": "2026-12-06T10:00:00Z",
+              "headRefName": "branch-106",
+              "headRefOid": "000000000000000000000000000000000000006a",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": []
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-10",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-06T09:30:00Z",
+                    "author": null,
+                    "commit": {
+                      "oid": "000000000000000000000000000000000000006a"
+                    }
+                  },
+                  {
+                    "id": "review-11",
+                    "state": "CHANGES_REQUESTED",
+                    "submittedAt": "2026-12-06T10:00:00Z",
+                    "author": {
+                      "login": "bob"
+                    },
+                    "commit": null
+                  },
+                  {
+                    "id": "review-12",
+                    "state": "PENDING",
+                    "submittedAt": null,
+                    "author": {
+                      "login": "your-login"
+                    },
+                    "commit": {
+                      "oid": "000000000000000000000000000000000000006a"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 107,
+              "title": "Opened by a deleted account",
+              "url": "https://github.com/yourorg/backend/pull/107",
+              "isDraft": false,
+              "createdAt": "2026-12-07T09:00:00Z",
+              "updatedAt": "2026-12-07T10:00:00Z",
+              "headRefName": "branch-107",
+              "headRefOid": "000000000000000000000000000000000000006b",
+              "author": null,
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "your-login"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

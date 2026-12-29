@@ -139,6 +139,33 @@ func TestRecorderReplacesWhatIdentifiesPeopleAndProjects(t *testing.T) {
 	}
 }
 
+// The program prints the link and the branch of a PR, so a recording has to have
+// ones that look real.
+func TestRecorderKeepsTheFormOfLinksAndBranches(t *testing.T) {
+	t.Parallel()
+	got, err := record(t, `{"data":{"search":[
+		{"url":"https://github.com/realorg/realrepo/pull/7","headRefName":"real/branch"},
+		{"url":"https://github.com/realorg/realrepo/pull/7#discussion_r987654321"},
+		{"url":"https://github.com/another-real/project/pull/8","headRefName":"real/other"}
+	]}}`, realRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{
+		`"url": "https://github.com/yourorg/backend/pull/7"`, `"headRefName": "branch-1"`, `"headRefName": "branch-2"`,
+	} {
+		if !strings.Contains(got, text) {
+			t.Errorf("the recording lacks %s:\n%s", text, got)
+		}
+	}
+	// A repo without a made-up name and a link to a comment say too much.
+	for _, text := range []string{"real", "987654321"} {
+		if strings.Contains(got, text) {
+			t.Errorf("the recording holds %q:\n%s", text, got)
+		}
+	}
+}
+
 // A login seen in one answer is replaced in the next request, so that the
 // recordings still fit together.
 func TestRecorderKeepsLaterRequestsInStep(t *testing.T) {
