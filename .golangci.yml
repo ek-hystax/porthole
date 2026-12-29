@@ -2,7 +2,9 @@ version: "2"
 
 run:
   build-tags:
-    - record # so that the test that makes recordings is checked too
+    # So that the tests behind these tags are checked too.
+    - record
+    - parity
 
 linters:
   default: standard # errcheck, govet, ineffassign, staticcheck, unused
