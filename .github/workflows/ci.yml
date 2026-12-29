@@ -35,6 +35,13 @@ jobs:
       - run: go test ./...
       - if: matrix.os == 'ubuntu-latest'
         run: go test -race ./...
+      # The same check is in Taskfile.yml. Only the package's own tests count, so
+      # that a command's tests cannot hide a rule without a test.
+      - name: The tests of the review package cover at least 95% of it
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          go test -coverprofile=review.out ./internal/review
+          go tool cover -func=review.out | awk '/^total:/ { print; found = 1; if ($3 + 0 < 95) exit 1 } END { if (!found) exit 1 }'
       - run: go build -trimpath -o bin/ .
         env:
           CGO_ENABLED: "0"

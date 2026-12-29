@@ -258,15 +258,18 @@ var kept = map[string]bool{
 	"conclusion": true,
 }
 
-// kinds says what to call the values of a field. Other text becomes "text-1".
+// kinds says what to call the values of a field. Other text becomes "text-1",
+// except for the link of a PR in a repo that has a made-up name.
 var kinds = map[string]string{
-	"login": "user-",
-	"title": "PR title ",
+	"login":       "user-",
+	"title":       "PR title ",
+	"headRefName": "branch-",
 }
 
 var (
 	timePattern   = regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$`)
 	commitPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	prLinkPattern = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)(/pull/\d+)$`)
 )
 
 // answer scrubs a response body. The errors of a GraphQL answer have a path of
@@ -364,6 +367,11 @@ func (s *scrubber) answerText(field, text string) string {
 	}
 	if name, ok := s.names[text]; ok {
 		return name
+	}
+	if link := prLinkPattern.FindStringSubmatch(text); link != nil {
+		if repo, ok := s.names[link[1]]; ok {
+			return "https://github.com/" + repo + link[2]
+		}
 	}
 	fake, ok := s.fakes[text]
 	if !ok {

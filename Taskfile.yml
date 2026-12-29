@@ -16,6 +16,7 @@ tasks:
     cmds:
       - task: lint
       - task: test
+      - task: cover
       - task: vuln
       - task: build
 
@@ -35,6 +36,14 @@ tasks:
   test:
     desc: Run the tests, for example "task test -- -run TestVersion ./internal/cli"
     cmd: go test {{.CLI_ARGS | default "./..."}}
+
+  # The same check is in ci.yml. It needs awk, so Windows leaves it to CI.
+  cover:
+    desc: Check that the tests of the review package cover at least 95% of it
+    platforms: [linux, darwin]
+    cmds:
+      - go test -coverprofile=review.out ./internal/review
+      - go tool cover -func=review.out | awk '/^total:/ { print; found = 1; if ($3 + 0 < 95) exit 1 } END { if (!found) exit 1 }'
 
   vuln:
     desc: Look for known vulnerabilities in code this project calls

@@ -1,0 +1,176 @@
+package cli
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/ek-hystax/porthole/internal/config"
+	"github.com/ek-hystax/porthole/internal/review"
+)
+
+// searchLimit is how many PRs one search returns. gh-pr-tools gets this many,
+// because it is the default of "gh pr list".
+const searchLimit = 30
+
+func newTodoCmd(app *App) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "todo",
+		Short: "List the open PRs that wait for your review",
+		Long:  "List the open PRs that you are asked to review or have reviewed, oldest first, with those you already approved. For now it prints only JSON.",
+		Args: func(cmd *cobra.Command, args []string) error {
+			if err := checkTodoFlags(cmd); err != nil {
+				return err
+			}
+			return cobra.NoArgs(cmd, args)
+		},
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			file, err := app.loadConfig(cmd)
+			if err != nil {
+				return err
+			}
+			profile, err := app.pickProfile(cmd, file)
+			if err != nil {
+				return err
+			}
+			settings := profile.Settings(config.Flags{IncludeDrafts: boolFlag(cmd, "include-drafts")}, app.Getenv)
+			report, err := app.loadTodo(cmd.Context(), settings)
+			if err != nil {
+				return err
+			}
+			if report.more {
+				app.warn(cmd, "more than %d open PRs involve you. Only the %[1]d oldest are looked at, so newer ones may be missing", searchLimit)
+			}
+			if len(report.moreReviews) > 0 {
+				app.warn(cmd, "only the first 100 reviews of a PR are looked at, and these have more: %s. Their approvals may be wrong, and one that you reviewed may be missing", strings.Join(report.moreReviews, ", "))
+			}
+			return printTodoJSON(app.Stdout, report)
+		},
+	}
+	flags := cmd.Flags()
+	flags.Bool("json", false, "print one JSON document")
+	flags.BoolP("include-drafts", "d", false, "list draft PRs too")
+	// These are for the table. They are here to be refused beside --json, and
+	// hidden until there is a table.
+	flags.BoolP("long", "l", false, "show more columns")
+	flags.BoolP("short-links", "s", false, "show PR numbers and ticket keys in place of links")
+	flags.BoolP("short-labels", "S", false, "shorten the states of review threads")
+	flags.StringP("watch", "w", "", "refresh the table every `INTERVAL`")
+	flags.Lookup("watch").NoOptDefVal = "5m"
+	for _, name := range tableFlags {
+		flags.Lookup(name).Hidden = true
+	}
+	return cmd
+}
+
+// tableFlags are the flags that --json cannot be combined with.
+var tableFlags = []string{"long", "short-links", "short-labels", "watch"}
+
+func checkTodoFlags(cmd *cobra.Command) error {
+	if asJSON, _ := cmd.Flags().GetBool("json"); !asJSON {
+		return errors.New("todo cannot print its table yet. Add --json to get the list as JSON")
+	}
+	var conflicts []string
+	for _, name := range tableFlags {
+		// --long=false asks for nothing.
+		if flag := cmd.Flag(name); flag.Changed && (flag.Value.Type() != "bool" || flag.Value.String() == "true") {
+			conflicts = append(conflicts, "--"+name)
+		}
+	}
+	if len(conflicts) > 0 {
+		return fmt.Errorf("--json cannot be combined with %s", strings.Join(conflicts, ", "))
+	}
+	return nil
+}
+
+// boolFlag returns the value of a flag, or nil when it was not given.
+func boolFlag(cmd *cobra.Command, name string) *bool {
+	flag := cmd.Flag(name)
+	if !flag.Changed {
+		return nil
+	}
+	return new(flag.Value.String() == "true")
+}
+
+// todoReport is what todo prints.
+type todoReport struct {
+	loadedAt  time.Time
+	repo      string
+	viewer    string // the login of the user
+	threshold int
+	prs       []review.PR // oldest first
+	more      bool        // GitHub has more PRs than were looked at
+	// moreReviews names the PRs, such as "#7", that have more reviews than were
+	// looked at. They need not be in prs, because the user's own review can be one
+	// of those that are missing.
+	moreReviews []string
+}
+
+// loadTodo finds the open PRs that the user reviews.
+func (a *App) loadTodo(ctx context.Context, s config.Settings) (todoReport, error) {
+	client, err := a.connectGitHub(ctx, &s)
+	if err != nil {
+		return todoReport{}, err
+	}
+	drafts := "-is:draft "
+	if s.IncludeDrafts {
+		drafts = ""
+	}
+	// The search of gh-pr-tools. It also finds PRs that only mention the user, or
+	// are assigned to them. The rule below drops those.
+	found, err := client.SearchPRs(ctx, s.Repo, "involves:@me is:open "+drafts+"-author:@me sort:created-asc", searchLimit)
+	if err != nil {
+		return todoReport{}, err
+	}
+	// GitHub searched as the owner of the token. The rule has to ask about the same
+	// person, or it drops PRs that wait for them.
+	viewer := found.Viewer
+	if s.Username != "" && !strings.EqualFold(s.Username, viewer) {
+		return todoReport{}, fmt.Errorf(`%s belongs to %s, but the username of the profile is %s. Use a token of %[3]s, or correct "username"`,
+			tokenName(s.GitHubTokenSource), viewer, s.Username)
+	}
+	var moreReviews []string
+	for _, pr := range found.PRs {
+		if pr.MoreReviews {
+			moreReviews = append(moreReviews, fmt.Sprintf("#%d", pr.Number))
+		}
+	}
+	prs := slices.DeleteFunc(found.PRs, func(pr review.PR) bool { return !pr.IsReviewer(viewer) })
+	slices.SortFunc(prs, func(a, b review.PR) int {
+		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.Number, b.Number))
+	})
+	return todoReport{
+		loadedAt:  a.Now(),
+		repo:      s.Repo,
+		viewer:    viewer,
+		threshold: s.ApprovalThreshold,
+		prs:       prs,
+		more:      found.More,
+
+		moreReviews: moreReviews,
+	}, nil
+}
+
+func printTodoJSON(w io.Writer, report todoReport) error {
+	document := todoDocument{
+		SchemaVersion: schemaVersion,
+		Command:       "todo",
+		GeneratedAt:   report.loadedAt.UTC().Truncate(time.Second),
+		Repo:          report.repo,
+		Viewer:        report.viewer,
+	}
+	for _, pr := range report.prs {
+		document.PRs = append(document.PRs, todoPRJSON{
+			prJSON:          newPRJSON(pr, report.threshold),
+			RequestedFromMe: pr.IsRequested(report.viewer),
+		})
+	}
+	return writeJSON(w, document)
+}

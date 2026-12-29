@@ -6,3 +6,6 @@
 *.out
 .DS_Store
 .idea/
+
+# Made by TestRecordTodo from a repo that may be private.
+/internal/cli/testdata/recordings/todo-real/
