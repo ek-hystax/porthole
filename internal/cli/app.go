@@ -31,7 +31,8 @@ type App struct {
 	// Getenv returns an environment variable, or "" when it is not set.
 	Getenv func(string) string
 	// GHToken asks the gh command for the token of a GitHub account. An empty
-	// user means the account that is active in gh.
+	// user means the account that is active in gh. The error is github.ErrNoGH or
+	// github.ErrNoGHLogin when gh has no token to give.
 	GHToken func(ctx context.Context, user string) (string, error)
 }
 

@@ -3,6 +3,7 @@ env PORTHOLE_CONFIG=$WORK/config.yaml
 chmod 600 config.yaml
 exec porthole profile show backend
 stdout '^github.token: \(set\)$'
+stdout '^github.token_source: config$'
 stdout '^jira.token: \(not set\)$'
 ! stdout 'fake-'
 
@@ -11,6 +12,11 @@ exec porthole profile show backend
 stdout '^jira.token: \(set\)$'
 ! stdout 'fake-'
 
+env GH_TOKEN=fake-env-token
+exec porthole profile show backend
+stdout '^github.token_source: environment$'
+! stdout 'fake-'
+
 -- config.yaml --
 github: {token: fake-github-token}
-profiles: {backend: {repo: yourorg/backend}}
+profiles: {backend: {repo: yourorg/backend, username: your-login}}

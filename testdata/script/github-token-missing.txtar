@@ -1,0 +1,13 @@
+# With no token anywhere, the error lists the three places.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+chmod 600 config.yaml
+exits 1 porthole profile show backend
+stderr '^porthole: no GitHub token found\. Porthole looked in three places:$'
+stderr '^- the environment variables GH_TOKEN and GITHUB_TOKEN$'
+stderr '^- "token" in the "github" block of the config file$'
+stderr '^- gh, which is not logged in to github\.com$'
+stdout '^github\.login: \(unknown\)$'
+stdout '^github\.token_source: \(not set\)$'
+
+-- config.yaml --
+profiles: {backend: {repo: yourorg/backend}}
