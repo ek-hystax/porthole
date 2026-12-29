@@ -37,6 +37,20 @@ tasks:
     desc: Run the tests, for example "task test -- -run TestVersion ./internal/cli"
     cmd: go test {{.CLI_ARGS | default "./..."}}
 
+  # Not a part of "check": it needs gh-pr-tools, a real profile and the network.
+  # The README says how to prepare it.
+  parity:
+    desc: Compare the ported commands with gh-pr-tools on a live repo, for the profile in PORTHOLE_PARITY_PROFILE
+    requires:
+      vars: [PORTHOLE_PARITY_PROFILE]
+    # "requires" lets an empty value pass, and the test would skip and look fine.
+    preconditions:
+      - sh: test -n "$PORTHOLE_PARITY_PROFILE"
+        msg: PORTHOLE_PARITY_PROFILE is empty. Set it to the name of a profile
+    cmd: go test -tags parity -run '^TestParity$' -count=1 -v ./internal/parity
+    env:
+      PORTHOLE_PARITY_PROFILE: "{{.PORTHOLE_PARITY_PROFILE}}"
+
   # The same check is in ci.yml. It needs awk, so Windows leaves it to CI.
   cover:
     desc: Check that the tests of the review package cover at least 95% of it
