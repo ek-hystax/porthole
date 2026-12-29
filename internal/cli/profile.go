@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"cmp"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -65,7 +67,7 @@ func newProfileShowCmd(app *App) *cobra.Command {
 	return &cobra.Command{
 		Use:   "show [NAME]",
 		Short: "Print the settings of a profile, without its tokens",
-		Long:  "Print the settings of a profile as Porthole uses them, after the environment, the shared settings and the defaults are applied. Tokens print as \"(set)\". Without NAME it shows the current profile.",
+		Long:  "Print the settings of a profile as Porthole uses them, after the environment, the shared settings and the defaults are applied, with the GitHub login and where the GitHub token came from. Tokens print as \"(set)\". Without NAME it shows the current profile.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			file, err := app.loadConfig(cmd)
@@ -84,14 +86,36 @@ func newProfileShowCmd(app *App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			printSettings(app.Stdout, profile.Settings(config.Flags{}, app.Getenv))
-			return nil
+			report, err := app.loadProfileReport(cmd.Context(), profile.Settings(config.Flags{}, app.Getenv))
+			// The settings help to see why GitHub does not work, so print them also
+			// when it fails.
+			printProfileReport(app.Stdout, report)
+			return err
 		},
 	}
 }
 
-// printSettings prints one setting per line, named as in the config file.
-func printSettings(w io.Writer, s config.Settings) {
+// profileReport is what "profile show" prints.
+type profileReport struct {
+	settings config.Settings
+	login    string // the GitHub login, or "" when it is not known
+}
+
+// loadProfileReport finds the GitHub token and login that go with the settings.
+// With an error, the report has what was found until then.
+func (a *App) loadProfileReport(ctx context.Context, s config.Settings) (profileReport, error) {
+	client, err := a.connectGitHub(ctx, &s)
+	if err != nil {
+		return profileReport{settings: s}, err
+	}
+	login, err := gitHubLogin(ctx, client, s)
+	return profileReport{s, login}, err
+}
+
+// printProfileReport prints one value per line. A setting is named as in the
+// config file.
+func printProfileReport(w io.Writer, report profileReport) {
+	s := report.settings
 	line := func(name string, value any) {
 		if value == "" {
 			value = "(not set)"
@@ -106,7 +130,9 @@ func printSettings(w io.Writer, s config.Settings) {
 	line("approval_threshold", s.ApprovalThreshold)
 	line("thread_watch_users", strings.Join(s.ThreadWatchUsers, ", "))
 	line("track", strings.Join(s.Track, ", "))
+	line("github.login", cmp.Or(report.login, "(unknown)"))
 	line("github.token", s.GitHub.Token)
+	line("github.token_source", string(s.GitHubTokenSource))
 	line("github.user", s.GitHub.User)
 	line("jira.site", s.Jira.Site)
 	line("jira.email", s.Jira.Email)

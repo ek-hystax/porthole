@@ -39,6 +39,7 @@ stderr '^porthole: not inside a git checkout\. Pick a profile with --profile NAM
   name = Test
   email = test@example.com
 -- config.yaml --
+github: {token: fake-github-token}
 profiles:
-  backend: {repo: yourorg/backend}
-  web: {repo: yourorg/web}
+  backend: {repo: yourorg/backend, username: your-login}
+  web: {repo: yourorg/web, username: your-login}

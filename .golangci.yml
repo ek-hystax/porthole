@@ -1,5 +1,9 @@
 version: "2"
 
+run:
+  build-tags:
+    - record # so that the test that makes recordings is checked too
+
 linters:
   default: standard # errcheck, govet, ineffassign, staticcheck, unused
   enable:

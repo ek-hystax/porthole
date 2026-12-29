@@ -88,6 +88,7 @@ func TestSettingsHoldEveryValueInTheFile(t *testing.T) {
 		ThreadWatchUsers:  []string{"some-bot"},
 		Track:             []string{"PROJ-123", "4512"},
 		GitHub:            config.GitHub{Token: "fake-github-token"},
+		GitHubTokenSource: config.TokenFromConfig,
 		Jira:              config.Jira{Site: "https://yourorg.atlassian.net", Email: "you@example.com", Token: "fake-jira-token"},
 		IncludeDrafts:     true,
 		ShortLinks:        true,

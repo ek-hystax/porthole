@@ -120,8 +120,10 @@ func (r *reader) hasProblem(at *yaml.Node) bool {
 	return false
 }
 
-// tokenPattern matches the start of a GitHub or Atlassian token.
-var tokenPattern = regexp.MustCompile(`gh[a-z]_[A-Za-z0-9]{16}|github_pat_[A-Za-z0-9]{16}|AT[A-Z]TT[A-Za-z0-9]{8}`)
+// TokenPattern matches the start of a GitHub or Atlassian token. The recorder
+// of package replay and its scan of the test data use it too, so a new form of
+// token is added once.
+var TokenPattern = regexp.MustCompile(`gh[a-z]_[A-Za-z0-9]{16}|github_pat_[A-Za-z0-9]{16}|AT[A-Z]TT[A-Za-z0-9]{8}`)
 
 // findTokens reports each printed value that holds a token: one with a known
 // form, or one that is in the file as a token too. A value that already has a
@@ -146,7 +148,7 @@ func (r *reader) findTokens(file *File) {
 		if r.hasProblem(p.at) {
 			continue
 		}
-		if tokenPattern.MatchString(p.text) ||
+		if TokenPattern.MatchString(p.text) ||
 			slices.ContainsFunc(tokens, func(token string) bool { return strings.Contains(p.text, token) }) {
 			r.report(p.at, `%s holds a token. Tokens belong only in "token"`, p.name)
 		}

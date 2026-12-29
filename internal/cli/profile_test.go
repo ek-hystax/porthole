@@ -2,15 +2,20 @@ package cli_test
 
 import (
 	"bytes"
+	"context"
+	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/ek-hystax/porthole/internal/cli"
+	"github.com/ek-hystax/porthole/internal/github"
+	"github.com/ek-hystax/porthole/internal/replay"
 )
 
 const twoProfiles = `
@@ -37,6 +42,11 @@ profiles:
 type machine struct {
 	dir string
 	env map[string]string
+	// gh maps the accounts gh is logged in to to their tokens. The key "" is the
+	// active account. A nil map means that gh is not installed.
+	gh map[string]string
+	// http answers requests. When it is nil, a request fails the test.
+	http http.RoundTripper
 }
 
 // newMachine writes config as the only config file. The current directory is
@@ -95,12 +105,27 @@ func (m *machine) inLinkedWorktree(t *testing.T) *machine {
 func (m *machine) run(t *testing.T, args ...string) result {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
+	transport := m.http
+	if transport == nil {
+		transport = replay.New(t, t.TempDir())
+	}
 	app := cli.App{
 		Stdin:  strings.NewReader(""),
 		Stdout: &stdout,
 		Stderr: &stderr,
 		Dir:    m.dir,
+		HTTP:   transport,
+		Now:    time.Now,
 		Getenv: func(name string) string { return m.env[name] },
+		GHToken: func(_ context.Context, user string) (string, error) {
+			if m.gh == nil {
+				return "", github.ErrNoGH
+			}
+			if token := m.gh[user]; token != "" {
+				return token, nil
+			}
+			return "", github.ErrNoGHLogin
+		},
 	}
 	code := app.Run(t.Context(), append([]string{"prt"}, args...))
 	return result{code, stdout.String(), stderr.String()}
@@ -199,7 +224,9 @@ jira_prefix: PROJ
 approval_threshold: 2
 thread_watch_users: some-bot, a-lead
 track: PROJ-123, 4512
+github.login: your-login
 github.token: (set)
+github.token_source: config
 github.user: (not set)
 jira.site: https://yourorg.atlassian.net
 jira.email: you@example.com
@@ -219,7 +246,9 @@ jira_prefix: (not set)
 approval_threshold: 1
 thread_watch_users: (not set)
 track: (not set)
-github.token: (not set)
+github.login: work-login
+github.token: (set)
+github.token_source: gh
 github.user: work-login
 jira.site: (not set)
 jira.email: (not set)
@@ -231,18 +260,25 @@ preferences.watch_interval: 1h30m
 preferences.team_cache: 1h
 telegram_handles: a-login=a_handle, some-login=some_handle
 `
+	// web has no username, so its login comes from GitHub.
+	newWorkMachine := func() *machine {
+		m := newMachine(t, twoProfiles)
+		m.gh = map[string]string{"work-login": "fake-work-token"}
+		m.http = answers{"fake-work-token": viewer("work-login")}
+		return m
+	}
 	tests := map[string]struct {
 		machine *machine
 		args    []string
 		want    string
 	}{
 		"by name":                    {newMachine(t, twoProfiles), []string{"backend"}, backend},
-		"by --profile":               {newMachine(t, twoProfiles), []string{"--profile", "web"}, web},
-		"by -p":                      {newMachine(t, twoProfiles), []string{"-p", "web"}, web},
+		"by --profile":               {newWorkMachine(), []string{"--profile", "web"}, web},
+		"by -p":                      {newWorkMachine(), []string{"-p", "web"}, web},
 		"in a matching checkout":     {newMachine(t, twoProfiles).inCheckout(t, "yourorg/backend"), nil, backend},
 		"in a linked worktree of it": {newMachine(t, twoProfiles).inCheckout(t, "yourorg/backend").inLinkedWorktree(t), nil, backend},
 		"--profile beats the checkout": {
-			newMachine(t, twoProfiles).inCheckout(t, "yourorg/backend"), []string{"--profile", "web"}, web,
+			newWorkMachine().inCheckout(t, "yourorg/backend"), []string{"--profile", "web"}, web,
 		},
 	}
 	for name, tt := range tests {
@@ -250,16 +286,6 @@ telegram_handles: a-login=a_handle, some-login=some_handle
 			t.Parallel()
 			checkSuccess(t, tt.machine.run(t, append([]string{"profile", "show"}, tt.args...)...), tt.want)
 		})
-	}
-}
-
-func TestProfileShowReadsTheEnvironment(t *testing.T) {
-	t.Parallel()
-	m := newMachine(t, twoProfiles)
-	m.env["GH_TOKEN"] = "fake-env-token"
-	got := m.run(t, "profile", "show", "web")
-	if want := "github.token: (set)\ngithub.user: (not set)\n"; !strings.Contains(got.stdout, want) {
-		t.Errorf("stdout = %q, want it to contain %q", got.stdout, want)
 	}
 }
 

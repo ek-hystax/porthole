@@ -1,0 +1,50 @@
+# The token comes from the gh command: the active account, or the one the
+# config file names.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+env 'FAKE_GH_TOKENS=home-login=fake-home-token work-login=fake-work-token'
+chmod 600 config.yaml
+exec porthole profile show home
+stdout '^github\.token: \(set\)$'
+stdout '^github\.token_source: gh$'
+! stdout 'fake-'
+
+exec porthole profile show work
+stdout '^github\.token_source: gh$'
+stdout '^github\.user: work-login$'
+! stdout 'fake-'
+
+exits 1 porthole profile show other
+stderr '^porthole: gh is not logged in to github\.com as other-login'
+! stderr 'fake-'
+
+# Any other failure shows what gh said, without its output. Old versions of gh
+# do not know --user.
+env 'FAKE_GH_FAILURE=unknown flag: --user'
+exits 1 porthole profile show work
+stderr '^porthole: cannot get the token of the gh account work-login: "gh auth token" failed: unknown flag: --user'
+! stderr 'fake-'
+exits 1 porthole profile show home
+stderr '^- gh, which gave an error: "gh auth token" failed: unknown flag: --user'
+! stderr 'fake-'
+
+# What else gh says is not repeated. A wrapper around gh could print a token
+# there.
+env 'FAKE_GH_FAILURE=bad credential fake-stderr-token'
+exits 1 porthole profile show work
+stderr '^porthole: cannot get the token of the gh account work-login: "gh auth token" failed with exit status 1\. "gh auth status" may say why$'
+! stderr 'fake-'
+exits 1 porthole profile show home
+stderr '^- gh, which gave an error: "gh auth token" failed with exit status 1'
+! stderr 'fake-'
+
+# A gh that succeeds and prints nothing has no token.
+env FAKE_GH_FAILURE=
+env FAKE_GH_TOKENS=home-login=
+exits 1 porthole profile show home
+stderr '^- gh, which is not logged in to github\.com$'
+
+-- config.yaml --
+profiles:
+  home: {repo: yourorg/home, username: your-login}
+  work: {repo: yourorg/work, username: your-login, github: {user: work-login}}
+  other: {repo: yourorg/other, username: your-login, github: {user: other-login}}

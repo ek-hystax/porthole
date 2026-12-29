@@ -170,6 +170,17 @@ type Flags struct {
 	WatchInterval *time.Duration
 }
 
+// TokenSource says where the GitHub token came from.
+type TokenSource string
+
+// The sources in the order they are tried. This package reads the first three.
+const (
+	TokenFromEnvironment TokenSource = "environment"
+	TokenFromProfile     TokenSource = "profile"
+	TokenFromConfig      TokenSource = "config" // the top-level github block
+	TokenFromGH          TokenSource = "gh"
+)
+
 // Settings is what a command works with: every setting of one profile, after
 // flags, environment, profile, top level and defaults are applied.
 type Settings struct {
@@ -182,8 +193,12 @@ type Settings struct {
 	ThreadWatchUsers  []string
 	Track             []string
 
-	GitHub GitHub
-	Jira   Jira
+	GitHub            GitHub
+	GitHubTokenSource TokenSource // empty when gh has to supply the token
+	// GitHubOwnBlock says that the profile has a "github" block of its own, so
+	// the top-level one was not looked at.
+	GitHubOwnBlock bool
+	Jira           Jira
 
 	IncludeDrafts bool
 	ShortLinks    bool
@@ -203,9 +218,15 @@ func (p Profile) Settings(flags Flags, getenv func(string) string) Settings {
 
 	// A profile's block replaces the top-level one whole. Mixing the two could
 	// pair one account's email with another's token.
-	github := firstSet(GitHub{}, raw.github, p.file.github)
+	github, source := firstSet(GitHub{}, raw.github, p.file.github), TokenFromConfig
+	if raw.github != nil {
+		source = TokenFromProfile
+	}
 	if token := cmp.Or(getenv("GH_TOKEN"), getenv("GITHUB_TOKEN")); token != "" {
-		github = GitHub{Token: Token(token)}
+		github, source = GitHub{Token: Token(token)}, TokenFromEnvironment
+	}
+	if github.Token == "" {
+		source = ""
 	}
 	jira := firstSet(Jira{}, raw.jira, p.file.jira)
 	jira.Token = cmp.Or(Token(getenv("JIRA_API_TOKEN")), jira.Token)
@@ -220,6 +241,8 @@ func (p Profile) Settings(flags Flags, getenv func(string) string) Settings {
 		ThreadWatchUsers:  slices.Clone(raw.threadWatchUsers),
 		Track:             slices.Clone(raw.track),
 		GitHub:            github,
+		GitHubTokenSource: source,
+		GitHubOwnBlock:    raw.github != nil,
 		Jira:              jira,
 		IncludeDrafts:     firstSet(false, flags.IncludeDrafts, prefs.includeDrafts),
 		ShortLinks:        firstSet(false, flags.ShortLinks, prefs.shortLinks),
