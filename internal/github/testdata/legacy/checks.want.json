@@ -1,0 +1,78 @@
+[
+  {
+    "name": "every kind of check",
+    "request": [
+      "pr101: 101 commits last 1 contexts first 100",
+      "pr102: 102 commits last 1 contexts first 100",
+      "pr103: 103 commits last 1 contexts first 100",
+      "pr104: 104 commits last 1 contexts first 100",
+      "pr105: 105 commits last 1 contexts first 100",
+      "pr106: 106 commits last 1 contexts first 100"
+    ],
+    "prs": [
+      {
+        "number": 101,
+        "state": "pass",
+        "failedJobs": []
+      },
+      {
+        "number": 102,
+        "state": "fail",
+        "failedJobs": [
+          "Nightly / test",
+          "scan",
+          "deploy/preview"
+        ]
+      },
+      {
+        "number": 103,
+        "state": "pending",
+        "failedJobs": []
+      },
+      {
+        "number": 104,
+        "state": "none",
+        "failedJobs": []
+      },
+      {
+        "number": 105,
+        "state": "fail",
+        "failedJobs": [
+          "CI / test"
+        ]
+      },
+      {
+        "number": 106,
+        "state": "pass",
+        "failedJobs": []
+      }
+    ]
+  },
+  {
+    "name": "a missing PR",
+    "request": [
+      "pr101: 101 commits last 1 contexts first 100",
+      "pr404: 404 commits last 1 contexts first 100"
+    ],
+    "prs": [
+      {
+        "number": 101,
+        "state": "pass",
+        "failedJobs": []
+      }
+    ]
+  },
+  {
+    "name": "the first 100 of more checks",
+    "request": [
+      "pr101: 101 commits last 1 contexts first 100"
+    ],
+    "prs": [
+      {
+        "number": 101,
+        "state": "pass",
+        "failedJobs": []
+      }
+    ]
+  }
+]

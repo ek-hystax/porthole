@@ -25,6 +25,8 @@ type PR struct {
 	Assignees []string
 	Threads   *Threads // nil when they are not known
 	Files     *Files   // nil when they are not known
+	// Checks are nil when they are not known. A PR without checks has an empty list.
+	Checks *Checks
 }
 
 // Reviewer is someone whose review is asked for.

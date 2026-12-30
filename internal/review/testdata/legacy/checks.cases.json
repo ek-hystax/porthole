@@ -1,0 +1,214 @@
+[
+  {"name": "no checks", "statusCheckRollup": []},
+  {"name": "no list of checks", "statusCheckRollup": null},
+  {"name": "a run ended with SUCCESS", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with NEUTRAL", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "NEUTRAL", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with SKIPPED", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SKIPPED", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with FAILURE", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with CANCELLED", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with TIMED_OUT", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "TIMED_OUT", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with ACTION_REQUIRED", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "ACTION_REQUIRED", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with STARTUP_FAILURE", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "STARTUP_FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended with STALE", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "STALE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run is IN_PROGRESS", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "IN_PROGRESS", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run is QUEUED", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "QUEUED", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run is PENDING", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "PENDING", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run is REQUESTED", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "REQUESTED", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run is WAITING", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "WAITING", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run ended without a conclusion", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a commit status is SUCCESS", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "SUCCESS", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a commit status is PENDING", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "PENDING", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a commit status is EXPECTED", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "EXPECTED", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a commit status is ERROR", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "ERROR", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a commit status is FAILURE", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "FAILURE", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a value that nobody knows yet", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "NEW_CONCLUSION", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "NEW_STATUS", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "StatusContext", "context": "deploy", "state": "NEW_STATE", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "failed and then passed", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "failed and then passed, the later run first", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:05:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "passed and then failed", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "failed and runs again", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "IN_PROGRESS", "conclusion": null, "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "failed and waits to run again, without a start time", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:05:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "QUEUED", "conclusion": null, "startedAt": null}
+  ]},
+  {"name": "two runs without a start time", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "QUEUED", "conclusion": null, "startedAt": null},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": null}
+  ]},
+  {"name": "three runs, the latest in the middle", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:09:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "two runs with one start time, one cancelled", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "two runs with one start time, one cancelled, listed last", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "two runs with one start time, and a later one", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:01:00Z"}
+  ]},
+  {"name": "one job name in two workflows", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "Nightly", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "a run without a workflow", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "", "name": "scan", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a run without a workflow and a later commit status of its name", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "", "name": "scan", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "StatusContext", "context": "scan", "state": "SUCCESS", "createdAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "a commit status and a later run without a workflow of its name", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "scan", "state": "FAILURE", "createdAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "", "name": "scan", "status": "COMPLETED", "conclusion": "TIMED_OUT", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "a commit status and a run of its name in a workflow", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "test", "state": "FAILURE", "createdAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:05:00Z"}
+  ]},
+  {"name": "failed, pending and passed", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "IN_PROGRESS", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "StatusContext", "context": "deploy", "state": "SUCCESS", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "passed, failed and pending", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "deploy", "state": "SUCCESS", "createdAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "IN_PROGRESS", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "pending and passed", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "QUEUED", "conclusion": null, "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "StatusContext", "context": "deploy", "state": "SUCCESS", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "failed checks of both kinds keep their order", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "StatusContext", "context": "deploy", "state": "ERROR", "createdAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "build", "status": "COMPLETED", "conclusion": "TIMED_OUT", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "one failed name twice", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "lint", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a workflow and a job that read like another pair", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "a", "name": "b / c", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "a / b", "name": "c", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a failed check without a name", "statusCheckRollup": [
+    {"__typename": "StatusContext", "context": "", "state": "FAILURE", "createdAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "a failed job without a name", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "exactly 20 failed checks", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 20", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 19", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 18", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 17", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 16", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 15", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 14", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 13", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 12", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 11", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 10", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 9", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 8", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 7", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 6", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 5", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 4", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 3", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 2", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 1", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]},
+  {"name": "22 failed checks, one name of them twice", "statusCheckRollup": [
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 22", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 22", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 21", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 20", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 19", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 18", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 17", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 16", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 15", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 14", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 13", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 12", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 11", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 10", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 9", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 8", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 7", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 6", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 5", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 4", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 3", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 2", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"},
+    {"__typename": "CheckRun", "workflowName": "CI", "name": "test 1", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z"}
+  ]}
+]

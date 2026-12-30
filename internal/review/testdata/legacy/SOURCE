@@ -1,10 +1,17 @@
-approval.want.json and threads.want.json hold what the rules of gh-pr-tools say
-about the cases in approval.cases.json and threads.cases.json. They are the rules
-of commit 74195488cf69f25cc6ed07be097ff89ef0d1bb9d. All names are made up.
+The files *.want.json hold what the rules of gh-pr-tools say about the cases in the
+files *.cases.json. They are the rules of commit
+74195488cf69f25cc6ed07be097ff89ef0d1bb9d. All names are made up.
 
 The PRs have the form that "gh pr list --json" gives to gh-pr-tools, and the
-threads have the form of GitHub's answer. To make the files again, run this here,
-with LIB as the lib directory of a checkout of gh-pr-tools:
+threads have the form of GitHub's answer. The checks have the form that
+fetch_prs_by_number of gh-pr-tools gives them. "gh pr list --json" writes two nulls
+of GitHub in another way: a missing start time as the year 1, and a missing
+conclusion as "". The rules then take a run that has not started for the oldest one
+and not the newest, and a run that ended without a conclusion for one that passed.
+
+To make the files again, run this here, with LIB as the lib directory of a checkout
+of gh-pr-tools:
 
     jq -L "$LIB" -f approval.jq approval.cases.json > approval.want.json
     jq -L "$LIB" -f threads.jq threads.cases.json > threads.want.json
+    jq -L "$LIB" -f checks.jq checks.cases.json > checks.want.json
