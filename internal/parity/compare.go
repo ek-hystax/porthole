@@ -60,14 +60,19 @@ func compareJSON(older, newer source, allowed []Allowance) (Result, error) {
 		if len(where) == 0 {
 			continue
 		}
-		until := ""
-		if a.Until != "" {
-			until = ", until " + a.Until
-		}
-		result.skipped = append(result.skipped, fmt.Sprintf("- %s%s. %s: %s", a.Name, until, a.Reason, strings.Join(where, ", ")))
+		result.skipped = append(result.skipped, a.report(where))
 	}
 	result.diff = diffDocuments(oldDoc, newDoc)
 	return result, nil
+}
+
+// report is the line about the difference, which was in these places.
+func (a Allowance) report(where []string) string {
+	until := ""
+	if a.Until != "" {
+		until = ", until " + a.Until
+	}
+	return fmt.Sprintf("- %s%s. %s: %s", a.Name, until, a.Reason, strings.Join(where, ", "))
 }
 
 func (s source) decode() (map[string]any, error) {

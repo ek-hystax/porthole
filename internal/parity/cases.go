@@ -7,7 +7,7 @@ type Case struct {
 	Args []string
 	// Text says that the output is text for a reader and not a JSON document.
 	Text bool
-	// Allowed are the differences that a JSON document may have.
+	// Allowed are the differences that the output may have.
 	Allowed []Allowance
 }
 
@@ -23,6 +23,9 @@ type Allowance struct {
 	// difference was, such as "#7", and nothing when it was not there. It must
 	// leave every other difference in.
 	Skip func(oldDoc, newDoc map[string]any) []string
+	// SkipText is Skip for a case with Text. It gets both texts without codes and
+	// returns the old one without the difference.
+	SkipText func(oldText, newText string) (text string, where []string)
 }
 
 // Cases are the commands that are compared. A ported command adds its own here,
@@ -30,4 +33,15 @@ type Allowance struct {
 var Cases = []Case{
 	{Args: []string{"todo", "--json"}},
 	{Args: []string{"todo", "--json", "--include-drafts"}},
+	{Args: []string{"todo"}, Text: true, Allowed: []Allowance{jiraColumns}},
+	{Args: []string{"todo", "--long"}, Text: true, Allowed: []Allowance{jiraColumns}},
+	{Args: []string{"todo", "--short-links", "--short-labels"}, Text: true, Allowed: []Allowance{jiraColumns}},
+}
+
+// The old table always has these two columns, also when no Jira site is set.
+var jiraColumns = Allowance{
+	Name:     "Jira columns",
+	Until:    "ticket 10",
+	Reason:   "Porthole does not show tickets yet",
+	SkipText: WithoutJiraColumns,
 }

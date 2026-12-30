@@ -17,6 +17,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
+	"github.com/ek-hystax/porthole/internal/github"
 	"github.com/ek-hystax/porthole/internal/review"
 )
 
@@ -142,7 +143,7 @@ func TestThreadsAndFilesMatchGhPrTools(t *testing.T) {
 			client := newClient(transport)
 			load := client.LoadThreads
 			if c.Files {
-				load = client.LoadThreadsAndFiles
+				load = withFiles(client)
 			}
 			_, err := load(t.Context(), "yourorg/backend", prs)
 			if (err != nil) != c.Fails {
@@ -225,6 +226,116 @@ func TestAThreadHasEveryField(t *testing.T) {
 	}
 }
 
+// withFiles is LoadThreadsAndFiles in the form of LoadThreads.
+func withFiles(client *github.Client) func(context.Context, string, []review.PR) (map[int]string, error) {
+	return func(ctx context.Context, repo string, prs []review.PR) (map[int]string, error) {
+		threads, _, err := client.LoadThreadsAndFiles(ctx, repo, prs)
+		return threads, err
+	}
+}
+
+// The user has to be told what is missing and why, and must not be told that threads
+// are missing when only files are.
+func TestLoadThreadsAndFilesSaysWhatFailed(t *testing.T) {
+	t.Parallel()
+	const (
+		noThreads = `"reviewThreads": {"pageInfo": {"hasNextPage": false}, "nodes": []}`
+		oneFile   = `{"viewerViewedState": "VIEWED"}`
+		morePages = `{"data": {"repository": {"pr7": {` + noThreads + `, "changedFiles": 101, "files": {"pageInfo": {"hasNextPage": true, "endCursor": "abc"}, "nodes": [` + oneFile + `]}}}}}`
+	)
+	tests := map[string]struct {
+		answers              []string // an empty one is an outage
+		threads, files       map[int]string
+		hasThreads, hasFiles bool // whether the PR has its threads and its files, or some of them
+	}{
+		"the PR": {
+			[]string{`{"data": {"repository": {"pr7": null}}, "errors": [{"path": ["repository", "pr7"], "message": "No access"}]}`},
+			map[int]string{7: "No access"},
+			map[int]string{7: "No access"},
+			false, false,
+		},
+		"the threads, and not the files": {
+			[]string{`{"data": {"repository": {"pr7": {"reviewThreads": null, "changedFiles": 1, "files": {"nodes": [` + oneFile + `]}}}}, "errors": [{"path": ["repository", "pr7", "reviewThreads"], "message": "Too slow"}]}`},
+			map[int]string{7: "Too slow"},
+			map[int]string{7: "Too slow"},
+			false, false,
+		},
+		"the first page of files": {
+			[]string{`{"data": {"repository": {"pr7": {` + noThreads + `, "changedFiles": 1, "files": null}}}, "errors": [{"path": ["repository", "pr7", "files"], "message": "Too slow"}]}`},
+			map[int]string{},
+			map[int]string{7: "Too slow"},
+			true, false,
+		},
+		"a later page of files": {
+			[]string{morePages, `{"data": {"repository": {"f7": {"files": null}}}, "errors": [{"path": ["repository", "f7", "files"], "message": "Too slow"}]}`},
+			map[int]string{},
+			map[int]string{7: "Too slow"},
+			true, true,
+		},
+		// What came is shown, and one of the threads or files may be wrong or missing.
+		"a part of a thread": {
+			[]string{`{"data": {"repository": {"pr7": {"reviewThreads": {"nodes": [{"isResolved": false, "comments": {"totalCount": 2, "nodes": [{"author": {"login": "me"}}]}, "lastComments": null}]},
+				"changedFiles": 1, "files": {"nodes": [` + oneFile + `]}}}}, "errors": [{"path": ["repository", "pr7", "reviewThreads", "nodes", 0, "lastComments"], "message": "Too slow"}]}`},
+			map[int]string{7: "Too slow"},
+			map[int]string{},
+			true, true,
+		},
+		"one file": {
+			[]string{`{"data": {"repository": {"pr7": {` + noThreads + `, "changedFiles": 1, "files": {"nodes": [null]}}}}, "errors": [{"path": ["repository", "pr7", "files", "nodes", 0], "message": "Too slow"}]}`},
+			map[int]string{},
+			map[int]string{7: "Too slow"},
+			true, true,
+		},
+		"a part of a later page": {
+			[]string{morePages, `{"data": {"repository": {"f7": {"files": {"nodes": [null]}}}}, "errors": [{"path": ["repository", "f7", "files", "nodes", 0], "message": "Too slow"}]}`},
+			map[int]string{},
+			map[int]string{7: "Too slow"},
+			true, true,
+		},
+		"another PR": {
+			[]string{`{"data": {"repository": {"pr7": {` + noThreads + `, "changedFiles": 1, "files": {"nodes": [` + oneFile + `]}}}}, "errors": [{"path": ["repository", "pr8", "files"], "message": "Too slow"}]}`},
+			map[int]string{},
+			map[int]string{},
+			true, true,
+		},
+		"a later request": {
+			[]string{morePages, ""},
+			map[int]string{},
+			map[int]string{7: "GitHub answered with 502 Bad Gateway"},
+			true, true,
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			client := newClient(roundTrip(func(req *http.Request) (*http.Response, error) {
+				if len(tt.answers) == 0 {
+					t.Fatal("there was one request too many")
+				}
+				answer := tt.answers[0]
+				if tt.answers = tt.answers[1:]; answer == "" {
+					return reply(502, "<html>")(req)
+				}
+				return reply(200, answer)(req)
+			}))
+			prs := []review.PR{{Number: 7}}
+			threads, files, err := client.LoadThreadsAndFiles(t.Context(), "yourorg/backend", prs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(tt.threads, threads); diff != "" {
+				t.Errorf("failures of the threads (-want +got):\n%s", diff)
+			}
+			if diff := cmp.Diff(tt.files, files); diff != "" {
+				t.Errorf("failures of the files (-want +got):\n%s", diff)
+			}
+			if got := prs[0]; (got.Threads != nil) != tt.hasThreads || (got.Files != nil) != tt.hasFiles {
+				t.Errorf("got the threads %+v and the files %+v, want threads: %v, and files: %v", got.Threads, got.Files, tt.hasThreads, tt.hasFiles)
+			}
+		})
+	}
+}
+
 // A PR can come from an earlier lookup. Old threads would look like new ones.
 func TestAFailedLookupLeavesNoOldThreads(t *testing.T) {
 	t.Parallel()
@@ -262,7 +373,7 @@ func TestAFailedLookupLeavesNoOldThreads(t *testing.T) {
 			client := newClient(reply(tt.status, tt.body))
 			load := client.LoadThreads
 			if tt.files {
-				load = client.LoadThreadsAndFiles
+				load = withFiles(client)
 			}
 			prs := []review.PR{{Number: 7, Threads: threads, Files: files}}
 			reasons, err := load(t.Context(), "yourorg/backend", prs)
@@ -285,7 +396,7 @@ func TestNoPRsNeedNoRequest(t *testing.T) {
 		t.Error("there was a request")
 		return nil, errors.New("no answer")
 	}))
-	if _, err := client.LoadThreadsAndFiles(t.Context(), "yourorg/backend", nil); err != nil {
+	if _, _, err := client.LoadThreadsAndFiles(t.Context(), "yourorg/backend", nil); err != nil {
 		t.Error(err)
 	}
 }

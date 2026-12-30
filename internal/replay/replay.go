@@ -62,11 +62,11 @@ type stored struct {
 	used bool
 }
 
-// New returns a Transport for the recordings in dir. The test fails when it
-// ends with a recording unused or after a request that had none.
-func New(t testing.TB, dir string) *Transport {
+// New returns a Transport for the recordings in one or more directories. The test
+// fails when it ends with a recording unused or after a request that had none.
+func New(t testing.TB, dirs ...string) *Transport {
 	t.Helper()
-	transport, err := Load(dir)
+	transport, err := Load(dirs...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,32 +80,41 @@ func New(t testing.TB, dir string) *Transport {
 
 // Load is New without a test that fails: the caller looks at Problems. An empty
 // dir, like the zero Transport, gives one that refuses every request.
-func Load(dir string) (*Transport, error) {
+func Load(dirs ...string) (*Transport, error) {
+	var t Transport
+	for _, dir := range dirs {
+		if err := t.load(dir); err != nil {
+			return nil, err
+		}
+	}
+	return &t, nil
+}
+
+func (t *Transport) load(dir string) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, fmt.Errorf("find the recordings: %w", err)
+		return fmt.Errorf("find the recordings: %w", err)
 	}
-	var t Transport
 	for _, entry := range entries {
 		if filepath.Ext(entry.Name()) != ".json" {
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
 		if err != nil {
-			return nil, fmt.Errorf("read a recording: %w", err)
+			return fmt.Errorf("read a recording: %w", err)
 		}
 		s := stored{file: entry.Name()}
 		if err := json.Unmarshal(data, &s.recording, json.RejectUnknownMembers(true)); err != nil {
-			return nil, fmt.Errorf("read the recording %s: %w", s.file, err)
+			return fmt.Errorf("read the recording %s: %w", s.file, err)
 		}
 		u, err := url.Parse(s.Request.URL)
 		if err != nil {
-			return nil, fmt.Errorf("read the recording %s: %w", s.file, err)
+			return fmt.Errorf("read the recording %s: %w", s.file, err)
 		}
 		s.Request.URL = address(u)
 		t.recordings = append(t.recordings, &s)
 	}
-	return &t, nil
+	return nil
 }
 
 // Problems lists the requests that had no recording and the recordings that no

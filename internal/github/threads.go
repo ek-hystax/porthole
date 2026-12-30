@@ -27,6 +27,7 @@ const (
 )
 
 const (
+	// The whole threads are for the JSON document.
 	threadsFragment = `
 fragment threads on PullRequestReviewThreadConnection {
   pageInfo { hasNextPage endCursor }
@@ -36,6 +37,16 @@ fragment threads on PullRequestReviewThreadConnection {
     isResolved
     comments(first: 1) { totalCount nodes { author { login } } }
     lastComments: comments(last: 1) { nodes { author { login } url createdAt bodyText } }
+  }
+}`
+	// A table only counts the threads.
+	threadStatesFragment = `
+fragment threads on PullRequestReviewThreadConnection {
+  pageInfo { hasNextPage endCursor }
+  nodes {
+    isResolved
+    comments(first: 1) { totalCount nodes { author { login } } }
+    lastComments: comments(last: 1) { nodes { author { login } } }
   }
 }`
 	filesFragment = `
@@ -51,33 +62,38 @@ fragment files on PullRequestChangedFileConnection {
 // as having more. Threads from an earlier lookup are dropped in any case.
 //
 // The first result has the number of each PR whose lookup failed, on the first
-// page or a later one, with the reason. The reason is "" when GitHub gave none.
+// page or a later one, with the reason. The reason is "" when GitHub gave none. A PR
+// is there too when GitHub reports an error beside its threads, because one of them
+// may be wrong or missing.
 // The error means that no PR got any threads, or that ctx is done.
 func (c *Client) LoadThreads(ctx context.Context, repo string, prs []review.PR) (map[int]string, error) {
-	return c.loadDetails(ctx, repo, prs, false)
+	threads, _, err := c.loadDetails(ctx, repo, prs, false)
+	return threads, err
 }
 
-// LoadThreadsAndFiles is LoadThreads, and also looks up how many files of the
+// LoadThreadsAndFiles is LoadThreads for a table. The threads have only what is needed
+// to count them, without their texts and links. It also looks up how many files of the
 // PRs the user has viewed. As in gh-pr-tools, a PR without threads because of a
-// failure gets no Files either. The first result is about the threads only.
-func (c *Client) LoadThreadsAndFiles(ctx context.Context, repo string, prs []review.PR) (map[int]string, error) {
+// failure gets no Files either. The first two results are the failures of the
+// threads and those of the files, each as in LoadThreads.
+func (c *Client) LoadThreadsAndFiles(ctx context.Context, repo string, prs []review.PR) (threads, files map[int]string, err error) {
 	return c.loadDetails(ctx, repo, prs, true)
 }
 
-func (c *Client) loadDetails(ctx context.Context, repo string, prs []review.PR, withFiles bool) (map[int]string, error) {
+func (c *Client) loadDetails(ctx context.Context, repo string, prs []review.PR, forTable bool) (threads, files map[int]string, err error) {
 	if len(prs) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	// The PRs can come from an earlier lookup. What is not found now is not known.
 	for i := range prs {
 		prs[i].Threads = nil
-		if withFiles {
+		if forTable {
 			prs[i].Files = nil
 		}
 	}
-	all, err := c.firstPages(ctx, repo, prs, withFiles)
+	all, err := c.firstPages(ctx, repo, prs, forTable)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for {
 		plan := planPages(all)
@@ -85,24 +101,31 @@ func (c *Client) loadDetails(ctx context.Context, repo string, prs []review.PR, 
 			break
 		}
 		// An entry leaves the plan when it fails, so this ends.
-		c.nextPages(ctx, repo, plan)
+		c.nextPages(ctx, repo, plan, forTable)
 		if err := ctx.Err(); err != nil {
-			return nil, fmt.Errorf("look up the review threads: %w", err)
+			return nil, nil, fmt.Errorf("look up the review threads: %w", err)
 		}
 	}
-	failures := map[int]string{}
+	threads, files = map[int]string{}, map[int]string{}
 	for i, d := range all {
-		if d.threads.failed {
-			failures[d.number] = d.threadsFailure
+		if d.threads.failed || d.threads.faulty {
+			threads[d.number] = d.threads.failure
 		}
-		if !d.threads.firstPageFailed() {
-			prs[i].Threads = d.toThreads()
+		if forTable && (d.files.failed || d.files.faulty) {
+			files[d.number] = d.files.failure
 		}
-		if withFiles && !d.threads.firstPageFailed() && !d.files.firstPageFailed() {
+		if d.threads.firstPageFailed() {
+			if forTable {
+				files[d.number] = d.threads.failure
+			}
+			continue
+		}
+		prs[i].Threads = d.toThreads()
+		if forTable && !d.files.firstPageFailed() {
 			prs[i].Files = d.toFiles()
 		}
 	}
-	return failures, nil
+	return threads, files, nil
 }
 
 // details is what is known so far about one PR.
@@ -111,8 +134,6 @@ type details struct {
 	threads      pages[threadNode]
 	files        pages[fileNode]
 	changedFiles int
-	// threadsFailure is why a page of the threads failed, if GitHub gave a reason.
-	threadsFailure string
 	// fileOffsets says that the cursors of the files are offsets, so that any page
 	// can be asked for before the ones ahead of it are there.
 	fileOffsets bool
@@ -134,9 +155,17 @@ type pages[T any] struct {
 	more   bool
 	cursor string // where the next page starts
 	failed bool
+	// faulty says that GitHub reported an error about a part of a page.
+	faulty bool
+	// failure is why the list is failed or faulty, if GitHub gave a reason.
+	failure string
 }
 
-func (p *pages[T]) add(page connection[T]) {
+// add adds the next page. faulty says that there was an error about it, and reason why.
+func (p *pages[T]) add(page connection[T], reason string, faulty bool) {
+	if faulty || page.Nodes == nil {
+		p.faulty, p.failure = true, reason
+	}
 	if page.Nodes == nil {
 		p.failed = true
 		return
@@ -185,11 +214,11 @@ type fileNode struct {
 
 // firstPages asks for the first page of every PR in one request. Its result has
 // one entry for each PR, in the same order.
-func (c *Client) firstPages(ctx context.Context, repo string, prs []review.PR, withFiles bool) ([]*details, error) {
+func (c *Client) firstPages(ctx context.Context, repo string, prs []review.PR, forTable bool) ([]*details, error) {
 	selection, fragments := fmt.Sprintf("reviewThreads(first: %d) { ...threads }", firstThreads), threadsFragment
-	if withFiles {
+	if forTable {
 		selection += fmt.Sprintf(" changedFiles files(first: %d) { ...files }", pageSize)
-		fragments += filesFragment
+		fragments = threadStatesFragment + filesFragment
 	}
 	answer, partial, err := eachPR[prPages](ctx, c, "ReviewThreads", repo, prs, selection, fragments)
 	if err != nil {
@@ -200,10 +229,11 @@ func (c *Client) firstPages(ctx context.Context, repo string, prs []review.PR, w
 		alias := fmt.Sprintf("pr%d", pr.Number)
 		first := answer[alias]
 		d := &details{number: pr.Number, changedFiles: first.ChangedFiles}
-		reason, _ := partial.about(alias)
-		d.addThreads(first.ReviewThreads, reason)
-		if withFiles {
-			d.files.add(first.Files)
+		reason, faulty := partial.about(alias, "reviewThreads")
+		d.threads.add(first.ReviewThreads, reason, faulty)
+		if forTable {
+			reason, faulty := partial.about(alias, "files")
+			d.files.add(first.Files, reason, faulty)
 			d.fileOffsets = d.files.cursor == offsetCursor(1)
 		}
 		all[i] = d
@@ -261,7 +291,7 @@ func planPages(all []*details) []pageEntry {
 
 // nextPages asks for the planned pages in one request and adds them. When the
 // request fails, so does each of its pages.
-func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry) {
+func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry, forTable bool) {
 	var parameters, fields strings.Builder
 	variables := map[string]any{}
 	hasThreads, hasFiles := false, false
@@ -281,7 +311,10 @@ func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry) {
 	}
 	query := "query MoreReviewThreads($owner: String!, $name: String!" + parameters.String() + ") {\n  repository(owner: $owner, name: $name) {\n" + fields.String() + "  }\n}"
 	// A fragment that is not used is an error.
-	if hasThreads {
+	switch {
+	case hasThreads && forTable:
+		query += threadStatesFragment
+	case hasThreads:
 		query += threadsFragment
 	}
 	if hasFiles {
@@ -293,23 +326,15 @@ func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry) {
 	}
 	for _, entry := range plan {
 		page := answer[entry.alias]
-		if entry.files {
-			entry.of.files.add(page.Files)
-			continue
-		}
-		reason, _ := partial.about(entry.alias)
+		reason, faulty := partial.about(entry.alias)
 		if err != nil {
 			reason = err.Error()
 		}
-		entry.of.addThreads(page.ReviewThreads, reason)
-	}
-}
-
-// addThreads adds a page of threads. The reason is for a page that has failed.
-func (d *details) addThreads(page connection[threadNode], reason string) {
-	d.threads.add(page)
-	if d.threads.failed {
-		d.threadsFailure = reason
+		if entry.files {
+			entry.of.files.add(page.Files, reason, faulty)
+		} else {
+			entry.of.threads.add(page.ReviewThreads, reason, faulty)
+		}
 	}
 }
 

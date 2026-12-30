@@ -28,14 +28,15 @@ func newCache(t *testing.T) (teamcache.Cache, *clock) {
 
 func put(t *testing.T, c teamcache.Cache, org, login string, teams *review.Teams) {
 	t.Helper()
-	if err := c.Put(org, login, teams); err != nil {
+	if err := c.Put(org, login, teams, c.Now()); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func checkGet(t *testing.T, c teamcache.Cache, org, login string, want *review.Teams) {
 	t.Helper()
-	if diff := cmp.Diff(want, c.Get(org, login)); diff != "" {
+	got, _ := c.Get(org, login)
+	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Get(%q, %q) mismatch (-want +got):\n%s", org, login, diff)
 	}
 }
@@ -61,7 +62,7 @@ func TestAHitReturnsWhatWasStored(t *testing.T) {
 			c, _ := newCache(t)
 			checkGet(t, c, "yourorg", "ann", nil)
 			put(t, c, "yourorg", "ann", teams)
-			got := c.Get("yourorg", "ann")
+			got, _ := c.Get("yourorg", "ann")
 			if got == nil {
 				t.Fatal("got nothing")
 			}
@@ -88,7 +89,7 @@ func TestAnEntryExpires(t *testing.T) {
 		{-time.Second, false}, // the clock was set back
 	} {
 		clock.now = saved.Add(tt.age)
-		if got := c.Get("yourorg", "ann"); (got != nil) != tt.kept {
+		if got, _ := c.Get("yourorg", "ann"); (got != nil) != tt.kept {
 			t.Errorf("after %v: got %+v, want something: %v", tt.age, got, tt.kept)
 		}
 	}
@@ -96,8 +97,42 @@ func TestAnEntryExpires(t *testing.T) {
 	clock.now = saved.Add(2 * time.Hour)
 	put(t, c, "yourorg", "ann", teamNamed("yourorg/ops"))
 	clock.now = clock.now.Add(59 * time.Minute)
-	if got := c.Get("yourorg", "ann"); got == nil || got.List[0].Name != "yourorg/ops" {
+	if got, _ := c.Get("yourorg", "ann"); got == nil || got.List[0].Name != "yourorg/ops" {
 		t.Errorf("got %+v, want the new entry", got)
+	}
+}
+
+// Members that are added later do not make the list of teams any newer.
+func TestAnEntryKeepsTheTimeOfItsLookup(t *testing.T) {
+	t.Parallel()
+	c, clock := newCache(t)
+	saved := clock.now
+	put(t, c, "yourorg", "ann", teamNamed("yourorg/web"))
+	clock.now = saved.Add(59 * time.Minute)
+	teams, at := c.Get("yourorg", "ann")
+	if !at.Equal(saved) {
+		t.Fatalf("the entry is from %v, want %v", at, saved)
+	}
+	if err := c.Put("yourorg", "ann", teams, at); err != nil {
+		t.Fatal(err)
+	}
+	clock.now = saved.Add(time.Hour)
+	checkGet(t, c, "yourorg", "ann", nil)
+}
+
+// A run can take so long that the teams it started with are too old at its end. Another
+// one has looked them up again by then.
+func TestTeamsThatAreTooOldDoNotReplaceNewerOnes(t *testing.T) {
+	t.Parallel()
+	c, clock := newCache(t)
+	old := clock.now
+	clock.now = old.Add(time.Hour)
+	put(t, c, "yourorg", "ann", teamNamed("yourorg/ops"))
+	if err := c.Put("yourorg", "ann", teamNamed("yourorg/web"), old); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := c.Get("yourorg", "ann"); got == nil || got.List[0].Name != "yourorg/ops" {
+		t.Errorf("got %+v, want the newer teams", got)
 	}
 }
 
@@ -110,13 +145,13 @@ func TestEachAccountAndOrganizationHasItsOwnEntry(t *testing.T) {
 		put(t, c, p[0], p[1], teamNamed(p[0]+"/team-of-"+p[1]))
 	}
 	for _, p := range pairs {
-		got := c.Get(p[0], p[1])
+		got, _ := c.Get(p[0], p[1])
 		if want := p[0] + "/team-of-" + p[1]; got == nil || got.List[0].Name != want {
 			t.Errorf("Get(%q, %q) = %+v, want %s", p[0], p[1], got, want)
 		}
 	}
 	// GitHub ignores the case of both names.
-	if got := c.Get("YourOrg", "Ann"); got == nil || got.List[0].Name != "yourorg/team-of-ann" {
+	if got, _ := c.Get("YourOrg", "Ann"); got == nil || got.List[0].Name != "yourorg/team-of-ann" {
 		t.Errorf("with other upper and lower case: got %+v, want the entry of ann", got)
 	}
 }
@@ -149,11 +184,11 @@ func TestAFileThatCannotBeUsedCountsAsNone(t *testing.T) {
 			if err := os.WriteFile(files[0], []byte(tt.text), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if got := c.Get("yourorg", "ann"); (got != nil) != tt.used {
+			if got, _ := c.Get("yourorg", "ann"); (got != nil) != tt.used {
 				t.Errorf("got %+v, want something: %v", got, tt.used)
 			}
 			put(t, c, "yourorg", "ann", teamNamed("yourorg/web"))
-			if got := c.Get("yourorg", "ann"); got == nil {
+			if got, _ := c.Get("yourorg", "ann"); got == nil {
 				t.Error("the next Put did not replace the file")
 			}
 		})
@@ -168,7 +203,7 @@ func TestPutSaysWhenItCannotWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Dir = file // not a directory
-	if err := c.Put("yourorg", "ann", &review.Teams{}); err == nil {
+	if err := c.Put("yourorg", "ann", &review.Teams{}, c.Now()); err == nil {
 		t.Error("got no error")
 	}
 }

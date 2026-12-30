@@ -1,14 +1,18 @@
 package cli_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json/v2"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +30,10 @@ type teamGitHub struct {
 	teams map[string]string
 	prs   map[string]string // numbers by the name of the team, or "outage"
 	more  string            // "true" when each search finds more PRs than its limit
+	// approver has approved every PR, if there is one.
+	approver string
+	// members are the logins on each page of the members of any team.
+	members [][]string
 
 	mu       sync.Mutex
 	asked    []string // what the requests were about
@@ -66,8 +74,12 @@ func (g *teamGitHub) RoundTrip(req *http.Request) (*http.Response, error) {
 			if number == "outage" {
 				break
 			}
+			approval := ""
+			if g.approver != "" {
+				approval = `{"state": "APPROVED", "submittedAt": "2026-12-01T09:00:00Z", "author": {"login": "` + g.approver + `"}}`
+			}
 			found = append(found, `{"number": `+number+`, "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:00Z",
-				"reviewRequests": {"nodes": [{"requestedReviewer": {"combinedSlug": "`+team+`"}}]}}`)
+				"reviewRequests": {"nodes": [{"requestedReviewer": {"combinedSlug": "`+team+`"}}]}, "reviews": {"nodes": [`+approval+`]}}`)
 		}
 		answer = `{"data": {"repository": {"nameWithOwner": "` + text("owner") + "/" + text("name") + `"}, "viewer": {"login": "` + g.viewers[token] + `"},
 			"search": {"pageInfo": {"hasNextPage": ` + g.more + `}, "nodes": [` + strings.Join(found, ", ") + `]}}}`
@@ -78,9 +90,20 @@ func (g *teamGitHub) RoundTrip(req *http.Request) (*http.Response, error) {
 		// The threads do not matter here, and a missing PR would give a warning.
 		var threads []string
 		for _, number := range g.prs {
-			threads = append(threads, `"pr`+number+`": {"reviewThreads": {"pageInfo": {"hasNextPage": false}, "nodes": []}}`)
+			threads = append(threads, `"pr`+number+`": `+noDetails)
 		}
 		answer = `{"data": {"repository": {` + strings.Join(threads, ", ") + `}}}`
+	case "TeamMembers":
+		page, _ := strconv.Atoi(text("after"))
+		about = fmt.Sprintf("page %d of the members of %s/%s", page+1, text("org"), text("team"))
+		if page < len(g.members) {
+			var nodes []string
+			for _, login := range g.members[page] {
+				nodes = append(nodes, `{"login": "`+login+`"}`)
+			}
+			answer = fmt.Sprintf(`{"data": {"organization": {"team": {"members": {"pageInfo": {"hasNextPage": %v, "endCursor": "%d"}, "nodes": [%s]}}}}}`,
+				page+1 < len(g.members), page+1, strings.Join(nodes, ", "))
+		}
 	}
 	g.mu.Lock()
 	g.asked = append(g.asked, about)
@@ -305,13 +328,190 @@ func TestAFailedLookupOfTeamsIsToldAndNotCached(t *testing.T) {
 	check(t, "PRs after the outage", []int{1}, todoNumbers(t, m, "ann"))
 }
 
+// withLargeTeam gives the team of ann more members than the lookup of teams returns.
+func withLargeTeam(g *teamGitHub) *teamGitHub {
+	g.teams["yourorg/ann"] = strings.Replace(g.teams["yourorg/ann"],
+		`"members": {"pageInfo": {"hasNextPage": false}`, `"members": {"pageInfo": {"hasNextPage": true, "endCursor": "abc"}`, 1)
+	return g
+}
+
+// approvalsShown runs todo and returns the cells of the column APPROVALS. The run must
+// print these warnings.
+func approvalsShown(t *testing.T, m *machine, warnings ...string) []string {
+	t.Helper()
+	got := m.run(t, "todo", "-p", "ann")
+	want := ""
+	for _, warning := range warnings {
+		want += "prt: warning: " + warning + "\n"
+	}
+	if got.code != 0 || got.stderr != want {
+		t.Fatalf("exit code = %d, stderr = %q, want 0 and %q", got.code, got.stderr, want)
+	}
+	var cells []string
+	for _, row := range cellsOf(got.stdout)[1:] {
+		cells = append(cells, row[5])
+	}
+	return cells
+}
+
+// The one who approved is on the second page of the members. The members come last, so
+// that nothing else has to wait for them.
+func TestTheTableKnowsEveryMemberOfALargeTeam(t *testing.T) {
+	t.Parallel()
+	start := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
+	fake := withLargeTeam(newTeamGitHub())
+	fake.approver, fake.members = "eve", [][]string{{"ann", "bob"}, {"eve"}}
+	m := newMachine(t, teamProfiles)
+	m.http, m.now = fake, start
+	always := []string{"ReviewThreads", "involves:@me", "team-review-requested:yourorg/web"}
+	members := []string{"page 1 of the members of yourorg/web", "page 2 of the members of yourorg/web"}
+	sorted := func(lists ...[]string) []string { return slices.Sorted(slices.Values(slices.Concat(lists...))) }
+
+	// The entry that the JSON document leaves lacks the members.
+	todoNumbers(t, m, "ann")
+	check(t, "requests for the document", sorted(always, []string{"teams of ann in yourorg"}), fake.requests())
+	m.now = start.Add(30 * time.Minute)
+	check(t, "approvals", []string{"1/1 (team 1)"}, approvalsShown(t, m))
+	asked := slices.Clone(fake.asked)
+	check(t, "last requests", members, asked[len(asked)-2:])
+	check(t, "requests for the table", sorted(always, members), fake.requests())
+
+	check(t, "approvals with the cache", []string{"1/1 (team 1)"}, approvalsShown(t, m))
+	check(t, "requests with the cache", always, fake.requests())
+
+	// The list of teams is as old as before.
+	m.now = start.Add(time.Hour)
+	approvalsShown(t, m)
+	check(t, "requests after an hour", sorted(always, members, []string{"teams of ann in yourorg"}), fake.requests())
+}
+
+func TestTheTableSaysWhenATeamNumberMayBeTooSmall(t *testing.T) {
+	t.Parallel()
+	const (
+		start    = "#1 may have more approvals from your teams than the table says: "
+		noMember = "not every member of yourorg/web is known (GitHub answered with 502 Bad Gateway)"
+		manyMore = "only the first 100 of your teams are looked at"
+		manyPRs  = "you are on more than 100 teams, and only the first 100 are looked at. A PR that asks another one may be missing, or be listed as not requested from you"
+	)
+	moreTeams := func(g *teamGitHub) *teamGitHub {
+		g.teams["yourorg/ann"] = strings.Replace(g.teams["yourorg/ann"], `"teams": {"pageInfo": {"hasNextPage": false}`, `"teams": {"pageInfo": {"hasNextPage": true}`, 1)
+		return g
+	}
+	for name, tt := range map[string]struct {
+		fake     *teamGitHub
+		approver string
+		want     string
+		warnings []string
+	}{
+		"a page of members fails": {withLargeTeam(newTeamGitHub()), "eve", "1/1 (team 0+)", []string{start + noMember}},
+		"more than 100 teams":     {moreTeams(newTeamGitHub()), "eve", "1/1 (team 0+)", []string{manyPRs, start + manyMore}},
+		"both":                    {moreTeams(withLargeTeam(newTeamGitHub())), "eve", "1/1 (team 0+)", []string{manyPRs, start + noMember + "; " + manyMore}},
+		// The members that are missing change nothing here, so nobody asks for them.
+		"every approver is known": {withLargeTeam(newTeamGitHub()), "ann", "1/1 (team 1)", nil},
+		"nobody has approved":     {withLargeTeam(newTeamGitHub()), "", "0/1 (team 0)", nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			tt.fake.approver = tt.approver
+			m := newMachine(t, teamProfiles)
+			m.http = tt.fake
+			failed := slices.ContainsFunc(tt.warnings, func(w string) bool { return strings.Contains(w, noMember) })
+			for range 2 { // what failed is asked for again, with the teams from the cache
+				check(t, "approvals", []string{tt.want}, approvalsShown(t, m, tt.warnings...))
+				if asked := slices.Contains(tt.fake.requests(), "page 1 of the members of yourorg/web"); asked != failed {
+					t.Errorf("asked for the members: %v, want %v", asked, failed)
+				}
+			}
+		})
+	}
+}
+
+// The members of a large team are stored later than the teams.
+func TestTheMembersOfALargeTeamWithoutACache(t *testing.T) {
+	t.Parallel()
+	members := func(m *machine) *teamGitHub {
+		fake := withLargeTeam(newTeamGitHub())
+		fake.approver, fake.members = "eve", [][]string{{"ann", "eve"}}
+		m.http = fake
+		return fake
+	}
+	t.Run("the cache is off", func(t *testing.T) {
+		t.Parallel()
+		m := newMachine(t, "preferences: {team_cache: 0}\n"+teamProfiles)
+		members(m)
+		check(t, "approvals", []string{"1/1 (team 1)"}, approvalsShown(t, m))
+		if files := cachedFiles(t, m); len(files) != 0 {
+			t.Errorf("the cache has %v, want nothing", files)
+		}
+	})
+	t.Run("the cache can only be read", func(t *testing.T) {
+		t.Parallel()
+		if runtime.GOOS == "windows" || os.Getuid() == 0 {
+			t.Skip("the mode of a directory stops nobody here")
+		}
+		m := newMachine(t, teamProfiles)
+		fake := members(m)
+		todoNumbers(t, m, "ann")
+		fake.requests()
+		directory := filepath.Join(m.env["XDG_CACHE_HOME"], "porthole")
+		if err := os.Chmod(directory, 0o500); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(directory, 0o700) })
+		got := m.run(t, "todo", "-p", "ann")
+		if want := "prt: warning: the members of your large teams are not cached, so every run asks GitHub for them: "; got.code != 0 ||
+			!strings.HasPrefix(got.stderr, want) || strings.Count(got.stderr, "\n") != 1 || !strings.Contains(got.stdout, "1/1 (team 1)") {
+			t.Errorf("got %+v, want the table and only the warning %q", got, want)
+		}
+		if slices.Contains(fake.requests(), "teams of ann in yourorg") {
+			t.Error("the teams did not come from the cache")
+		}
+	})
+}
+
+// A stopped command must not print a table that looks finished.
+func TestTheTableIsNotPrintedAfterAStop(t *testing.T) {
+	t.Parallel()
+	for during, want := range map[string]string{
+		"ReviewThreads": "look up the review threads and viewed files",
+		"Checks":        "look up the CI checks",
+		"SizeAndMerge":  "look up the sizes and merge states",
+		"TeamMembers":   "look up the members of your teams",
+	} {
+		t.Run(during, func(t *testing.T) {
+			t.Parallel()
+			ctx, stop := context.WithCancel(t.Context())
+			defer stop()
+			fake := withLargeTeam(newTeamGitHub())
+			fake.approver = "eve"
+			m := newMachine(t, teamProfiles)
+			m.ctx = ctx
+			m.http = roundTrip(func(req *http.Request) (*http.Response, error) {
+				body, err := io.ReadAll(req.Body)
+				if err != nil {
+					return nil, err
+				}
+				if strings.Contains(string(body), `"operationName":"`+during+`"`) {
+					stop()
+					return nil, ctx.Err()
+				}
+				req.Body = io.NopCloser(bytes.NewReader(body))
+				return fake.RoundTrip(req)
+			})
+			got := m.run(t, "todo", "--long", "-p", "ann")
+			if got.code != 1 || got.stdout != "" || !strings.HasSuffix(got.stderr, "prt: "+want+": context canceled\n") {
+				t.Errorf("got %+v, want an error that ends with %q", got, want)
+			}
+		})
+	}
+}
+
 // The document does not say who is on a team, so the rest of a large team must cost
 // nothing, and must not stop the command when GitHub does not give it.
 func TestTodoDoesNotAskForTheRestOfALargeTeam(t *testing.T) {
 	t.Parallel()
-	fake := newTeamGitHub()
-	fake.teams["yourorg/ann"] = strings.Replace(fake.teams["yourorg/ann"],
-		`"members": {"pageInfo": {"hasNextPage": false}`, `"members": {"pageInfo": {"hasNextPage": true, "endCursor": "abc"}`, 1)
+	fake := withLargeTeam(newTeamGitHub())
+	fake.approver = "eve"
 	m := newMachine(t, teamProfiles)
 	m.http = fake
 	want := []string{"ReviewThreads", "involves:@me", "team-review-requested:yourorg/web"}

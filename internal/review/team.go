@@ -29,6 +29,11 @@ func (t *Teams) has(name string) bool {
 	})
 }
 
+// LackMembers says whether a team has more members than are known.
+func (t *Teams) LackMembers() bool {
+	return slices.ContainsFunc(t.List, func(team Team) bool { return team.MoreMembers })
+}
+
 // hasMember says whether this person is on one of the teams.
 func (t *Teams) hasMember(login string) bool {
 	return slices.ContainsFunc(t.List, func(team Team) bool { return slices.Contains(team.Members, login) })
@@ -39,12 +44,18 @@ func (t *Teams) hasMember(login string) bool {
 type TeamApproval struct {
 	Approvers      []string
 	StaleApprovers []string
+	// More says that another approver may be on a team of the user too, because not
+	// every team or not every member is known.
+	More bool
 }
 
 // ByTeams returns the approvals from people on one of these teams, and the user is
-// one of them. It is nil when the teams are not known. When Teams.More or a
-// Team.MoreMembers is set, someone may be missing.
+// one of them. It is nil when the teams are not known and that matters: without any
+// approval there is none from the teams either.
 func (a Approval) ByTeams(teams *Teams) *TeamApproval {
+	if len(a.Approvers)+len(a.StaleApprovers) == 0 {
+		return &TeamApproval{}
+	}
 	if teams == nil {
 		return nil
 	}
@@ -57,5 +68,8 @@ func (a Approval) ByTeams(teams *Teams) *TeamApproval {
 		}
 		return members
 	}
-	return &TeamApproval{Approvers: onATeam(a.Approvers), StaleApprovers: onATeam(a.StaleApprovers)}
+	from := &TeamApproval{Approvers: onATeam(a.Approvers), StaleApprovers: onATeam(a.StaleApprovers)}
+	others := len(a.Approvers) + len(a.StaleApprovers) - len(from.Approvers) - len(from.StaleApprovers)
+	from.More = others > 0 && (teams.More || teams.LackMembers())
+	return from
 }

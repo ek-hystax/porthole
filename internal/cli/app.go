@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/ek-hystax/porthole/internal/table"
 )
 
 // App is everything a command may use from outside the program. main fills it
@@ -41,6 +43,17 @@ type App struct {
 type Terminal struct {
 	StdinIsTTY  bool
 	StdoutIsTTY bool
+	// StdoutIsPlain says that the terminal shows escape codes in place of doing what
+	// they say, as an old Windows console does.
+	StdoutIsPlain bool
+}
+
+// tableFormat says whether a table may have colours and links. NO_COLOR is about
+// colours only (no-color.org). A terminal that does not know links ignores them, but
+// one that calls itself dumb knows no codes at all.
+func (a *App) tableFormat() table.Format {
+	codes := a.Terminal.StdoutIsTTY && !a.Terminal.StdoutIsPlain && a.Getenv("TERM") != "dumb"
+	return table.Format{Colours: codes && a.Getenv("NO_COLOR") == "", Links: codes}
 }
 
 // Run runs the command line in args and returns the exit code. args[0] is the

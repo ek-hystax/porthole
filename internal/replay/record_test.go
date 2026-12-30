@@ -244,6 +244,87 @@ func TestRecorderKeepsRequestsForATeamInStep(t *testing.T) {
 	}
 }
 
+// The members of a team are asked for by its name alone. The name can be a word that
+// the program itself writes in a request, such as "open".
+func TestRecorderScrubsTheTeamWhoseMembersAreAskedFor(t *testing.T) {
+	t.Parallel()
+	const (
+		teams   = `{"operationName": "Teams", "query": "query Teams { teams }"}`
+		members = `{"operationName": "TeamMembers", "query": "query TeamMembers { members }", "variables": {"after": %s, "org": "%s", "team": "%s"}}`
+	)
+	names := map[string]string{"real-org": "yourorg"}
+	answer := `{"data": {"team": {"combinedSlug": "real-org/open"}, "other": {"combinedSlug": "other-org/draft"}, "endCursor": "real-cursor"}}`
+
+	recorder := replay.NewRecorder(server(answer), names, "open", "draft")
+	for _, body := range []string{teams, fmt.Sprintf(members, "null", "real-org", "open"), fmt.Sprintf(members, `"real-cursor"`, "real-org", "open")} {
+		if _, err := send(t, recorder, "POST", "https://api.github.com/graphql", body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := t.TempDir()
+	if err := recorder.Save(dir); err != nil {
+		t.Fatal(err)
+	}
+	transport := replay.New(t, dir)
+	for _, body := range []string{teams, fmt.Sprintf(members, "null", "yourorg", "team-2"), fmt.Sprintf(members, `"text-1"`, "yourorg", "team-2")} {
+		if _, err := send(t, transport, "POST", "https://api.github.com/graphql", body); err != nil {
+			t.Error(err)
+		}
+	}
+
+	// A word that the program may use is still no team that an answer had.
+	for _, team := range []string{"draft", "ops"} {
+		recorder := replay.NewRecorder(server(answer), names, "open", "draft")
+		for _, body := range []string{teams, fmt.Sprintf(members, "null", "real-org", team)} {
+			if _, err := send(t, recorder, "POST", "https://api.github.com/graphql", body); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := recorder.Save(t.TempDir()); err == nil || !strings.Contains(err.Error(), "a team that no answer has named") || strings.Contains(err.Error(), team) {
+			t.Errorf("the team %s: got the error %v, want one that does not name it", team, err)
+		}
+	}
+}
+
+// A cursor in a list of files is an encoded number. The program makes the next ones
+// itself, before an answer has them.
+func TestRecorderKeepsTheCursorsOfFiles(t *testing.T) {
+	t.Parallel()
+	const (
+		first = `{"operationName": "First", "query": "query First { files }"}`
+		next  = `{"operationName": "Next", "query": "query Next { files }", "variables": {"after": "%s"}}`
+	)
+	recorder := replay.NewRecorder(server(`{"data": {"files": {"endCursor": "MTAw"}, "title": "MTAw"}}`), nil)
+	for _, body := range []string{first, fmt.Sprintf(next, "MjAw")} {
+		if _, err := send(t, recorder, "POST", "https://api.github.com/graphql", body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := t.TempDir()
+	if err := recorder.Save(dir); err != nil {
+		t.Fatal(err)
+	}
+	transport := replay.New(t, dir)
+	answer, err := send(t, transport, "POST", "https://api.github.com/graphql", first)
+	if text := strings.ReplaceAll(answer.body, " ", ""); err != nil || !strings.Contains(text, `"endCursor":"MTAw"`) || strings.Contains(text, `"title":"MTAw"`) {
+		t.Errorf("got %s and %v, want the cursor and another title", answer.body, err)
+	}
+	if _, err := send(t, transport, "POST", "https://api.github.com/graphql", fmt.Sprintf(next, "MjAw")); err != nil {
+		t.Error(err)
+	}
+
+	// Any other word may be real, also one that is an encoded number by chance.
+	for _, text := range []string{"secret", "MTA", "MTAx", "author:MTAw"} {
+		recorder = replay.NewRecorder(server(`{}`), nil, "author")
+		if _, err := send(t, recorder, "POST", "https://api.github.com/graphql", fmt.Sprintf(next, text)); err != nil {
+			t.Fatal(err)
+		}
+		if err := recorder.Save(t.TempDir()); err == nil {
+			t.Errorf("%q was saved", text)
+		}
+	}
+}
+
 func TestRecorderSavesNothingWhenARealValueIsLeft(t *testing.T) {
 	t.Parallel()
 	inQuery := func(text string) string { return strings.Replace(realRequest, "search\\n}", text+"\\n}", 1) }

@@ -9,7 +9,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "requested and not reviewed",
@@ -21,7 +24,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "someone else is requested",
@@ -33,7 +39,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "approval of the head commit",
@@ -47,7 +56,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "approval of an older commit",
@@ -61,7 +73,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "approval of a commit that is gone",
@@ -75,7 +90,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a later comment cancels an approval",
@@ -87,7 +105,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a comment before an approval changes nothing",
@@ -101,7 +122,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a dismissed approval",
@@ -113,7 +137,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "changes requested, then approved",
@@ -127,7 +154,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "approved, then changes requested",
@@ -141,7 +171,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "changes requested, then a comment",
@@ -153,7 +186,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "changes requested on an older commit still count",
@@ -167,7 +203,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "changes requested beside enough approvals",
@@ -184,7 +223,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "the latest review comes first in the list",
@@ -198,7 +240,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "two reviews at the same time, the later in the list counts",
@@ -212,7 +257,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "reviewers are listed by name, capitals first",
@@ -228,7 +276,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "the author's own review does not count",
@@ -240,7 +291,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a review of a deleted account counts",
@@ -254,7 +308,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "reviews of deleted accounts count as one reviewer",
@@ -268,7 +325,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a draft review does not cancel an approval",
@@ -282,7 +342,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "pending",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "only a draft review",
@@ -294,7 +357,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "pending",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "fresh and stale approvals",
@@ -310,7 +376,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 met by fresh approvals",
@@ -325,7 +394,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 met only with a stale approval",
@@ -341,7 +413,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 met by stale approvals alone",
@@ -356,7 +431,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 with one fresh approval",
@@ -370,7 +448,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 with one stale approval",
@@ -384,7 +465,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "threshold 2 met with a stale approval beside changes requested",
@@ -402,7 +486,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "reviewed by me, nothing new since",
@@ -416,7 +503,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T11:00:00Z"
+    "waitingSince": "2026-12-20T11:00:00Z",
+    "mine": "approved",
+    "newChanges": false,
+    "needsAction": false
   },
   {
     "name": "reviewed by me, updated since",
@@ -428,7 +518,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "commented",
+    "newChanges": true,
+    "needsAction": true
   },
   {
     "name": "reviewed by me and updated at the same moment",
@@ -440,7 +533,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "commented",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "reviewed by me twice",
@@ -454,7 +550,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T12:00:00Z"
+    "waitingSince": "2026-12-20T12:00:00Z",
+    "mine": "approved",
+    "newChanges": false,
+    "needsAction": false
   },
   {
     "name": "requested again after my review",
@@ -468,7 +567,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "changes requested",
+    "newChanges": true,
+    "needsAction": true
   },
   {
     "name": "a PR by an app, changes requested by a person with its name",
@@ -485,7 +587,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a PR by an app, approved by a person with its name",
@@ -499,7 +604,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a team of mine is requested",
@@ -511,7 +619,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a team that I am not on is requested",
@@ -523,7 +634,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a team is requested and I am on none",
@@ -535,7 +649,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "I and a team of mine are requested",
@@ -547,7 +664,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "one of two requested teams is mine",
@@ -559,7 +679,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a team with the name of my login is requested",
@@ -571,7 +694,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "someone on my team is requested",
@@ -583,7 +709,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a team of mine is requested and I have reviewed",
@@ -595,7 +724,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "commented",
+    "newChanges": true,
+    "needsAction": true
   },
   {
     "name": "a teammate approved",
@@ -611,7 +743,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "someone on no team of mine approved",
@@ -625,7 +760,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "someone on no team at all approved",
@@ -639,7 +777,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "my own approval is one of my team",
@@ -655,7 +796,10 @@
     "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "approved",
+    "newChanges": true,
+    "needsAction": true
   },
   {
     "name": "a stale approval of a teammate",
@@ -671,7 +815,10 @@
     ],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a stale approval from outside my teams",
@@ -685,7 +832,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "fresh and stale approvals, from my teams and from outside",
@@ -711,7 +861,10 @@
     ],
     "isReviewer": true,
     "requested": false,
-    "waitingSince": "2026-12-20T10:00:00Z"
+    "waitingSince": "2026-12-20T10:00:00Z",
+    "mine": "approved",
+    "newChanges": true,
+    "needsAction": true
   },
   {
     "name": "a teammate approved and then commented",
@@ -723,7 +876,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a teammate requested changes",
@@ -737,7 +893,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a teammate on two of my teams counts once",
@@ -753,7 +912,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a teammate approved their own PR",
@@ -765,7 +927,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "a deleted account approved, and my teams do not have it",
@@ -779,7 +944,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "approvals and no teams",
@@ -795,7 +963,10 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   },
   {
     "name": "the login of a teammate in another case",
@@ -809,6 +980,9 @@
     "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
-    "waitingSince": "2026-12-01T09:00:00Z"
+    "waitingSince": "2026-12-01T09:00:00Z",
+    "mine": "-",
+    "newChanges": false,
+    "needsAction": true
   }
 ]

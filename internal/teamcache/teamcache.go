@@ -44,8 +44,8 @@ func Dir(goos string, getenv func(string) string) (string, error) {
 // Cache is a directory with one file for each account and organization.
 type Cache struct {
 	Dir      string
-	Lifetime time.Duration // how old an entry may be
-	Now      func() time.Time
+	Lifetime time.Duration    // how old an entry may be
+	Now      func() time.Time // for Get
 }
 
 // format changes when an older Porthole could misread an entry, or a newer one an
@@ -58,7 +58,8 @@ type entry struct {
 	// is not used.
 	Org   string `json:"org"`
 	Login string `json:"login"`
-	// SavedAt is in the file, because the time of a file changes when it is copied.
+	// SavedAt is when the teams were looked up. It is in the file, because the time of a
+	// file changes when it is copied.
 	SavedAt   time.Time   `json:"savedAt"`
 	Teams     []teamEntry `json:"teams"`
 	MoreTeams bool        `json:"moreTeams"`
@@ -72,33 +73,39 @@ type teamEntry struct {
 	MoreMembers bool `json:"moreMembers"`
 }
 
-// Get returns the teams of an account in an organization, or nil when the cache
-// does not have them or has them for too long. A file that cannot be used counts as
-// none, and the next Put replaces it.
-func (c Cache) Get(org, login string) *review.Teams {
+// Get returns the teams of an account in an organization, and when they were looked
+// up. It returns nil when the cache does not have them or has them for too long. A
+// file that cannot be used counts as none, and the next Put replaces it.
+func (c Cache) Get(org, login string) (*review.Teams, time.Time) {
 	data, err := os.ReadFile(c.path(org, login))
 	if err != nil {
-		return nil
+		return nil, time.Time{}
 	}
 	var e entry
 	if json.Unmarshal(data, &e) != nil || e.Format != format || !strings.EqualFold(e.Org, org) || !strings.EqualFold(e.Login, login) {
-		return nil
+		return nil, time.Time{}
 	}
 	// The age is negative when the clock was set back. How old the entry is cannot
 	// be told then.
 	if age := c.Now().Sub(e.SavedAt); age < 0 || age >= c.Lifetime {
-		return nil
+		return nil, time.Time{}
 	}
 	teams := &review.Teams{More: e.MoreTeams}
 	for _, t := range e.Teams {
 		teams.List = append(teams.List, review.Team{Name: t.Name, Above: t.Above, Members: t.Members, MoreMembers: t.MoreMembers})
 	}
-	return teams
+	return teams, e.SavedAt
 }
 
-// Put stores the teams of an account in an organization.
-func (c Cache) Put(org, login string, teams *review.Teams) error {
-	e := entry{Format: format, Org: org, Login: login, SavedAt: c.Now().UTC(), MoreTeams: teams.More}
+// Put stores the teams of an account in an organization, with the time when they were
+// looked up. Someone who only adds members to the teams of Get passes its time on, or
+// the entry would live longer than its lifetime. Teams that are too old by now are not
+// stored. Nobody could use them, and another run may have stored newer ones since.
+func (c Cache) Put(org, login string, teams *review.Teams, at time.Time) error {
+	if c.Now().Sub(at) >= c.Lifetime {
+		return nil
+	}
+	e := entry{Format: format, Org: org, Login: login, SavedAt: at.UTC(), MoreTeams: teams.More}
 	for _, t := range teams.List {
 		e.Teams = append(e.Teams, teamEntry{Name: t.Name, Above: t.Above, Members: t.Members, MoreMembers: t.MoreMembers})
 	}

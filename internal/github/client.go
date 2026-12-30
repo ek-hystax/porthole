@@ -114,11 +114,15 @@ func (e QueryErrors) Error() string {
 // about returns what the errors say about one field of the repo in the query, and
 // whether there is an error about it at all. One without a message gives no
 // reason. An error without the path of such a field, as for a rate limit, is about
-// all of them.
-func (e QueryErrors) about(field string) (reason string, found bool) {
+// all of them. With the name of a part of the field, errors about its other parts do
+// not count.
+func (e QueryErrors) about(field string, part ...string) (reason string, found bool) {
 	var messages []string
 	for _, one := range e {
 		if len(one.Path) >= 2 && one.Path[1] != field {
+			continue
+		}
+		if len(one.Path) >= 3 && len(part) > 0 && one.Path[2] != part[0] {
 			continue
 		}
 		found = true

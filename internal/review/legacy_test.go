@@ -27,6 +27,10 @@ type legacyResult struct {
 	IsReviewer         bool           `json:"isReviewer"`
 	Requested          bool           `json:"requested"`
 	WaitingSince       time.Time      `json:"waitingSince"`
+	// Mine is the last review of the user as the table shows it, or "-".
+	Mine        string `json:"mine"`
+	NewChanges  bool   `json:"newChanges"`
+	NeedsAction bool   `json:"needsAction"`
 }
 
 // TestTheRulesMatchGhPrTools compares the rules with saved results of the old
@@ -109,6 +113,12 @@ func TestTheRulesMatchGhPrTools(t *testing.T) {
 				IsReviewer:         pr.IsReviewer(c.Me, teams),
 				Requested:          pr.IsRequested(c.Me, teams),
 				WaitingSince:       pr.WaitingSince(c.Me),
+				Mine:               strings.ReplaceAll(string(pr.ReviewState(c.Me)), "_", " "),
+				NewChanges:         pr.HasNewChanges(c.Me),
+				NeedsAction:        pr.NeedsAction(c.Me),
+			}
+			if got.Mine == "" {
+				got.Mine = "-"
 			}
 			if diff := cmp.Diff(want[i], got, emptyIsNil); diff != "" {
 				t.Errorf("mismatch (-gh-pr-tools +porthole):\n%s", diff)

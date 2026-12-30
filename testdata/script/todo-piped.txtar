@@ -1,0 +1,16 @@
+# A table that is piped has no colours and links. The output of a script is a pipe.
+env PORTHOLE_CONFIG=$WORK/config.yaml
+env XDG_CACHE_HOME=$WORK/cache
+env LocalAppData=$WORK/cache
+env RECORDINGS=$ALL_RECORDINGS/todo-table
+env TERM=xterm-256color
+chmod 600 config.yaml
+exits 0 porthole todo --profile backend --include-drafts --short-links
+stdout '^TITLE +PR +AUTHOR +STATUS +MINE +APPROVALS +THREADS +VIEWED +NEW CHANGES +PENDING SINCE'
+stdout ' #201 '
+! stderr 'recording'
+! stdout '\x1b'
+
+-- config.yaml --
+github: {token: fake-config-token}
+profiles: {backend: {repo: yourorg/backend}}
