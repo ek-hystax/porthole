@@ -38,11 +38,12 @@ func TestRecord(t *testing.T) {
 	}
 }
 
-// TestRecordTodo records "todo --json" for a real repo, given as owner/name:
+// TestRecordTodo records "todo --json" and "todo --long" for a real repo, given as
+// owner/name:
 //
 //	PORTHOLE_RECORD_REPO=owner/name go test -tags record -run TestRecordTodo -count=1 ./internal/cli
 //
-// It shows whether GitHub still accepts the query. The recordings that the tests
+// It shows whether GitHub still accepts the queries. The recordings that the tests
 // use are written by hand, because no real repo has every case. This one has the
 // real numbers and times of PRs, so it is not meant to be committed when the
 // repo is private.
@@ -52,15 +53,19 @@ func TestRecordTodo(t *testing.T) {
 	if !ok {
 		t.Skip("PORTHOLE_RECORD_REPO is not set to owner/name")
 	}
-	recorder := replay.NewRecorder(ghAPI{}, map[string]string{repo: "yourorg/backend", owner: "yourorg", name: "backend"},
-		"involves", "team-review-requested", "me", "is", "open", "draft", "-is", "-author", "sort", "created-asc", "repo", "type", "pr")
-	m := newMachine(t, "github: {token: fake-config-token}\nprofiles: {backend: {repo: "+repo+"}}\n")
-	m.http = recorder
-	if got := m.run(t, "todo", "--json", "--include-drafts", "--profile", "backend"); got.code != 0 {
-		t.Fatalf("the command failed: %s", got.stderr)
-	}
-	if err := recorder.Save(filepath.Join("testdata", "recordings", "todo-real")); err != nil {
-		t.Fatal(err)
+	for directory, output := range map[string]string{"json": "--json", "long": "--long"} {
+		t.Run(directory, func(t *testing.T) {
+			recorder := replay.NewRecorder(ghAPI{}, map[string]string{repo: "yourorg/backend", owner: "yourorg", name: "backend"},
+				"involves", "team-review-requested", "me", "is", "open", "draft", "-is", "-author", "sort", "created-asc", "repo", "type", "pr")
+			m := newMachine(t, "github: {token: fake-config-token}\nprofiles: {backend: {repo: "+repo+"}}\n")
+			m.http = recorder
+			if got := m.run(t, "todo", output, "--include-drafts", "--profile", "backend"); got.code != 0 {
+				t.Fatalf("the command failed: %s", got.stderr)
+			}
+			if err := recorder.Save(filepath.Join("testdata", "recordings", "todo-real", directory)); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 

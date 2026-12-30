@@ -1,0 +1,243 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {"limit": 30, "name": "backend", "owner": "yourorg", "search": "involves:@me is:open -author:@me sort:created-asc repo:yourorg/backend type:pr"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {"nameWithOwner": "yourorg/backend"},
+        "viewer": {"login": "your-login"},
+        "search": {
+          "pageInfo": {"hasNextPage": false},
+          "nodes": [
+            {
+              "number": 201,
+              "title": "Rename the queue of the mail service",
+              "url": "https://github.com/yourorg/backend/pull/201",
+              "isDraft": false,
+              "createdAt": "2026-06-01T09:00:00Z",
+              "updatedAt": "2026-12-29T12:00:00Z",
+              "headRefName": "PROJ-12-rename-queue",
+              "headRefOid": "00000000000000000000000000000000000000c9",
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "your-login"}}]},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-1",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T09:00:00Z",
+                    "author": {"login": "cid"},
+                    "commit": {"oid": "00000000000000000000000000000000000000c9"}
+                  },
+                  {
+                    "id": "review-2",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-21T09:00:00Z",
+                    "author": {"login": "eve"},
+                    "commit": {"oid": "00000000000000000000000000000000000000c9"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 202,
+              "title": "Read the limits from the config file, and stop with a clear message when one of them is not a number",
+              "url": "https://github.com/yourorg/backend/pull/202",
+              "isDraft": false,
+              "createdAt": "2026-11-14T09:00:00Z",
+              "updatedAt": "2026-12-15T09:00:00Z",
+              "headRefName": "bug/proj-1309_limits",
+              "headRefOid": "00000000000000000000000000000000000000ca",
+              "author": {"__typename": "User", "login": "dan"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-3",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-10T09:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "0000000000000000000000000000000000000001"}
+                  },
+                  {
+                    "id": "review-4",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-16T09:00:00Z",
+                    "author": {"login": "bob"},
+                    "commit": {"oid": "00000000000000000000000000000000000000ca"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 203,
+              "title": "Approved by me, and one more is needed",
+              "url": "https://github.com/yourorg/backend/pull/203",
+              "isDraft": false,
+              "createdAt": "2026-12-11T09:00:00Z",
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "headRefName": "branch-203",
+              "headRefOid": "00000000000000000000000000000000000000cb",
+              "author": {"__typename": "User", "login": "bob"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-5",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-19T09:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "00000000000000000000000000000000000000cb"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 204,
+              "title": "I asked for changes",
+              "url": "https://github.com/yourorg/backend/pull/204",
+              "isDraft": false,
+              "createdAt": "2026-12-12T09:00:00Z",
+              "updatedAt": "2026-12-20T09:00:00Z",
+              "headRefName": "PROJ-7",
+              "headRefOid": "00000000000000000000000000000000000000cc",
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-6",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T10:00:00Z",
+                    "author": {"login": "cid"},
+                    "commit": {"oid": "00000000000000000000000000000000000000cc"}
+                  },
+                  {
+                    "id": "review-7",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T11:00:00Z",
+                    "author": {"login": "eve"},
+                    "commit": {"oid": "00000000000000000000000000000000000000cc"}
+                  },
+                  {
+                    "id": "review-8",
+                    "state": "CHANGES_REQUESTED",
+                    "submittedAt": "2026-12-24T14:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "00000000000000000000000000000000000000cc"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 205,
+              "title": "Update the dependencies",
+              "url": "https://github.com/yourorg/backend/pull/205",
+              "isDraft": true,
+              "createdAt": "2026-12-20T09:00:00Z",
+              "updatedAt": "2026-12-22T09:00:00Z",
+              "headRefName": "branch-205",
+              "headRefOid": "00000000000000000000000000000000000000cd",
+              "author": {"__typename": "Bot", "login": "some-app"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "your-login"}}]},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-9",
+                    "state": "COMMENTED",
+                    "submittedAt": "2026-12-27T09:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "00000000000000000000000000000000000000cd"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 207,
+              "title": "My review was dismissed",
+              "url": "https://github.com/yourorg/backend/pull/207",
+              "isDraft": false,
+              "createdAt": "2026-12-21T09:00:00Z",
+              "updatedAt": "2026-12-21T14:00:00Z",
+              "headRefName": "branch-207",
+              "headRefOid": "00000000000000000000000000000000000000cf",
+              "author": {"__typename": "User", "login": "cid"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-10",
+                    "state": "DISMISSED",
+                    "submittedAt": "2026-12-21T12:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "0000000000000000000000000000000000000001"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 208,
+              "title": "I have a draft review",
+              "url": "https://github.com/yourorg/backend/pull/208",
+              "isDraft": false,
+              "createdAt": "2026-12-29T13:15:00Z",
+              "updatedAt": "2026-12-29T13:59:40Z",
+              "headRefName": "PROJ-88-draft",
+              "headRefOid": "00000000000000000000000000000000000000d0",
+              "author": {"__typename": "User", "login": "bob"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "your-login"}}]},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-11",
+                    "state": "PENDING",
+                    "submittedAt": null,
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "00000000000000000000000000000000000000d0"}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

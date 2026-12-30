@@ -83,7 +83,7 @@ type source struct{ name, text string }
 
 func (c Case) compare(older, newer source, allowed ...Allowance) (Result, error) {
 	if c.Text {
-		return CompareText(older.text, newer.text), nil
+		return CompareText(older.text, newer.text, allowed...), nil
 	}
 	return compareJSON(older, newer, allowed)
 }

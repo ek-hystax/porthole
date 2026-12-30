@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/rogpeppe/go-internal/testscript"
 
+	"github.com/ek-hystax/porthole/internal/cli"
 	"github.com/ek-hystax/porthole/internal/replay"
 )
 
@@ -25,9 +27,18 @@ func TestMain(m *testing.M) {
 	})
 }
 
-// offlineMain is main without the network. Every request fails.
+// offlineMain is main without the network. Every request fails, unless a script names
+// a directory with recordings.
 func offlineMain() {
-	os.Exit(run(&replay.Transport{}))
+	transport := &replay.Transport{}
+	if dir := os.Getenv("RECORDINGS"); dir != "" {
+		var err error
+		if transport, err = replay.Load(dir); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+	os.Exit(run(transport))
 }
 
 // fakeGH does what "gh auth token" does. FAKE_GH_TOKENS holds the accounts it is
@@ -62,12 +73,60 @@ func fakeGH() {
 	os.Exit(1)
 }
 
+func TestSetUpTerminal(t *testing.T) {
+	t.Parallel()
+	for name, tt := range map[string]struct {
+		terminal *os.File // the only stream that is one
+		err      error
+		want     cli.Terminal
+		turnedOn bool
+	}{
+		"a terminal":              {os.Stdout, nil, cli.Terminal{StdoutIsTTY: true}, true},
+		"a console without codes": {os.Stdout, errors.New("not supported"), cli.Terminal{StdoutIsTTY: true, StdoutIsPlain: true}, false},
+		"a pipe":                  {os.Stdin, nil, cli.Terminal{StdinIsTTY: true}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var asked []*os.File
+			turnedOn := false
+			got, restore := setUpTerminal(
+				func(file *os.File) bool { return file == tt.terminal },
+				func(file *os.File) (func(), error) {
+					asked = append(asked, file)
+					if tt.err != nil {
+						return nil, tt.err
+					}
+					turnedOn = true
+					return func() { turnedOn = false }, nil
+				})
+			if got != tt.want || turnedOn != tt.turnedOn {
+				t.Errorf("got %+v and codes turned on: %v, want %+v and %v", got, turnedOn, tt.want, tt.turnedOn)
+			}
+			if tt.want.StdoutIsTTY != slices.Equal(asked, []*os.File{os.Stdout}) {
+				t.Errorf("codes were turned on for %v, want only stdout, and only when it is a terminal", asked)
+			}
+			restore()
+			if turnedOn {
+				t.Error("restore left the codes on")
+			}
+		})
+	}
+}
+
 // TestScripts runs the scripts in testdata/script. Each starts the program as a
 // separate process, in its own directory and with almost no environment, so the
 // user's own config and tokens stay out.
 func TestScripts(t *testing.T) {
 	t.Parallel()
+	recordings, err := filepath.Abs(filepath.Join("internal", "cli", "testdata", "recordings"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	testscript.Run(t, testscript.Params{
+		Setup: func(env *testscript.Env) error {
+			env.Setenv("ALL_RECORDINGS", recordings)
+			return nil
+		},
 		Dir:                 "testdata/script",
 		RequireExplicitExec: true,
 		RequireUniqueNames:  true,

@@ -27,6 +27,8 @@ type PR struct {
 	Files     *Files   // nil when they are not known
 	// Checks are nil when they are not known. A PR without checks has an empty list.
 	Checks *Checks
+	Size   *Size  // nil when it is not known
+	Merge  *Merge // nil when it is not known
 }
 
 // Reviewer is a person or a team whose review is asked for. One of the fields is
@@ -75,6 +77,26 @@ func (pr PR) IsReviewer(login string, teams *Teams) bool {
 	return reviewed || pr.IsRequested(login, teams)
 }
 
+// ReviewState returns the state of the last review of this person, a draft included.
+// It is empty when they have not reviewed the PR.
+func (pr PR) ReviewState(login string) State {
+	last, _ := pr.reviewBy(login)
+	return last.State
+}
+
+// HasNewChanges says whether the PR changed after the last review of this person. It
+// is false when there is none, or when the last one is a draft.
+func (pr PR) HasNewChanges(login string) bool {
+	last, _ := pr.reviewBy(login)
+	return !last.SubmittedAt.IsZero() && pr.UpdatedAt.After(last.SubmittedAt)
+}
+
+// NeedsAction says whether the PR still waits for this person. It does not when they
+// have approved it and nothing changed since.
+func (pr PR) NeedsAction(login string) bool {
+	return pr.ReviewState(login) != Approved || pr.HasNewChanges(login)
+}
+
 // WaitingSince says since when the PR waits for this person: since its last
 // change, or since their own review when nothing changed after it, or since it
 // was opened when they have not reviewed it. When the review was asked for is not
@@ -84,7 +106,7 @@ func (pr PR) WaitingSince(login string) time.Time {
 	switch {
 	case !reviewed || last.SubmittedAt.IsZero():
 		return pr.CreatedAt
-	case pr.UpdatedAt.After(last.SubmittedAt):
+	case pr.HasNewChanges(login):
 		return pr.UpdatedAt
 	}
 	return last.SubmittedAt

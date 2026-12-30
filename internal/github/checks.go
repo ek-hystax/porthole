@@ -13,6 +13,10 @@ import (
 // Only the first 100 checks of the newest commit are read, as gh-pr-tools does.
 const checksSelection = "headRefOid rollupCommits: commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { ...checks } } } } }"
 
+// newCommit is why a lookup says nothing about a PR whose newest commit is no longer
+// its Head. The approvals are about the older one.
+const newCommit = "a new commit was pushed during the lookup"
+
 const checksFragment = `
 fragment checks on StatusCheckRollupContextConnection {
   pageInfo { hasNextPage }
@@ -34,9 +38,12 @@ fragment checks on StatusCheckRollupContextConnection {
 // because its approvals are about the older one. The error means that no PR got any
 // checks.
 func (c *Client) LoadChecks(ctx context.Context, repo string, prs []review.PR) (map[int]string, error) {
-	if len(prs) == 0 {
-		return nil, nil
-	}
+	return inBatches(prs, checksPerRequest, func(batch []review.PR) (map[int]string, error) {
+		return c.loadChecks(ctx, repo, batch)
+	})
+}
+
+func (c *Client) loadChecks(ctx context.Context, repo string, prs []review.PR) (map[int]string, error) {
 	for i := range prs {
 		prs[i].Checks = nil
 	}
@@ -52,7 +59,7 @@ func (c *Client) LoadChecks(ctx context.Context, repo string, prs []review.PR) (
 		switch {
 		case failed:
 		case found != nil && found.HeadRefOid != pr.Head:
-			reason = "a new commit was pushed during the lookup"
+			reason = newCommit
 		default:
 			prs[i].Checks = found.toChecks()
 		}

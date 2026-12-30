@@ -2,6 +2,7 @@ package replay
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
@@ -14,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -106,7 +108,17 @@ func (r *Recorder) add(sent *http.Request, resp *http.Response, body []byte) err
 	for i, line := range req.Query {
 		req.Query[i] = r.scrub.text(line)
 	}
+	organization, _ := req.Variables["org"].(string)               // before it gets a made-up name
 	for _, name := range slices.Sorted(maps.Keys(req.Variables)) { // in order, so that an error names the same word every time
+		if team, ok := req.Variables[name].(string); ok && name == "team" {
+			fake, known := r.scrub.knownTeam(organization, team)
+			if !known {
+				return fmt.Errorf("%s asks for a team that no answer has named, so there is no made-up name for it", req.name())
+			}
+			req.Variables[name] = fake
+			requested = append(requested, fake)
+			continue
+		}
 		req.Variables[name] = r.scrub.variable(req.Variables[name], &requested)
 	}
 	var answer any
@@ -220,6 +232,9 @@ func (r *Recorder) leak(text string, requested []string) error {
 		}
 	}
 	for _, part := range requested {
+		if isOffset(part) {
+			continue
+		}
 		for _, word := range wordPattern.FindAllString(timeInText.ReplaceAllString(part, " "), -1) {
 			if hasLetter(word) && !r.words[word] && !madeUp[word] {
 				return fmt.Errorf("the request holds %q, which may be real. Add it to the names if it is, and to the words of the program if not", word)
@@ -235,6 +250,18 @@ var (
 	// timeInText matches a time, which has letters and is no word.
 	timeInText = regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?`)
 )
+
+// isOffset says whether a text is a cursor in a list of files, which is an encoded
+// number of full pages of 100. The program works these out itself, so they have to
+// stay as they are.
+func isOffset(text string) bool {
+	decoded, err := base64.RawStdEncoding.DecodeString(text)
+	if err != nil {
+		return false
+	}
+	number, err := strconv.Atoi(string(decoded))
+	return err == nil && number > 0 && number%100 == 0
+}
 
 func hasLetter(word string) bool {
 	return strings.ContainsFunc(word, func(r rune) bool { return r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' })
@@ -252,11 +279,14 @@ type scrubber struct {
 
 // kept has the fields whose text is one of a fixed set of values.
 var kept = map[string]bool{
-	"__typename": true,
-	"type":       true,
-	"state":      true,
-	"status":     true,
-	"conclusion": true,
+	"__typename":        true,
+	"type":              true,
+	"state":             true,
+	"status":            true,
+	"conclusion":        true,
+	"mergeable":         true,
+	"mergeStateStatus":  true,
+	"viewerViewedState": true,
 }
 
 // kinds says what to call the values of a field. Other text becomes "text-1",
@@ -363,7 +393,7 @@ func (s *scrubber) value(field string, value any) any {
 
 // answerText returns the made-up value for a whole text of an answer.
 func (s *scrubber) answerText(field, text string) string {
-	if text == "" || kept[field] || timePattern.MatchString(text) {
+	if text == "" || kept[field] || timePattern.MatchString(text) || field == "endCursor" && isOffset(text) {
 		return text
 	}
 	if name, ok := s.names[text]; ok {
@@ -399,14 +429,21 @@ func (s *scrubber) answerText(field, text string) string {
 }
 
 // team returns the made-up name for a team with its organization, and stores it as
-// a name, because a later request can hold it inside a search. A request that holds
-// the team alone, as for the second page of its members, cannot be recorded: such a
-// name is often a common word.
+// a name, because a later request can hold it inside a search. A request for the
+// members of the team has the two apart, see knownTeam.
 func (s *scrubber) team(org, team string) string {
 	s.counts["team-"]++
 	fake := fmt.Sprintf("%s/team-%d", s.answerText("login", org), s.counts["team-"])
 	s.names[org+"/"+team] = fake
 	return fake
+}
+
+// knownTeam returns the made-up name of a team without its organization, if an answer
+// had the team. The real name is often a common word, so nothing else would notice it
+// in a request.
+func (s *scrubber) knownTeam(org, team string) (fake string, ok bool) {
+	_, fake, ok = strings.Cut(s.names[org+"/"+team], "/")
+	return fake, ok
 }
 
 // variable scrubs a variable of a query and adds the texts it ends up with to

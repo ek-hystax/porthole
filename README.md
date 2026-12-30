@@ -25,7 +25,7 @@ Match the settings of the two tools first, or the check reports the settings as 
 - The repo, org, approval threshold, watched logins and Jira settings have to be the same.
 - `gh-pr-tools` prints the username as its profile has it, so write it there with GitHub's upper and lower case.
 - Both have to use the same GitHub account. `gh-pr-tools` uses the account that is active in `gh`. A token or a `user` in Porthole's config file can lead to another one.
-- Leave `include_drafts` out of Porthole's preferences, because `gh-pr-tools` has no such setting.
+- Leave `include_drafts`, `short_links` and `short_labels` out of Porthole's preferences, because `gh-pr-tools` has no such settings.
 
 Then run:
 
@@ -37,9 +37,11 @@ The first variable turns off the cache that `gh-pr-tools` has for the members of
 
 It runs the old tool, the new one and the old one again, for each command line in `internal/parity/cases.go`. The result of each is one of these:
 
-- `PASS` with "same". If differences were skipped, the report names each one, with the reason why it is allowed and the PRs it is on. A run only proves what the live data has: when no open PR asks a team of yours without asking you by name, "same" says nothing about such PRs.
+- `PASS` with "same". If differences were skipped, the report names each one, with the reason why it is allowed and where it was, such as the PRs or the columns. A run only proves what the live data has: when no open PR asks a team of yours without asking you by name, "same" says nothing about such PRs.
 - `FAIL` with a diff, or with the error of the tool that failed.
 - `SKIP`, when the live data changed during the first try and three more. Nothing was compared, so run it again.
+
+A table is compared as text, with its spaces and without colours and links. `gh-pr-tools` counts characters to line up its columns, and Porthole counts how much room they take on the screen. So a title with an emoji or with wide characters, such as Chinese ones, shows as a difference in the spaces.
 
 The report can hold private titles and logins. It goes to the terminal only. Do not paste it into an issue or a commit.
 

@@ -68,7 +68,7 @@ profiles: {backend: {repo: yourorg/backend, approval_threshold: 2, thread_watch_
 			m.now = time.Date(2026, 12, 29, 14, 0, 0, 999, time.FixedZone("", 2*60*60))
 			got := m.run(t, "todo", "--json", "--profile", "backend")
 			want := "prt: warning: GitHub did not return the review threads of #102: Could not resolve to a PullRequest with the number of 102.\n" +
-				"prt: warning: GitHub did not return all review threads of #103: Something went wrong\n"
+				"prt: warning: some review threads may be missing or wrong, because GitHub did not return everything about #103: Something went wrong\n"
 			if got.code != 0 || got.stderr != want {
 				t.Fatalf("exit code = %d, stderr = %q, want 0 and %q", got.code, got.stderr, want)
 			}
@@ -146,15 +146,23 @@ func TestTodoSaysWhyThreadsAreMissing(t *testing.T) {
 	}{
 		"a later request fails": {
 			[]string{`{"data": {"repository": {"pr101": ` + more + `, "pr102": ` + more + `}}}`, ""},
-			"GitHub did not return all review threads of #101, #102: GitHub answered with 502 Bad Gateway",
+			"some review threads may be missing or wrong, because GitHub did not return everything about #101, #102: GitHub answered with 502 Bad Gateway",
 		},
 		"a later page is null": {
 			[]string{`{"data": {"repository": {"pr101": ` + more + `, "pr102": ` + more + `}}}`, `{"data": {"repository": {"t101": null, "t102": null}}, ` + limited + `}`},
-			"GitHub did not return all review threads of #101, #102: API rate limit exceeded",
+			"some review threads may be missing or wrong, because GitHub did not return everything about #101, #102: API rate limit exceeded",
 		},
 		"the PRs are null": {
 			[]string{`{"data": {"repository": {"pr101": null, "pr102": null}}, ` + limited + `}`},
 			"GitHub did not return the review threads of #101, #102: API rate limit exceeded",
+		},
+		// The thread is there without its last comment, which could be an answer.
+		"an error about a part of a thread": {
+			[]string{`{"data": {"repository": {"pr101": {"reviewThreads": {"pageInfo": {"hasNextPage": false}, "nodes": [
+				{"id": "thread-1", "comments": {"totalCount": 2, "nodes": [{"author": {"login": "your-login"}}]}, "lastComments": null}]}},
+				"pr102": {"reviewThreads": {"pageInfo": {"hasNextPage": false}, "nodes": []}}}},
+				"errors": [{"path": ["repository", "pr101", "reviewThreads", "nodes", 0, "lastComments"], "message": "Too slow"}]}`},
+			"some review threads may be missing or wrong, because GitHub did not return everything about #101: Too slow",
 		},
 		"GitHub gives no reason": {
 			[]string{`{"data": {"repository": {"pr101": null, "pr102": null}}}`},
@@ -328,13 +336,13 @@ func TestTodoJSONIgnoresTablePreferences(t *testing.T) {
 	}
 }
 
-func TestTodoWithoutJSON(t *testing.T) {
+func TestTodoCannotRefreshYet(t *testing.T) {
 	t.Parallel()
-	for _, args := range [][]string{{"todo"}, {"todo", "--long"}, {"todo", "--watch", "5m"}} {
+	for _, args := range [][]string{{"--watch"}, {"-w"}, {"--watch=5m"}, {"--watch", "5m"}, {"--long", "--watch"}} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			t.Parallel()
-			got := newMachine(t, todoConfig).run(t, args...)
-			want := result{1, "", "prt: todo cannot print its table yet. Add --json to get the list as JSON\n"}
+			got := newMachine(t, todoConfig).run(t, append([]string{"todo"}, args...)...)
+			want := result{1, "", "prt: todo cannot refresh its table yet. Run it without --watch\n"}
 			if got != want {
 				t.Errorf("got %+v, want %+v", got, want)
 			}

@@ -239,7 +239,7 @@ func TestCheckRunsBothPrograms(t *testing.T) {
 	}
 	// One of the recorded answers lacks a PR, and one lacks a page. What Porthole
 	// says about them is no part of the document.
-	if want := "warning: GitHub did not return all review threads of #103: Something went wrong\n"; !strings.HasSuffix(stderr.String(), want) {
+	if want := "warning: some review threads may be missing or wrong, because GitHub did not return everything about #103: Something went wrong\n"; !strings.HasSuffix(stderr.String(), want) {
 		t.Errorf("stderr = %q, want it to end with %q", stderr.String(), want)
 	}
 

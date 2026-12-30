@@ -3,9 +3,12 @@ package cli
 import (
 	"context"
 	"fmt"
+	"maps"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -20,31 +23,76 @@ type teamLookup struct {
 	teams    *review.Teams // nil when the lookup failed
 	err      error         // why it failed
 	cacheErr error         // why the cache cannot be used
+	// missingMembers says why some members of a team are not known, by its name, and
+	// membersCacheErr why those that were looked up cannot be stored in the cache.
+	missingMembers  map[string]string
+	membersCacheErr error
+}
+
+// teamEntry is where the teams of one account in one organization are cached.
+type teamEntry struct {
+	cache      teamcache.Cache // without a Dir when there is none
+	org, login string
+	at         time.Time // when the teams were looked up, by this run or an earlier one
+}
+
+func (e teamEntry) store(teams *review.Teams) error {
+	if e.cache.Dir == "" {
+		return nil
+	}
+	return e.cache.Put(e.org, e.login, teams, e.at)
 }
 
 // loadTeams returns the teams that the user is on in the organization of the
-// profile. A team with many members may lack some of them. The teams come from the
-// cache when it has them. Without them the rest is still of use, so the error only
-// means that ctx is done.
-func (a *App) loadTeams(ctx context.Context, client *github.Client, s config.Settings, viewer string) (teamLookup, error) {
+// profile, and where they are cached. A team with many members may lack some of them.
+// The teams come from the cache when it has them. Without them the rest is still of
+// use, so the error only means that ctx is done.
+func (a *App) loadTeams(ctx context.Context, client *github.Client, s config.Settings, viewer string) (teamLookup, teamEntry, error) {
 	var lookup teamLookup
-	cache := teamcache.Cache{Lifetime: s.TeamCache, Now: a.Now}
+	entry := teamEntry{cache: teamcache.Cache{Lifetime: s.TeamCache, Now: a.Now}, org: s.Org, login: viewer}
 	if s.TeamCache > 0 {
-		cache.Dir, lookup.cacheErr = teamcache.Dir(runtime.GOOS, a.Getenv)
+		entry.cache.Dir, lookup.cacheErr = teamcache.Dir(runtime.GOOS, a.Getenv)
 	}
-	if cache.Dir != "" {
-		if lookup.teams = cache.Get(s.Org, viewer); lookup.teams != nil {
-			return lookup, nil
+	if entry.cache.Dir != "" {
+		if lookup.teams, entry.at = entry.cache.Get(s.Org, viewer); lookup.teams != nil {
+			return lookup, entry, nil
 		}
 	}
+	entry.at = a.Now()
 	lookup.teams, lookup.err = client.Teams(ctx, s.Org, viewer)
 	if err := ctx.Err(); err != nil {
-		return teamLookup{}, fmt.Errorf("look up your teams: %w", err)
+		return teamLookup{}, teamEntry{}, fmt.Errorf("look up your teams: %w", err)
 	}
-	if cache.Dir != "" && lookup.err == nil {
-		lookup.cacheErr = cache.Put(s.Org, viewer, lookup.teams)
+	if lookup.err == nil && lookup.cacheErr == nil {
+		lookup.cacheErr = entry.store(lookup.teams)
 	}
-	return lookup, nil
+	return lookup, entry, nil
+}
+
+// completeTeams looks up the members that the teams lack, when one of them can be an
+// approver of these PRs. Teams from the cache can lack some too. It returns the PRs
+// that may still have more approvals from the teams than are known. The error only
+// means that ctx is done.
+func completeTeams(ctx context.Context, client *github.Client, prs []review.PR, lookup *teamLookup, entry teamEntry) ([]string, error) {
+	unsure := func() []string {
+		return prsWhere(prs, func(pr review.PR) bool {
+			// How many approvals are needed does not matter here.
+			byTeams := pr.Approval(1).ByTeams(lookup.teams)
+			return byTeams == nil || byTeams.More
+		})
+	}
+	names := unsure()
+	if len(names) == 0 || lookup.teams == nil || !lookup.teams.LackMembers() {
+		return names, nil
+	}
+	lookup.missingMembers = client.LoadMembers(ctx, lookup.teams)
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("look up the members of your teams: %w", err)
+	}
+	if lookup.cacheErr == nil { // or the user is told already
+		lookup.membersCacheErr = entry.store(lookup.teams)
+	}
+	return unsure(), nil
 }
 
 // warnAboutTeams says what is not known about the teams of the user.
@@ -58,6 +106,29 @@ func (a *App) warnAboutTeams(cmd *cobra.Command, lookup teamLookup) {
 	if lookup.cacheErr != nil {
 		a.warn(cmd, "your teams are not cached, so every run asks GitHub for them: %v. To turn the cache off, set team_cache to 0", lookup.cacheErr)
 	}
+}
+
+// warnAboutTeamApprovals says when the table may show too few approvals from the teams
+// of the user, or cannot show how many there are.
+func (a *App) warnAboutTeamApprovals(cmd *cobra.Command, lookup teamLookup, unsure []string) {
+	if lookup.membersCacheErr != nil {
+		a.warn(cmd, "the members of your large teams are not cached, so every run asks GitHub for them: %v. To turn the cache off, set team_cache to 0", lookup.membersCacheErr)
+	}
+	if len(unsure) == 0 {
+		return
+	}
+	if lookup.teams == nil {
+		a.warn(cmd, "how many approvals are from your teams is not known, and the table has a %s for it", notKnown)
+		return
+	}
+	var reasons []string
+	for _, team := range slices.Sorted(maps.Keys(lookup.missingMembers)) {
+		reasons = append(reasons, fmt.Sprintf("not every member of %s is known (%s)", team, lookup.missingMembers[team]))
+	}
+	if lookup.teams.More {
+		reasons = append(reasons, "only the first 100 of your teams are looked at")
+	}
+	a.warn(cmd, "%s may have more approvals from your teams than the table says: %s", strings.Join(unsure, ", "), strings.Join(reasons, "; "))
 }
 
 // parallelSearches is how many searches run at the same time. GitHub refuses

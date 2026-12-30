@@ -49,6 +49,8 @@ type machine struct {
 	http http.RoundTripper
 	// now is the time on the clock. When it is zero, the clock is the real one.
 	now time.Time
+	// terminal says what the streams are connected to. The zero value means pipes.
+	terminal cli.Terminal
 	// ctx stops the command when it is done. When it is nil, the end of the test
 	// does.
 	ctx context.Context
@@ -120,13 +122,14 @@ func (m *machine) run(t *testing.T, args ...string) result {
 		now = func() time.Time { return m.now }
 	}
 	app := cli.App{
-		Stdin:  strings.NewReader(""),
-		Stdout: &stdout,
-		Stderr: &stderr,
-		Dir:    m.dir,
-		HTTP:   transport,
-		Now:    now,
-		Getenv: func(name string) string { return m.env[name] },
+		Stdin:    strings.NewReader(""),
+		Stdout:   &stdout,
+		Stderr:   &stderr,
+		Dir:      m.dir,
+		Terminal: m.terminal,
+		HTTP:     transport,
+		Now:      now,
+		Getenv:   func(name string) string { return m.env[name] },
 		GHToken: func(_ context.Context, user string) (string, error) {
 			if m.gh == nil {
 				return "", github.ErrNoGH

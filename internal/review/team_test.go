@@ -41,6 +41,17 @@ func TestARequestToATeamIsOneToItsMembers(t *testing.T) {
 	}
 }
 
+// Nobody has approved, so it does not matter who is on the teams.
+func TestWithoutApprovalsTheTeamSplitIsKnown(t *testing.T) {
+	t.Parallel()
+	if diff := cmp.Diff(&review.TeamApproval{}, review.Approval{}.ByTeams(nil)); diff != "" {
+		t.Errorf("mismatch (-want +got):\n%s", diff)
+	}
+	if got := (review.Approval{StaleApprovers: []string{"bob"}}).ByTeams(nil); got != nil {
+		t.Errorf("with a stale approval: got %+v, want nil", got)
+	}
+}
+
 func TestTheTeamSplitOfApprovals(t *testing.T) {
 	t.Parallel()
 	approval := review.Approval{Approvers: []string{"ann", "cid", "dan"}, StaleApprovers: []string{"bob", "eve"}}
@@ -55,6 +66,20 @@ func TestTheTeamSplitOfApprovals(t *testing.T) {
 		"two teams":           {teams, &review.TeamApproval{Approvers: []string{"ann", "cid"}, StaleApprovers: []string{"bob"}}},
 		"no teams":            {&review.Teams{}, &review.TeamApproval{}},
 		"teams are not known": {nil, nil},
+		"more teams":          {&review.Teams{More: true}, &review.TeamApproval{More: true}},
+		"more members": {
+			&review.Teams{List: []review.Team{{Name: "yourorg/web", Members: []string{"cid"}, MoreMembers: true}}},
+			&review.TeamApproval{Approvers: []string{"cid"}, More: true},
+		},
+		"more members, and only a stale approver is missing": {
+			&review.Teams{List: []review.Team{{Name: "yourorg/web", Members: []string{"ann", "cid", "dan", "eve"}, MoreMembers: true}}},
+			&review.TeamApproval{Approvers: []string{"ann", "cid", "dan"}, StaleApprovers: []string{"eve"}, More: true},
+		},
+		// Whoever is missing cannot be one of the approvers.
+		"more members, and every approver is known": {
+			&review.Teams{List: []review.Team{{Name: "yourorg/web", Members: []string{"ann", "bob", "cid", "dan", "eve"}, MoreMembers: true}}, More: true},
+			&review.TeamApproval{Approvers: []string{"ann", "cid", "dan"}, StaleApprovers: []string{"bob", "eve"}},
+		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {

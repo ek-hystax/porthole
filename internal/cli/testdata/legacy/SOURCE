@@ -1,0 +1,18 @@
+The files todo*.txt hold the tables that "todo" of gh-pr-tools prints for the recordings
+in recordings/todo-table and recordings/todo-table-long. It is the code of commit
+74195488cf69f25cc6ed07be097ff89ef0d1bb9d with one change: the time is that of the test.
+All names are made up. The character ␛ stands for the escape character, and the bar at
+the end of a line is there so that no editor cuts the spaces off.
+
+A fake gh gives the recorded answers of GitHub to it, in the form that gh 2.96 gives
+them. So an author who is an app is "app/name", and one whose account is deleted is
+"app/".
+
+The tables have the two Jira columns, which Porthole does not show yet.
+
+To make the files again, run this here, with LIB as the lib directory of a checkout of
+gh-pr-tools:
+
+    bash todo.sh "$LIB" > todo.txt
+    bash todo.sh "$LIB" --long > todo-long.txt
+    bash todo.sh "$LIB" --long --short-links --short-labels > todo-short.txt

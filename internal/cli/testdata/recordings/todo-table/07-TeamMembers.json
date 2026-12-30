@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "TeamMembers",
+    "query": [
+      "query TeamMembers($org: String!, $team: String!, $after: String) {",
+      "  organization(login: $org) {",
+      "    team(slug: $team) {",
+      "      members(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { login } }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {"after": null, "org": "yourorg", "team": "server-team"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "organization": {"team": {"members": {"pageInfo": {"hasNextPage": true, "endCursor": "cursor-100"}, "nodes": [{"login": "ann"}, {"login": "your-login"}]}}}
+      }
+    }
+  }
+}
