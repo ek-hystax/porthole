@@ -2,7 +2,6 @@ package parity_test
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"testing"
 
@@ -146,84 +145,30 @@ func TestTextDifferences(t *testing.T) {
 	}
 }
 
-// jiraAllowance is the only difference that the table of todo may have.
-func jiraAllowance(t *testing.T) parity.Allowance {
-	t.Helper()
-	i := slices.IndexFunc(parity.Cases, func(c parity.Case) bool { return c.String() == "todo" })
-	if i < 0 || len(parity.Cases[i].Allowed) != 1 {
-		t.Fatal("there is no case for the table of todo with one allowed difference")
-	}
-	return parity.Cases[i].Allowed[0]
-}
-
-const skippedJira = "- Jira columns, until ticket 10. Porthole does not show tickets yet: JIRA, JIRA STATUS"
-
-func TestTheJiraColumnsAreAllowed(t *testing.T) {
+func TestAnAllowedDifferenceInTextIsSkippedAndNamed(t *testing.T) {
 	t.Parallel()
-	for name, tt := range map[string]struct{ old, new string }{
-		"in the middle": {
-			"PR  SINCE   JIRA    JIRA STATUS  AGE   \n#7  1d ago  PROJ-1  Ready        1w ago\n",
-			"PR  SINCE   AGE   \n#7  1d ago  1w ago\n",
+	notes := parity.Allowance{
+		Name: "notes", Reason: "only gh-pr-tools has them",
+		SkipText: func(oldText, _ string) (string, []string) {
+			text, _, found := strings.Cut(oldText, "note")
+			if !found {
+				return oldText, nil
+			}
+			return text, []string{"the last line"}
 		},
-		"at the end": {
-			"PR  SINCE   JIRA    JIRA STATUS    \n#7  1d ago  PROJ-1  Ready for tests\n",
-			"PR  SINCE \n#7  1d ago\n",
-		},
-		"without PRs":        {"PR  SINCE  JIRA  JIRA STATUS\n", "PR  SINCE\n"},
-		"a wide character":   {"PR  TITLE  JIRA  JIRA STATUS  AGE\n#7  é…     -     -            1d \n", "PR  TITLE  AGE\n#7  é…     1d \n"},
-		"with a colour code": {"\x1b[2mPR  JIRA  JIRA STATUS\x1b[0m\n#7  \x1b[2m-\x1b[0m     -          \n", "PR\n#7\n"},
-		// The header has a watched login in the case that the profile has.
-		"a login with the name of a column": {"PR  JIRA  AGE  JIRA  JIRA STATUS\n#7  1     1d   -     -          \n", "PR  JIRA  AGE\n#7  1     1d \n"},
+	}
+	const skipped = "- notes. only gh-pr-tools has them: the last line"
+	for name, tt := range map[string]struct{ old, new, want string }{
+		"it is there":          {"#7\n\x1b[2mnote\x1b[0m", "#7\n", "same, apart from what is allowed:\n" + skipped},
+		"it is not there":      {"#7\n", "#7\n", "same"},
+		"beside another":       {"#7\nnote", "#8\n", "Not shown, because it is allowed:\n" + skipped},
+		"only in the new text": {"#7\n", "#7\nnote", "note"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			got := parity.CompareText(tt.old, tt.new, jiraAllowance(t))
-			if want := "same, apart from what is allowed:\n" + skippedJira; got.String() != want {
-				t.Errorf("got the report\n%s\nwant\n%s", got, want)
-			}
-		})
-	}
-}
-
-func TestDifferencesBesideTheJiraColumns(t *testing.T) {
-	t.Parallel()
-	const (
-		oldTable = "PR  SINCE   JIRA    JIRA STATUS  AGE   \n#7  1d ago  PROJ-1  Ready        1w ago\n#8  2d ago  -       -            2w ago\n"
-		newTable = "PR  SINCE   AGE   \n#7  1d ago  1w ago\n#8  2d ago  2w ago\n"
-	)
-	replaced := func(text, from, to string) string {
-		if !strings.Contains(text, from) {
-			t.Fatalf("%q is not in the table", from)
-		}
-		return strings.Replace(text, from, to, 1)
-	}
-	for name, tt := range map[string]struct {
-		old, new string
-		want     string
-		skipped  bool
-	}{
-		"to the left":             {oldTable, replaced(newTable, "1d ago", "3d ago"), "3d ago", true},
-		"to the right":            {oldTable, replaced(newTable, "1w ago", "3w ago"), "3w ago", true},
-		"a title to the right":    {oldTable, replaced(newTable, "AGE", "OLD"), "OLD", true},
-		"a missing column":        {oldTable, "PR  SINCE \n#7  1d ago\n#8  2d ago\n", "AGE", true},
-		"the width of the gap":    {oldTable, replaced(newTable, "1d ago  1w", "1d ago   1w"), "ago   1w", true},
-		"a missing PR":            {oldTable, replaced(newTable, "#8  2d ago  2w ago\n", ""), "#8", true},
-		"another line at the end": {oldTable + "a note\n", newTable, "a note", false},
-		"a Jira cell that is too wide": {
-			replaced(oldTable, "PROJ-1  Ready        1w", "PROJ-1  Ready for tests  1w"), newTable, "Ready for tests", false,
-		},
-		// Once Porthole has the columns they are compared, even with the allowance.
-		"Porthole has the columns too": {oldTable, replaced(oldTable, "PROJ-1", "TASK-9"), "TASK-9", false},
-		"only one of the columns":      {"PR  JIRA\n#7  -   \n", "PR\n#7\n", "JIRA", false},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			got := parity.CompareText(tt.old, tt.new, jiraAllowance(t))
-			if got.Same() || !strings.Contains(got.String(), tt.want) {
-				t.Errorf("got the report\n%s\nwant a difference with %q", got, tt.want)
-			}
-			if skipped := strings.HasSuffix(got.String(), "Not shown, because it is allowed:\n"+skippedJira); skipped != tt.skipped {
-				t.Errorf("the report names the Jira columns: %v, want %v:\n%s", skipped, tt.skipped, got)
+			got := parity.CompareText(tt.old, tt.new, notes)
+			if !strings.Contains(got.String(), tt.want) || got.Same() != strings.HasPrefix(tt.want, "same") {
+				t.Errorf("got the report\n%s\nwant %q", got, tt.want)
 			}
 		})
 	}

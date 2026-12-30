@@ -380,6 +380,15 @@ func searchFor(text, answer string) exchange {
 	}
 }
 
+// A body such as that of a request to Jira holds ticket keys, which nothing replaces.
+func TestRecorderRefusesABodyThatIsNoQuery(t *testing.T) {
+	t.Parallel()
+	_, err := record(t, `{"issues": []}`, `{"issueIdsOrKeys": ["REAL-1"]}`)
+	if err == nil || !strings.Contains(err.Error(), "only GraphQL queries can be recorded") {
+		t.Errorf("err = %v, want a refusal", err)
+	}
+}
+
 func TestRecorderReplacesNamesInAnEncodedURL(t *testing.T) {
 	t.Parallel()
 	const api = "https://api.github.com"

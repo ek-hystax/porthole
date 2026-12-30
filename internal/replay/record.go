@@ -102,6 +102,10 @@ func (r *Recorder) add(sent *http.Request, resp *http.Response, body []byte) err
 	if err != nil {
 		return err
 	}
+	if req.Body != nil {
+		// Nothing here scrubs such a body yet.
+		return errors.New(req.name() + " has a body, and only GraphQL queries can be recorded")
+	}
 	// The request first: it can only hold names that are known before the answer.
 	var requested []string
 	req.URL = r.scrub.url(sent.URL, &requested)

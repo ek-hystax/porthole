@@ -38,6 +38,11 @@ const commentRecording = `{
   "response": {"status": 200, "body": {}}
 }`
 
+const bodyRecording = `{
+  "request": {"method": "POST", "url": "https://yourorg.atlassian.net/statuses", "body": {"keys": ["PROJ-1", "PROJ-2"], "fields": ["status"]}},
+  "response": {"status": 200, "body": {"issues": []}}
+}`
+
 const viewerRequest = `{"operationName": "Viewer", "query": "query Viewer { viewer { login } }", "variables": {"first": 1}}`
 
 func load(t *testing.T, recordings ...string) *replay.Transport {
@@ -127,15 +132,17 @@ func TestReplayRefusesAnyOtherRequest(t *testing.T) {
 		"another operation": {
 			"POST", "https://api.github.com/graphql", strings.ReplaceAll(viewerRequest, "Viewer", "Other"), "no recording for Other",
 		},
-		"another host": {"POST", "https://example.com/graphql", viewerRequest, "no recording for Viewer"},
-		"another call": {"GET", "https://api.github.com/user", "", "no recording for GET https://api.github.com/user"},
+		"another host":            {"POST", "https://example.com/graphql", viewerRequest, "no recording for Viewer"},
+		"another call":            {"GET", "https://api.github.com/user", "", "no recording for GET https://api.github.com/user"},
+		"a body that is not JSON": {"POST", "https://api.github.com/user", `{"a": 1`, "not JSON"},
 		// Ignoring the body would match requests that differ.
-		"a body that is not a query": {"POST", "https://api.github.com/user", `{"a": 1}`, "only GraphQL"},
+		"another body": {"POST", "https://yourorg.atlassian.net/statuses", `{"fields": ["status"], "keys": ["PROJ-1", "PROJ-3"]}`, `"PROJ-3"`},
+		"no body":      {"POST", "https://yourorg.atlassian.net/statuses", "", "the body differs"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			transport := load(t, viewerRecording, textRecording, commentRecording)
+			transport := load(t, viewerRecording, textRecording, commentRecording, bodyRecording)
 			_, err := send(t, transport, tt.method, tt.url, tt.body)
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("err = %v, want it to contain %q", err, tt.want)
@@ -145,6 +152,15 @@ func TestReplayRefusesAnyOtherRequest(t *testing.T) {
 				t.Errorf("problems = %q, want them to contain %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestReplayAnswersARequestWithABody(t *testing.T) {
+	t.Parallel()
+	// The order of the keys does not matter.
+	got, err := send(t, load(t, bodyRecording), "POST", "https://yourorg.atlassian.net/statuses", `{"fields": ["status"], "keys": ["PROJ-1", "PROJ-2"]}`)
+	if err != nil || got.body != `{"issues": []}` {
+		t.Errorf("got %+v and %v, want the recorded answer", got, err)
 	}
 }
 

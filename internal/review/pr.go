@@ -29,6 +29,8 @@ type PR struct {
 	Checks *Checks
 	Size   *Size  // nil when it is not known
 	Merge  *Merge // nil when it is not known
+	// Ticket is nil when the PR names none, or when the command did not look for one.
+	Ticket *Ticket
 }
 
 // Reviewer is a person or a team whose review is asked for. One of the fields is

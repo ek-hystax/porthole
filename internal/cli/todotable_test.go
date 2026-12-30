@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -23,8 +22,15 @@ var update = flag.Bool("update", false, "store what the commands print as the ex
 
 const tableConfig = `
 github: {token: fake-config-token}
-profiles: {backend: {repo: yourorg/backend, approval_threshold: 2, thread_watch_users: [some-bot, "A-Lead[bot]"]}}
+profiles: {backend: {repo: yourorg/backend, approval_threshold: 2, jira_prefix: PROJ, thread_watch_users: [some-bot, "A-Lead[bot]"]}}
 `
+
+const (
+	// siteConfig is tableConfig with a Jira site, and accountConfig also has an account
+	// for it.
+	siteConfig    = "jira: {site: https://yourorg.atlassian.net}\n" + tableConfig
+	accountConfig = "jira: {site: https://yourorg.atlassian.net, email: you@example.com, token: fake-jira-token}\n" + tableConfig
+)
 
 // tableTime is the time of the recordings of todo-table.
 var tableTime = time.Date(2026, 12, 29, 14, 0, 0, 0, time.UTC)
@@ -40,6 +46,9 @@ func tableMachine(t *testing.T, config string, long bool) *machine {
 	dirs := []string{filepath.Join("testdata", "recordings", "todo-table")}
 	if long {
 		dirs = append(dirs, filepath.Join("testdata", "recordings", "todo-table-long"))
+	}
+	if config == accountConfig {
+		dirs = append(dirs, filepath.Join("testdata", "recordings", "todo-table-jira"))
 	}
 	m.http, m.now = replay.New(t, dirs...), tableTime
 	return m
@@ -119,18 +128,20 @@ func describe(line []glyph) []string {
 }
 
 // The stored tables are what gh-pr-tools prints for the same answers of GitHub. Every
-// character has to be the same, with its colour and its link, apart from the two Jira
-// columns. testdata/legacy/SOURCE says where the tables come from.
+// character has to be the same, with its colour and its link. testdata/legacy/SOURCE says
+// where the tables come from.
 func TestTheTodoTableMatchesGhPrTools(t *testing.T) {
 	t.Parallel()
 	for name, tt := range map[string]struct {
-		file string
-		long bool
-		args []string
+		file   string
+		config string
+		long   bool
+		args   []string
 	}{
-		"default":            {"todo.txt", false, nil},
-		"--long":             {"todo-long.txt", true, []string{"--long"}},
-		"everything shorter": {"todo-short.txt", true, []string{"-l", "-s", "-S"}},
+		"default":            {"todo.txt", siteConfig, false, nil},
+		"--long":             {"todo-long.txt", siteConfig, true, []string{"--long"}},
+		"everything shorter": {"todo-short.txt", siteConfig, true, []string{"-l", "-s", "-S"}},
+		"ticket statuses":    {"todo-statuses.txt", accountConfig, true, []string{"--long"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -139,30 +150,16 @@ func TestTheTodoTableMatchesGhPrTools(t *testing.T) {
 				t.Fatal(err)
 			}
 			old := strings.NewReplacer("␛", "\x1b", "|\n", "\n").Replace(string(stored))
-			table := runTable(t, tableMachine(t, tableConfig, tt.long), true, tableWarnings, append(tt.args, "--include-drafts")...)
-			want, got := glyphs(t, old), glyphs(t, table)
-
+			table := runTable(t, tableMachine(t, tt.config, tt.long), true, tableWarnings, append(tt.args, "--include-drafts")...)
 			// The check on a live repo compares in this way.
-			i := slices.IndexFunc(parity.Cases, func(c parity.Case) bool { return c.Text })
-			if result := parity.CompareText(old, table, parity.Cases[i].Allowed...); !result.Same() || result.String() == "same" {
-				t.Errorf("the parity check says: %s\nwant the same apart from the Jira columns", result)
+			if result := parity.CompareText(old, table); result.String() != "same" {
+				t.Errorf("the parity check says: %s", result)
 			}
-
-			var header strings.Builder
-			for _, g := range want[0] {
-				header.WriteRune(g.char)
-			}
-			start, end, ok := parity.JiraColumns(header.String())
-			if !ok {
-				t.Fatal("the stored table has no Jira columns")
-			}
+			want, got := glyphs(t, old), glyphs(t, table)
 			if len(got) != len(want) {
 				t.Fatalf("got %d lines, want %d", len(got), len(want))
 			}
 			for i, line := range want {
-				if len(line) > 0 {
-					line = slices.Concat(line[:start], line[end:])
-				}
 				if diff := cmp.Diff(describe(line), describe(got[i])); diff != "" {
 					t.Errorf("line %d (-gh-pr-tools +porthole):\n%s", i+1, diff)
 				}
@@ -208,9 +205,10 @@ func TestTheTodoTable(t *testing.T) {
 		warnings string
 		args     []string
 	}{
-		"todo-table":       {func(t *testing.T) *machine { return tableMachine(t, tableConfig, false) }, tableWarnings, []string{"-d"}},
-		"todo-table-long":  {func(t *testing.T) *machine { return tableMachine(t, tableConfig, true) }, tableWarnings, []string{"-d", "--long"}},
-		"todo-table-short": {func(t *testing.T) *machine { return tableMachine(t, tableConfig, false) }, tableWarnings, []string{"-d", "--short-links", "--short-labels"}},
+		"todo-table":          {func(t *testing.T) *machine { return tableMachine(t, tableConfig, false) }, tableWarnings, []string{"-d"}},
+		"todo-table-long":     {func(t *testing.T) *machine { return tableMachine(t, tableConfig, true) }, tableWarnings, []string{"-d", "--long"}},
+		"todo-table-statuses": {func(t *testing.T) *machine { return tableMachine(t, accountConfig, false) }, tableWarnings, []string{"-d"}},
+		"todo-table-short":    {func(t *testing.T) *machine { return tableMachine(t, tableConfig, false) }, tableWarnings, []string{"-d", "--short-links", "--short-labels"}},
 		// The width of a title is that on the screen, and a title has no codes.
 		"todo-table-titles": {titlesMachine, "", nil},
 		"todo-table-empty":  {func(t *testing.T) *machine { return todoMachine(t, todoConfig, "todo-empty") }, "", nil},

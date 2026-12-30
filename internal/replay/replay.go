@@ -37,6 +37,8 @@ type request struct {
 	Operation string         `json:"operation,omitempty"`
 	Query     []string       `json:"query,omitempty"`
 	Variables map[string]any `json:"variables,omitempty"`
+	// Body is that of a request that is not GraphQL.
+	Body any `json:"body,omitempty"`
 }
 
 type response struct {
@@ -132,9 +134,9 @@ func (t *Transport) Problems() []string {
 }
 
 // RoundTrip answers a request that has the same method, address, operation name
-// and variables as a recording, and the same query. How a query is laid out in
-// lines does not matter, except for where a comment ends, and neither does the
-// order of URL parameters.
+// and variables as a recording, and the same query, or the same body when it is not
+// GraphQL. How a query is laid out in lines does not matter, except for where a comment
+// ends, and neither does the order of URL parameters.
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	got, err := readRequest(req)
 	t.mu.Lock()
@@ -166,6 +168,8 @@ func (t *Transport) find(got request) (*stored, error) {
 				cmp.Diff(strings.Split(collapse(want.Query), " "), strings.Split(collapse(got.Query), " ")))
 		case !sameVariables:
 			difference = fmt.Sprintf("the variables differ from %s (-recorded +sent):\n%s", s.file, cmp.Diff(want.Variables, got.Variables))
+		case !reflect.DeepEqual(got.Body, want.Body):
+			difference = fmt.Sprintf("the body differs from %s (-recorded +sent):\n%s", s.file, cmp.Diff(want.Body, got.Body))
 		default:
 			return s, nil
 		}
@@ -236,7 +240,10 @@ func readRequest(req *http.Request) (request, error) {
 		Variables     map[string]any `json:"variables"`
 	}
 	if err := json.Unmarshal(body, &query); err != nil || query.Query == "" {
-		return r, errors.New(r.name() + " has a body, and only GraphQL queries are supported")
+		if err := json.Unmarshal(body, &r.Body); err != nil {
+			return r, errors.New(r.name() + " has a body that is not JSON")
+		}
+		return r, nil
 	}
 	r.Operation, r.Variables = query.OperationName, query.Variables
 	r.Query = strings.Split(strings.TrimSpace(query.Query), "\n")

@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
@@ -32,6 +33,7 @@ type teamGitHub struct {
 	more  string            // "true" when each search finds more PRs than its limit
 	// approver has approved every PR, if there is one.
 	approver string
+	branch   string // of every PR
 	// members are the logins on each page of the members of any team.
 	members [][]string
 
@@ -78,7 +80,7 @@ func (g *teamGitHub) RoundTrip(req *http.Request) (*http.Response, error) {
 			if g.approver != "" {
 				approval = `{"state": "APPROVED", "submittedAt": "2026-12-01T09:00:00Z", "author": {"login": "` + g.approver + `"}}`
 			}
-			found = append(found, `{"number": `+number+`, "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:00Z",
+			found = append(found, `{"number": `+number+`, "headRefName": "`+g.branch+`", "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:00Z",
 				"reviewRequests": {"nodes": [{"requestedReviewer": {"combinedSlug": "`+team+`"}}]}, "reviews": {"nodes": [`+approval+`]}}`)
 		}
 		answer = `{"data": {"repository": {"nameWithOwner": "` + text("owner") + "/" + text("name") + `"}, "viewer": {"login": "` + g.viewers[token] + `"},
@@ -354,8 +356,8 @@ func approvalsShown(t *testing.T, m *machine, warnings ...string) []string {
 	return cells
 }
 
-// The one who approved is on the second page of the members. The members come last, so
-// that nothing else has to wait for them.
+// The one who approved is on the second page of the members. GitHub is asked
+// for the members last, so that none of its other answers has to wait for them.
 func TestTheTableKnowsEveryMemberOfALargeTeam(t *testing.T) {
 	t.Parallel()
 	start := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
@@ -383,6 +385,34 @@ func TestTheTableKnowsEveryMemberOfALargeTeam(t *testing.T) {
 	m.now = start.Add(time.Hour)
 	approvalsShown(t, m)
 	check(t, "requests after an hour", sorted(always, members, []string{"teams of ann in yourorg"}), fake.requests())
+}
+
+// The members take 5 seconds here, and Jira never answers. The two waits must overlap.
+func TestTheMembersOfALargeTeamDoNotWaitForJira(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		fake := withLargeTeam(newTeamGitHub())
+		fake.branch, fake.approver, fake.members = "PROJ-7", "eve", [][]string{{"ann", "eve"}}
+		m := newMachine(t, "jira: {site: https://yourorg.atlassian.net, email: you@example.com, token: fake-jira-token}\n"+teamProfiles)
+		m.http = roundTrip(func(req *http.Request) (*http.Response, error) {
+			if req.URL.Host != "api.github.com" {
+				<-req.Context().Done()
+				return nil, req.Context().Err()
+			}
+			body, err := io.ReadAll(req.Body)
+			if err != nil {
+				return nil, err
+			}
+			if strings.Contains(string(body), `"operationName":"TeamMembers"`) {
+				time.Sleep(5 * time.Second)
+			}
+			req.Body = io.NopCloser(bytes.NewReader(body))
+			return fake.RoundTrip(req)
+		})
+		start := time.Now()
+		check(t, "approvals", []string{"1/1 (team 1)"}, approvalsShown(t, m, "the ticket statuses are missing: no answer from Jira in time"))
+		check(t, "time", 20*time.Second, time.Since(start).Truncate(time.Second))
+	})
 }
 
 func TestTheTableSaysWhenATeamNumberMayBeTooSmall(t *testing.T) {

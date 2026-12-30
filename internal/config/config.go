@@ -170,14 +170,15 @@ type Flags struct {
 	WatchInterval *time.Duration
 }
 
-// TokenSource says where the GitHub token came from.
+// TokenSource says where a token came from.
 type TokenSource string
 
-// The sources in the order they are tried. This package reads the first three.
+// The sources in the order they are tried. This package reads the first three. The last
+// one is for GitHub only.
 const (
 	TokenFromEnvironment TokenSource = "environment"
 	TokenFromProfile     TokenSource = "profile"
-	TokenFromConfig      TokenSource = "config" // the top-level github block
+	TokenFromConfig      TokenSource = "config" // the top-level github or jira block
 	TokenFromGH          TokenSource = "gh"
 )
 
@@ -199,6 +200,8 @@ type Settings struct {
 	// the top-level one was not looked at.
 	GitHubOwnBlock bool
 	Jira           Jira
+	// JiraTokenSource is empty when there is no token for Jira.
+	JiraTokenSource TokenSource
 
 	IncludeDrafts bool
 	ShortLinks    bool
@@ -228,8 +231,16 @@ func (p Profile) Settings(flags Flags, getenv func(string) string) Settings {
 	if github.Token == "" {
 		source = ""
 	}
-	jira := firstSet(Jira{}, raw.jira, p.file.jira)
-	jira.Token = cmp.Or(Token(getenv("JIRA_API_TOKEN")), jira.Token)
+	jira, jiraSource := firstSet(Jira{}, raw.jira, p.file.jira), TokenFromConfig
+	if raw.jira != nil {
+		jiraSource = TokenFromProfile
+	}
+	if token := getenv("JIRA_API_TOKEN"); token != "" {
+		jira.Token, jiraSource = Token(token), TokenFromEnvironment
+	}
+	if jira.Token == "" {
+		jiraSource = ""
+	}
 
 	return Settings{
 		Profile:           p.Name,
@@ -244,6 +255,7 @@ func (p Profile) Settings(flags Flags, getenv func(string) string) Settings {
 		GitHubTokenSource: source,
 		GitHubOwnBlock:    raw.github != nil,
 		Jira:              jira,
+		JiraTokenSource:   jiraSource,
 		IncludeDrafts:     firstSet(false, flags.IncludeDrafts, prefs.includeDrafts),
 		ShortLinks:        firstSet(false, flags.ShortLinks, prefs.shortLinks),
 		ShortLabels:       firstSet(false, flags.ShortLabels, prefs.shortLabels),

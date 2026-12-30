@@ -1,0 +1,187 @@
+[
+  {
+    "name": "a branch that is a key",
+    "branch": "PROJ-7",
+    "branchOrTitle": "PROJ-7"
+  },
+  {
+    "name": "a branch that starts with a key",
+    "branch": "PROJ-12",
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "a key after a slash",
+    "branch": "PROJ-1309",
+    "branchOrTitle": "PROJ-1309"
+  },
+  {
+    "name": "a lower-case key",
+    "branch": "PROJ-1309",
+    "branchOrTitle": "PROJ-1309"
+  },
+  {
+    "name": "a key in mixed case and a lower-case prefix",
+    "branch": "PROJ-1309",
+    "branchOrTitle": "PROJ-1309"
+  },
+  {
+    "name": "an underscore after the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "an underscore before the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a letter after the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a dot after the key",
+    "branch": "PROJ-12",
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "a longer prefix",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a prefix after a hyphen",
+    "branch": "PROJ-12",
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "another prefix",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "no key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a prefix without a number",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a key in the title only",
+    "branch": null,
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "a key in both",
+    "branch": "PROJ-1",
+    "branchOrTitle": "PROJ-1"
+  },
+  {
+    "name": "several keys in the branch",
+    "branch": "PROJ-3",
+    "branchOrTitle": "PROJ-3"
+  },
+  {
+    "name": "several keys in the title",
+    "branch": null,
+    "branchOrTitle": "PROJ-9"
+  },
+  {
+    "name": "a bad key before a good one",
+    "branch": "PROJ-2",
+    "branchOrTitle": "PROJ-2"
+  },
+  {
+    "name": "keys with only one character between them",
+    "branch": "PROJ-3",
+    "branchOrTitle": "PROJ-3"
+  },
+  {
+    "name": "leading zeros",
+    "branch": "PROJ-007",
+    "branchOrTitle": "PROJ-007"
+  },
+  {
+    "name": "a prefix with a digit and an underscore",
+    "branch": "P2_X-12",
+    "branchOrTitle": "P2_X-12"
+  },
+  {
+    "name": "no prefix",
+    "branch": "ABC-12",
+    "branchOrTitle": "ABC-12"
+  },
+  {
+    "name": "no prefix and a word with a number",
+    "branch": "STEP-2",
+    "branchOrTitle": "STEP-2"
+  },
+  {
+    "name": "no prefix and a digit before the word",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "no branch",
+    "branch": null,
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "neither",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a letter outside of ASCII before the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a letter outside of ASCII after the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a word with an accent and no prefix",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "an accent of its own after the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a raised digit after the key",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "a digit of another script",
+    "branch": null,
+    "branchOrTitle": null
+  },
+  {
+    "name": "an emoji on both sides",
+    "branch": null,
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "Chinese around the key",
+    "branch": null,
+    "branchOrTitle": "PROJ-13"
+  },
+  {
+    "name": "a line break before the key",
+    "branch": null,
+    "branchOrTitle": "PROJ-12"
+  },
+  {
+    "name": "an escape code before the key",
+    "branch": "PROJ-12",
+    "branchOrTitle": "PROJ-12"
+  }
+]

@@ -90,6 +90,7 @@ func TestSettingsHoldEveryValueInTheFile(t *testing.T) {
 		GitHub:            config.GitHub{Token: "fake-github-token"},
 		GitHubTokenSource: config.TokenFromConfig,
 		Jira:              config.Jira{Site: "https://yourorg.atlassian.net", Email: "you@example.com", Token: "fake-jira-token"},
+		JiraTokenSource:   config.TokenFromConfig,
 		IncludeDrafts:     true,
 		ShortLinks:        true,
 		ShortLabels:       true,
@@ -191,14 +192,15 @@ func TestPrecedence(t *testing.T) {
 			env        map[string]string
 			wantGitHub config.Token
 			wantJira   config.Token
+			jiraSource config.TokenSource
 		}{
-			"default":                    {profile, nil, "", ""},
-			"top level beats default":    {top + profile, nil, "fake-top", "fake-top"},
-			"profile beats top level":    {top + profile + own, nil, "fake-profile", "fake-profile"},
-			"environment beats profile":  {top + profile + own, map[string]string{"GH_TOKEN": "fake-env", "JIRA_API_TOKEN": "fake-env"}, "fake-env", "fake-env"},
-			"GITHUB_TOKEN beats profile": {top + profile + own, map[string]string{"GITHUB_TOKEN": "fake-env"}, "fake-env", "fake-profile"},
+			"default":                    {profile, nil, "", "", ""},
+			"top level beats default":    {top + profile, nil, "fake-top", "fake-top", config.TokenFromConfig},
+			"profile beats top level":    {top + profile + own, nil, "fake-profile", "fake-profile", config.TokenFromProfile},
+			"environment beats profile":  {top + profile + own, map[string]string{"GH_TOKEN": "fake-env", "JIRA_API_TOKEN": "fake-env"}, "fake-env", "fake-env", config.TokenFromEnvironment},
+			"GITHUB_TOKEN beats profile": {top + profile + own, map[string]string{"GITHUB_TOKEN": "fake-env"}, "fake-env", "fake-profile", config.TokenFromProfile},
 			"GH_TOKEN beats GITHUB_TOKEN": {
-				profile, map[string]string{"GH_TOKEN": "fake-first", "GITHUB_TOKEN": "fake-second"}, "fake-first", "",
+				profile, map[string]string{"GH_TOKEN": "fake-first", "GITHUB_TOKEN": "fake-second"}, "fake-first", "", "",
 			},
 		}
 		for name, tt := range tests {
@@ -208,6 +210,9 @@ func TestPrecedence(t *testing.T) {
 				if got.GitHub.Token != tt.wantGitHub || got.Jira.Token != tt.wantJira {
 					t.Errorf("tokens = %q, %q, want %q, %q",
 						string(got.GitHub.Token), string(got.Jira.Token), string(tt.wantGitHub), string(tt.wantJira))
+				}
+				if got.JiraTokenSource != tt.jiraSource {
+					t.Errorf("the Jira token comes from %q, want %q", got.JiraTokenSource, tt.jiraSource)
 				}
 			})
 		}

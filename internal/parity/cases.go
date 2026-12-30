@@ -33,15 +33,7 @@ type Allowance struct {
 var Cases = []Case{
 	{Args: []string{"todo", "--json"}},
 	{Args: []string{"todo", "--json", "--include-drafts"}},
-	{Args: []string{"todo"}, Text: true, Allowed: []Allowance{jiraColumns}},
-	{Args: []string{"todo", "--long"}, Text: true, Allowed: []Allowance{jiraColumns}},
-	{Args: []string{"todo", "--short-links", "--short-labels"}, Text: true, Allowed: []Allowance{jiraColumns}},
-}
-
-// The old table always has these two columns, also when no Jira site is set.
-var jiraColumns = Allowance{
-	Name:     "Jira columns",
-	Until:    "ticket 10",
-	Reason:   "Porthole does not show tickets yet",
-	SkipText: WithoutJiraColumns,
+	{Args: []string{"todo"}, Text: true},
+	{Args: []string{"todo", "--long"}, Text: true},
+	{Args: []string{"todo", "--short-links", "--short-labels"}, Text: true},
 }
