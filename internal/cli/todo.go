@@ -51,6 +51,15 @@ func newTodoCmd(app *App) *cobra.Command {
 			if len(report.moreReviews) > 0 {
 				app.warn(cmd, "only the first 100 reviews of a PR are looked at, and these have more: %s. Their approvals may be wrong, and one that you reviewed may be missing", strings.Join(report.moreReviews, ", "))
 			}
+			if report.threadsErr != nil {
+				app.warn(cmd, "the review threads are missing: %v", report.threadsErr)
+			}
+			if len(report.missingThreads.prs) > 0 {
+				app.warn(cmd, "GitHub did not return the review threads of %s", report.missingThreads)
+			}
+			if len(report.cutThreads.prs) > 0 {
+				app.warn(cmd, "GitHub did not return all review threads of %s", report.cutThreads)
+			}
 			return printTodoJSON(app.Stdout, report)
 		},
 	}
@@ -105,12 +114,37 @@ type todoReport struct {
 	repo      string
 	viewer    string // the login of the user
 	threshold int
+	watched   review.WatchList
 	prs       []review.PR // oldest first
 	more      bool        // GitHub has more PRs than were looked at
 	// moreReviews names the PRs, such as "#7", that have more reviews than were
 	// looked at. They need not be in prs, because the user's own review can be one
 	// of those that are missing.
 	moreReviews []string
+	// threadsErr is why no PR has review threads, if the lookup failed as a whole.
+	threadsErr error
+	// missingThreads are the PRs that have no review threads because the lookup
+	// failed for them, and cutThreads those that have only the first ones.
+	missingThreads, cutThreads failedLookups
+}
+
+// failedLookups names PRs, such as "#7", and says why GitHub did not give
+// something about them.
+type failedLookups struct{ prs, reasons []string }
+
+func (f *failedLookups) add(number int, reason string) {
+	f.prs = append(f.prs, fmt.Sprintf("#%d", number))
+	if reason != "" && !slices.Contains(f.reasons, reason) {
+		f.reasons = append(f.reasons, reason)
+	}
+}
+
+func (f failedLookups) String() string {
+	text := strings.Join(f.prs, ", ")
+	if len(f.reasons) > 0 {
+		text += ": " + strings.Join(f.reasons, "; ")
+	}
+	return text
 }
 
 // loadTodo finds the open PRs that the user reviews.
@@ -146,15 +180,35 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings) (todoReport, erro
 	slices.SortFunc(prs, func(a, b review.PR) int {
 		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.Number, b.Number))
 	})
+	// Without the threads the rest is still of use, so this is no reason to fail.
+	failures, threadsErr := client.LoadThreads(ctx, s.Repo, prs)
+	if err := ctx.Err(); err != nil {
+		return todoReport{}, fmt.Errorf("look up the review threads: %w", err)
+	}
+	var missingThreads, cutThreads failedLookups
+	for _, pr := range prs {
+		reason, failed := failures[pr.Number]
+		switch {
+		case !failed:
+		case pr.Threads == nil:
+			missingThreads.add(pr.Number, reason)
+		default:
+			cutThreads.add(pr.Number, reason)
+		}
+	}
 	return todoReport{
 		loadedAt:  a.Now(),
 		repo:      s.Repo,
 		viewer:    viewer,
 		threshold: s.ApprovalThreshold,
+		watched:   review.NewWatchList(s.ThreadWatchUsers),
 		prs:       prs,
 		more:      found.More,
 
-		moreReviews: moreReviews,
+		moreReviews:    moreReviews,
+		threadsErr:     threadsErr,
+		missingThreads: missingThreads,
+		cutThreads:     cutThreads,
 	}, nil
 }
 
@@ -168,7 +222,7 @@ func printTodoJSON(w io.Writer, report todoReport) error {
 	}
 	for _, pr := range report.prs {
 		document.PRs = append(document.PRs, todoPRJSON{
-			prJSON:          newPRJSON(pr, report.threshold),
+			prJSON:          newPRJSON(pr, report.threshold, report.viewer, report.watched),
 			RequestedFromMe: pr.IsRequested(report.viewer),
 		})
 	}

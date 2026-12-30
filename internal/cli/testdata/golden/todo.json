@@ -23,7 +23,56 @@
         "changesRequestedBy": [],
         "decision": "awaiting"
       },
-      "threads": null,
+      "threads": [
+        {
+          "id": "thread-1",
+          "state": "answered",
+          "opener": "your-login",
+          "lastAuthor": "ann",
+          "watched": false,
+          "commentCount": 2,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/101#discussion_r1",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "Answered by the author"
+        },
+        {
+          "id": "thread-3",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "bob",
+          "watched": false,
+          "commentCount": 3,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/101#discussion_r3",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "Someone else replied"
+        },
+        {
+          "id": "thread-4",
+          "state": "resolved",
+          "opener": "your-login",
+          "lastAuthor": "ann",
+          "watched": false,
+          "commentCount": 4,
+          "path": "docs/README.md",
+          "url": "https://github.com/yourorg/backend/pull/101#discussion_r4",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "Resolved, and on the second page"
+        },
+        {
+          "id": "thread-5",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "your-login",
+          "watched": false,
+          "commentCount": 1,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/101#discussion_r5",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "On the second page"
+        }
+      ],
       "threadsTruncated": false,
       "requestedFromMe": true
     },
@@ -108,8 +157,21 @@
         "changesRequestedBy": [],
         "decision": "awaiting"
       },
-      "threads": null,
-      "threadsTruncated": false,
+      "threads": [
+        {
+          "id": "thread-6",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "your-login",
+          "watched": false,
+          "commentCount": 1,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/103#discussion_r6",
+          "lastCommentAt": "2026-12-04T10:00:00Z",
+          "excerpt": "The page after this one fails"
+        }
+      ],
+      "threadsTruncated": true,
       "requestedFromMe": false
     },
     {
@@ -155,7 +217,20 @@
         "changesRequestedBy": [],
         "decision": "approved"
       },
-      "threads": null,
+      "threads": [
+        {
+          "id": "thread-7",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "some-app",
+          "watched": false,
+          "commentCount": 2,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/104#discussion_r7",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "The app replied on its own PR"
+        }
+      ],
       "threadsTruncated": false,
       "requestedFromMe": true
     },
@@ -203,7 +278,7 @@
         ],
         "decision": "awaiting"
       },
-      "threads": null,
+      "threads": [],
       "threadsTruncated": false,
       "requestedFromMe": false
     },
@@ -225,7 +300,20 @@
         "changesRequestedBy": [],
         "decision": "awaiting"
       },
-      "threads": null,
+      "threads": [
+        {
+          "id": "thread-10",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "ghost",
+          "watched": false,
+          "commentCount": 2,
+          "path": "main.go",
+          "url": "https://github.com/yourorg/backend/pull/107#discussion_r10",
+          "lastCommentAt": "2026-12-10T09:00:00Z",
+          "excerpt": "A comment with white space and more than 200 characters, so that it is cut. The end is not shown, and an emoji 🚢 counts as one. The end is not shown, and an emoji 🚢 counts as one. The end is not shown…"
+        }
+      ],
       "threadsTruncated": false,
       "requestedFromMe": true
     }

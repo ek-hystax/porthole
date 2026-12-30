@@ -178,8 +178,7 @@ func TestMain(m *testing.M) {
 
 var cliTestdata = filepath.Join("..", "cli", "testdata")
 
-// runFakeGh prints the stored document of gh-pr-tools, with a list of threads in
-// place of the failed lookup.
+// runFakeGh prints the stored document of gh-pr-tools.
 func runFakeGh(args []string) int {
 	if want := []string{"pr-tools", "--profile", "backend", "todo", "--json"}; !slices.Equal(args, want) {
 		fmt.Fprintf(os.Stderr, "unexpected arguments: %q\n", args)
@@ -190,12 +189,7 @@ func runFakeGh(args []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	withThreads := strings.ReplaceAll(string(document), `"threads": null`, `"threads": []`)
-	if withThreads == string(document) {
-		fmt.Fprintln(os.Stderr, "the stored document has no failed lookup to replace")
-		return 1
-	}
-	fmt.Print(withThreads)
+	fmt.Print(string(document))
 	return 0
 }
 
@@ -237,10 +231,13 @@ func TestCheckRunsBothPrograms(t *testing.T) {
 	newTool := as(fakePorthole, parity.Porthole(self, "backend", &stderr))
 
 	got, err := parity.Check(t.Context(), todoCase(t), oldTool, newTool, t.Logf)
-	want := "same, apart from what is allowed:\n" +
-		"- review threads, until ticket 06. Porthole does not look them up yet: #101, #102, #103, #104, #106, #107"
-	if err != nil || got.String() != want || stderr.String() != "" {
-		t.Errorf("got %v, stderr %q and the report\n%s\nwant\n%s", err, stderr.String(), got, want)
+	if err != nil || got.String() != "same" {
+		t.Errorf("got %v and the report\n%s\nwant same", err, got)
+	}
+	// One of the recorded answers lacks a PR, and one lacks a page. What Porthole
+	// says about them is no part of the document.
+	if want := "warning: GitHub did not return all review threads of #103: Something went wrong\n"; !strings.HasSuffix(stderr.String(), want) {
+		t.Errorf("stderr = %q, want it to end with %q", stderr.String(), want)
 	}
 
 	// What a failed program says goes to the log, and the error says which it was.

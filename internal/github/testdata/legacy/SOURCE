@@ -1,0 +1,9 @@
+threads.want.json holds what fetch_pr_review_state of gh-pr-tools returns for the
+PRs and the answers of GitHub in threads.cases.json, and which pages it asks for.
+It is the function of commit 74195488cf69f25cc6ed07be097ff89ef0d1bb9d. All names
+are made up. An answer of null stands for a request that failed.
+
+To make the file again, run this here, with LIB as the lib directory of a checkout
+of gh-pr-tools:
+
+    bash threads.sh "$LIB" > threads.want.json

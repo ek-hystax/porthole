@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"fmt"
 	"io"
@@ -44,10 +45,10 @@ type prJSON struct {
 	HeadOid   string       `json:"headOid"`
 	Reviews   []reviewJSON `json:"reviews"`
 	Approval  approvalJSON `json:"approval"`
-	// Threads is null when the threads are not known. Porthole does not look them
-	// up yet.
-	Threads          *struct{} `json:"threads"`
-	ThreadsTruncated bool      `json:"threadsTruncated"`
+	// Threads is null when the lookup failed for this PR.
+	Threads *[]threadJSON `json:"threads"`
+	// ThreadsTruncated says that GitHub has more threads than were looked at.
+	ThreadsTruncated bool `json:"threadsTruncated"`
 }
 
 type reviewJSON struct {
@@ -66,7 +67,20 @@ type approvalJSON struct {
 	Decision           string   `json:"decision"`
 }
 
-func newPRJSON(pr review.PR, threshold int) prJSON {
+type threadJSON struct {
+	ID            string    `json:"id"`
+	State         string    `json:"state"`
+	Opener        string    `json:"opener"`
+	LastAuthor    string    `json:"lastAuthor"`
+	Watched       bool      `json:"watched"` // the profile names the opener in thread_watch_users
+	CommentCount  int       `json:"commentCount"`
+	Path          string    `json:"path"`
+	URL           string    `json:"url"` // of the last comment
+	LastCommentAt time.Time `json:"lastCommentAt"`
+	Excerpt       string    `json:"excerpt"` // of the last comment
+}
+
+func newPRJSON(pr review.PR, threshold int, viewer string, watched review.WatchList) prJSON {
 	approval := pr.Approval(threshold)
 	document := prJSON{
 		Number:    pr.Number,
@@ -93,8 +107,41 @@ func newPRJSON(pr review.PR, threshold int) prJSON {
 		}
 		document.Reviews = append(document.Reviews, out)
 	}
+	if pr.Threads != nil {
+		document.Threads, document.ThreadsTruncated = new(newThreadsJSON(pr, viewer, watched)), pr.Threads.More
+	}
 	return document
 }
+
+// newThreadsJSON lists the threads that the viewer opened. A thread without a
+// last comment has nothing to show and is left out. Its comments are deleted, or
+// GitHub could not give the last one.
+func newThreadsJSON(pr review.PR, viewer string, watched review.WatchList) []threadJSON {
+	var list []threadJSON
+	for _, t := range pr.Threads.List {
+		if t.Last == nil || !t.OpenedBy(viewer) {
+			continue
+		}
+		list = append(list, threadJSON{
+			ID:            t.ID,
+			State:         string(pr.ThreadState(t, viewer)),
+			Opener:        t.Opener,
+			LastAuthor:    cmp.Or(t.Last.Author, deletedAccount),
+			Watched:       watched.Has(t.Opener),
+			CommentCount:  t.Comments,
+			Path:          t.Path,
+			URL:           t.Last.URL,
+			LastCommentAt: t.Last.CreatedAt,
+			Excerpt:       t.Last.Excerpt(),
+		})
+	}
+	return list
+}
+
+// deletedAccount is the login that the document has for a deleted account in a
+// thread. GitHub shows the same one on its pages. In a review the login is empty,
+// because gh-pr-tools gets reviews from gh.
+const deletedAccount = "ghost"
 
 // authorAsGhWritesIt returns the login that gh gives for the author of a PR, and
 // that gh-pr-tools prints: "app/name" for an app, and "app/" for a deleted

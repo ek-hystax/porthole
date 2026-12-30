@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"github.com/ek-hystax/porthole/internal/review"
 )
@@ -93,6 +94,113 @@ func TestTheRulesMatchGhPrTools(t *testing.T) {
 				WaitingSince:       pr.WaitingSince(c.Me),
 			}
 			if diff := cmp.Diff(want[i], got, emptyIsNil); diff != "" {
+				t.Errorf("mismatch (-gh-pr-tools +porthole):\n%s", diff)
+			}
+		})
+	}
+}
+
+// legacyCount is how many threads of a kind there are, in each state.
+type legacyCount struct {
+	Total    int `json:"total"`
+	Pending  int `json:"pending"`
+	Answered int `json:"answered"`
+	Resolved int `json:"resolved"`
+}
+
+func newLegacyCount(c review.ThreadCount) legacyCount {
+	return legacyCount{c.Total(), c.Pending, c.Answered, c.Resolved}
+}
+
+type legacyWatched struct {
+	Login string `json:"login"`
+	legacyCount
+}
+
+type legacyThread struct {
+	State   review.ThreadState `json:"state"`
+	Watched bool               `json:"watched"`
+	Excerpt string             `json:"excerpt"`
+}
+
+// legacyThreads is what the rules of gh-pr-tools say about the threads of a PR.
+type legacyThreads struct {
+	Name      string          `json:"name"`
+	Threads   []legacyThread  `json:"threads"`
+	Mine      legacyCount     `json:"mine"`
+	Unwatched legacyCount     `json:"unwatched"`
+	Watched   []legacyWatched `json:"watched"`
+}
+
+func TestTheThreadRulesMatchGhPrTools(t *testing.T) {
+	t.Parallel()
+	type account struct {
+		Login string `json:"login"`
+	}
+	type comments struct {
+		TotalCount int `json:"totalCount"`
+		Nodes      []struct {
+			Author   account `json:"author"` // null stays empty
+			BodyText string  `json:"bodyText"`
+		} `json:"nodes"`
+	}
+	var cases []struct {
+		Name  string `json:"name"`
+		Me    string `json:"me"`
+		Watch string `json:"watch"` // separated by commas
+		PR    struct {
+			Author    account   `json:"author"`
+			Assignees []account `json:"assignees"`
+		} `json:"pr"`
+		Threads []struct {
+			IsResolved   bool     `json:"isResolved"`
+			Comments     comments `json:"comments"`
+			LastComments comments `json:"lastComments"`
+		} `json:"threads"`
+	}
+	readLegacy(t, "threads.cases.json", &cases)
+	var want []legacyThreads
+	readLegacy(t, "threads.want.json", &want)
+	if len(cases) == 0 || len(cases) != len(want) {
+		t.Fatalf("got %d cases and %d results, want the same number and at least one", len(cases), len(want))
+	}
+	for i, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			t.Parallel()
+			author, byApp := strings.CutPrefix(c.PR.Author.Login, "app/")
+			pr := review.PR{Author: author, ByApp: byApp, Threads: &review.Threads{}}
+			for _, a := range c.PR.Assignees {
+				pr.Assignees = append(pr.Assignees, a.Login)
+			}
+			// The config file has a list and no spaces around a login.
+			var logins []string
+			for login := range strings.SplitSeq(c.Watch, ",") {
+				if login = strings.TrimSpace(login); login != "" {
+					logins = append(logins, login)
+				}
+			}
+			watched := review.NewWatchList(logins)
+			got := legacyThreads{Name: c.Name}
+			for _, from := range c.Threads {
+				thread := review.Thread{Resolved: from.IsResolved, Comments: from.Comments.TotalCount}
+				if len(from.Comments.Nodes) > 0 {
+					thread.Opener = from.Comments.Nodes[0].Author.Login
+				}
+				var excerpt string
+				if len(from.LastComments.Nodes) > 0 {
+					last := from.LastComments.Nodes[0]
+					thread.Last = &review.Comment{Author: last.Author.Login, Text: last.BodyText}
+					excerpt = thread.Last.Excerpt()
+				}
+				pr.Threads.List = append(pr.Threads.List, thread)
+				got.Threads = append(got.Threads, legacyThread{pr.ThreadState(thread, c.Me), watched.Has(thread.Opener), excerpt})
+			}
+			counts := pr.CountThreads(c.Me, watched)
+			got.Mine, got.Unwatched = newLegacyCount(counts.Mine), newLegacyCount(counts.General)
+			for i, count := range counts.Watched {
+				got.Watched = append(got.Watched, legacyWatched{watched[i], newLegacyCount(count)})
+			}
+			if diff := cmp.Diff(want[i], got, cmpopts.EquateEmpty(), cmp.AllowUnexported(legacyWatched{})); diff != "" {
 				t.Errorf("mismatch (-gh-pr-tools +porthole):\n%s", diff)
 			}
 		})

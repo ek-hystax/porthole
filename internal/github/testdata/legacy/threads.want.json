@@ -1,0 +1,981 @@
+[
+  {
+    "name": "one page",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 2,
+            "pending": 1,
+            "answered": 1,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 4,
+            "pending": 2,
+            "answered": 1,
+            "resolved": 1
+          },
+          "watched": {
+            "some-bot": {
+              "total": 1,
+              "pending": 1,
+              "answered": 0,
+              "resolved": 0
+            }
+          },
+          "truncated": false
+        },
+        "2": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {
+            "some-bot": {
+              "total": 0,
+              "pending": 0,
+              "answered": 0,
+              "resolved": 0
+            }
+          },
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "a PR that is missing",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "a PR without a page of threads",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "a PR without a page of threads, with files",
+    "state": {
+      "threads": {},
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ]
+    ]
+  },
+  {
+    "name": "a PR without a page of threads, with more files than one page",
+    "state": {
+      "threads": {},
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ]
+    ]
+  },
+  {
+    "name": "no answer at all",
+    "state": {
+      "threads": {},
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "no repository",
+    "state": {
+      "threads": {},
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "more pages of two PRs",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 4,
+            "pending": 3,
+            "answered": 1,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 4,
+            "pending": 3,
+            "answered": 1,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "2": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 2,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 1
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "3": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25",
+        "pr3: 3 reviewThreads 25"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after a1",
+        "t2: 2 reviewThreads 100 after b1"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after a2"
+      ]
+    ]
+  },
+  {
+    "name": "a later page that fails",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": true
+        },
+        "2": {
+          "mine": {
+            "total": 3,
+            "pending": 3,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 3,
+            "pending": 3,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after a1",
+        "t2: 2 reviewThreads 100 after b1"
+      ],
+      [
+        "t2: 2 reviewThreads 100 after b2"
+      ]
+    ]
+  },
+  {
+    "name": "a later request that fails",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": true
+        },
+        "2": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25",
+        "pr2: 2 reviewThreads 25"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after a1"
+      ]
+    ]
+  },
+  {
+    "name": "ten pages and still more",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 10,
+            "pending": 10,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 10,
+            "pending": 10,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": true
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c1"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c2"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c3"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c4"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c5"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c6"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c7"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c8"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after c9"
+      ]
+    ]
+  },
+  {
+    "name": "a null thread",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 2,
+            "pending": 2,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "a PR assigned to me",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 0,
+            "answered": 1,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "a PR by an app",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25"
+      ]
+    ]
+  },
+  {
+    "name": "files on one page",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "2": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 2,
+          "total": 4,
+          "truncated": false
+        },
+        "2": {
+          "viewed": 0,
+          "total": 0,
+          "truncated": false
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100",
+        "pr2: 2 reviewThreads 25 files 100"
+      ]
+    ]
+  },
+  {
+    "name": "no page of files",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 1,
+            "pending": 1,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {}
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ]
+    ]
+  },
+  {
+    "name": "pages of files by offset, all at once",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 2,
+            "pending": 2,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 2,
+            "pending": 2,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 4,
+          "total": 5,
+          "truncated": false
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ],
+      [
+        "t1: 1 reviewThreads 100 after a1",
+        "f1_1: 1 files 100 after MTAw",
+        "f1_2: 1 files 100 after MjAw",
+        "f1_3: 1 files 100 after MzAw"
+      ]
+    ]
+  },
+  {
+    "name": "pages of files with cursors of another form",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 3,
+          "total": 4,
+          "truncated": false
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ],
+      [
+        "f1: 1 files 100 after x1"
+      ],
+      [
+        "f1: 1 files 100 after x2"
+      ]
+    ]
+  },
+  {
+    "name": "one page of files by offset fails",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 4,
+          "total": 301,
+          "truncated": true
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ],
+      [
+        "f1_1: 1 files 100 after MTAw",
+        "f1_2: 1 files 100 after MjAw",
+        "f1_3: 1 files 100 after MzAw"
+      ]
+    ]
+  },
+  {
+    "name": "more files than the PR says",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 3,
+          "total": 3,
+          "truncated": false
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ],
+      [
+        "f1_1: 1 files 100 after MTAw"
+      ]
+    ]
+  },
+  {
+    "name": "more files than are read",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 11,
+          "total": 1500,
+          "truncated": true
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100"
+      ],
+      [
+        "f1_1: 1 files 100 after MTAw",
+        "f1_2: 1 files 100 after MjAw",
+        "f1_3: 1 files 100 after MzAw",
+        "f1_4: 1 files 100 after NDAw",
+        "f1_5: 1 files 100 after NTAw",
+        "f1_6: 1 files 100 after NjAw",
+        "f1_7: 1 files 100 after NzAw",
+        "f1_8: 1 files 100 after ODAw",
+        "f1_9: 1 files 100 after OTAw"
+      ]
+    ]
+  },
+  {
+    "name": "more pages than one request asks for",
+    "state": {
+      "threads": {
+        "1": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "2": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "3": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "4": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "5": {
+          "mine": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 0,
+            "pending": 0,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        },
+        "6": {
+          "mine": {
+            "total": 2,
+            "pending": 2,
+            "answered": 0,
+            "resolved": 0
+          },
+          "unwatched": {
+            "total": 2,
+            "pending": 2,
+            "answered": 0,
+            "resolved": 0
+          },
+          "watched": {},
+          "truncated": false
+        }
+      },
+      "viewed": {
+        "1": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        },
+        "2": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        },
+        "3": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        },
+        "4": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        },
+        "5": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        },
+        "6": {
+          "viewed": 10,
+          "total": 10,
+          "truncated": false
+        }
+      }
+    },
+    "requests": [
+      [
+        "pr1: 1 reviewThreads 25 files 100",
+        "pr2: 2 reviewThreads 25 files 100",
+        "pr3: 3 reviewThreads 25 files 100",
+        "pr4: 4 reviewThreads 25 files 100",
+        "pr5: 5 reviewThreads 25 files 100",
+        "pr6: 6 reviewThreads 25 files 100"
+      ],
+      [
+        "t6: 6 reviewThreads 100 after a1",
+        "f1_1: 1 files 100 after MTAw",
+        "f1_2: 1 files 100 after MjAw",
+        "f1_3: 1 files 100 after MzAw",
+        "f1_4: 1 files 100 after NDAw",
+        "f1_5: 1 files 100 after NTAw",
+        "f1_6: 1 files 100 after NjAw",
+        "f1_7: 1 files 100 after NzAw",
+        "f1_8: 1 files 100 after ODAw",
+        "f1_9: 1 files 100 after OTAw",
+        "f2_1: 2 files 100 after MTAw",
+        "f2_2: 2 files 100 after MjAw",
+        "f2_3: 2 files 100 after MzAw",
+        "f2_4: 2 files 100 after NDAw",
+        "f2_5: 2 files 100 after NTAw",
+        "f2_6: 2 files 100 after NjAw",
+        "f2_7: 2 files 100 after NzAw",
+        "f2_8: 2 files 100 after ODAw",
+        "f2_9: 2 files 100 after OTAw",
+        "f3_1: 3 files 100 after MTAw",
+        "f3_2: 3 files 100 after MjAw",
+        "f3_3: 3 files 100 after MzAw",
+        "f3_4: 3 files 100 after NDAw",
+        "f3_5: 3 files 100 after NTAw",
+        "f3_6: 3 files 100 after NjAw",
+        "f3_7: 3 files 100 after NzAw",
+        "f3_8: 3 files 100 after ODAw",
+        "f3_9: 3 files 100 after OTAw",
+        "f4_1: 4 files 100 after MTAw",
+        "f4_2: 4 files 100 after MjAw",
+        "f4_3: 4 files 100 after MzAw",
+        "f4_4: 4 files 100 after NDAw",
+        "f4_5: 4 files 100 after NTAw",
+        "f4_6: 4 files 100 after NjAw",
+        "f4_7: 4 files 100 after NzAw",
+        "f4_8: 4 files 100 after ODAw",
+        "f4_9: 4 files 100 after OTAw",
+        "f5_1: 5 files 100 after MTAw",
+        "f5_2: 5 files 100 after MjAw",
+        "f5_3: 5 files 100 after MzAw",
+        "f5_4: 5 files 100 after NDAw",
+        "f5_5: 5 files 100 after NTAw",
+        "f5_6: 5 files 100 after NjAw",
+        "f5_7: 5 files 100 after NzAw",
+        "f5_8: 5 files 100 after ODAw",
+        "f5_9: 5 files 100 after OTAw",
+        "f6_1: 6 files 100 after MTAw",
+        "f6_2: 6 files 100 after MjAw",
+        "f6_3: 6 files 100 after MzAw",
+        "f6_4: 6 files 100 after NDAw"
+      ],
+      [
+        "f6_5: 6 files 100 after NTAw",
+        "f6_6: 6 files 100 after NjAw",
+        "f6_7: 6 files 100 after NzAw",
+        "f6_8: 6 files 100 after ODAw",
+        "f6_9: 6 files 100 after OTAw"
+      ]
+    ]
+  }
+]
