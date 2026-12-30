@@ -55,12 +55,13 @@ type machine struct {
 }
 
 // newMachine writes config as the only config file. The current directory is
-// not a git checkout.
+// not a git checkout, and the cache is an empty directory of the test.
 func newMachine(t *testing.T, config string) *machine {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	writeFile(t, path, config)
-	return &machine{dir: t.TempDir(), env: map[string]string{"PORTHOLE_CONFIG": path}}
+	cache := t.TempDir()
+	return &machine{dir: t.TempDir(), env: map[string]string{"PORTHOLE_CONFIG": path, "XDG_CACHE_HOME": cache, "LocalAppData": cache}}
 }
 
 // inCheckout moves to a new git checkout of a GitHub repo.

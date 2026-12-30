@@ -20,7 +20,7 @@
       "        headRefName",
       "        headRefOid",
       "        author { __typename login }",
-      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } } } }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
       "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
       "      }",
       "    }",

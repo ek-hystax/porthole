@@ -5,6 +5,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -15,6 +17,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -25,6 +29,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -37,6 +43,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -49,6 +57,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -61,6 +71,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -71,6 +83,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -83,6 +97,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -93,6 +109,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -105,6 +123,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -117,6 +137,8 @@
       "ann"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -127,6 +149,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -139,6 +163,8 @@
       "ann"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -154,6 +180,8 @@
       "cid"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -166,6 +194,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -178,6 +208,8 @@
       "ann"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -192,6 +224,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -202,6 +236,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -214,6 +250,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -226,6 +264,8 @@
       ""
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -238,6 +278,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -248,6 +290,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -262,6 +306,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -275,6 +321,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -289,6 +337,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -302,6 +352,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -314,6 +366,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -326,6 +380,8 @@
     ],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -342,6 +398,8 @@
       "cid"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -354,6 +412,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-20T11:00:00Z"
@@ -364,6 +424,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-20T10:00:00Z"
@@ -374,6 +436,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-20T10:00:00Z"
@@ -386,6 +450,8 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": false,
     "waitingSince": "2026-12-20T12:00:00Z"
@@ -398,6 +464,8 @@
       "me"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": true,
     "requested": true,
     "waitingSince": "2026-12-20T10:00:00Z"
@@ -413,6 +481,8 @@
       "some-app"
     ],
     "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"
@@ -425,6 +495,318 @@
     "staleApprovers": [],
     "changesRequestedBy": [],
     "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a team of mine is requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a team that I am not on is requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a team is requested and I am on none",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "I and a team of mine are requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "one of two requested teams is mine",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a team with the name of my login is requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "someone on my team is requested",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a team of mine is requested and I have reviewed",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": true,
+    "requested": true,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "a teammate approved",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [
+      "ann"
+    ],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "someone on no team of mine approved",
+    "approvers": [
+      "dan"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "someone on no team at all approved",
+    "approvers": [
+      "zoe"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "my own approval is one of my team",
+    "approvers": [
+      "me"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [
+      "me"
+    ],
+    "staleTeamApprovers": [],
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "a stale approval of a teammate",
+    "approvers": [],
+    "staleApprovers": [
+      "ann"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [
+      "ann"
+    ],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a stale approval from outside my teams",
+    "approvers": [],
+    "staleApprovers": [
+      "dan"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved_stale",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "fresh and stale approvals, from my teams and from outside",
+    "approvers": [
+      "ann",
+      "cid",
+      "dan"
+    ],
+    "staleApprovers": [
+      "bob",
+      "eve",
+      "me"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [
+      "ann",
+      "cid"
+    ],
+    "staleTeamApprovers": [
+      "bob",
+      "me"
+    ],
+    "isReviewer": true,
+    "requested": false,
+    "waitingSince": "2026-12-20T10:00:00Z"
+  },
+  {
+    "name": "a teammate approved and then commented",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a teammate requested changes",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [
+      "ann"
+    ],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a teammate on two of my teams counts once",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [
+      "ann"
+    ],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a teammate approved their own PR",
+    "approvers": [],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "awaiting",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "a deleted account approved, and my teams do not have it",
+    "approvers": [
+      ""
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "approvals and no teams",
+    "approvers": [
+      "ann"
+    ],
+    "staleApprovers": [
+      "bob"
+    ],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
+    "isReviewer": false,
+    "requested": false,
+    "waitingSince": "2026-12-01T09:00:00Z"
+  },
+  {
+    "name": "the login of a teammate in another case",
+    "approvers": [
+      "Ann"
+    ],
+    "staleApprovers": [],
+    "changesRequestedBy": [],
+    "verdict": "approved",
+    "teamApprovers": [],
+    "staleTeamApprovers": [],
     "isReviewer": false,
     "requested": false,
     "waitingSince": "2026-12-01T09:00:00Z"

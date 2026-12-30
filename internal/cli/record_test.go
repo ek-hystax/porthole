@@ -53,7 +53,7 @@ func TestRecordTodo(t *testing.T) {
 		t.Skip("PORTHOLE_RECORD_REPO is not set to owner/name")
 	}
 	recorder := replay.NewRecorder(ghAPI{}, map[string]string{repo: "yourorg/backend", owner: "yourorg", name: "backend"},
-		"involves", "me", "is", "open", "draft", "-is", "-author", "sort", "created-asc", "repo", "type", "pr")
+		"involves", "team-review-requested", "me", "is", "open", "draft", "-is", "-author", "sort", "created-asc", "repo", "type", "pr")
 	m := newMachine(t, "github: {token: fake-config-token}\nprofiles: {backend: {repo: "+repo+"}}\n")
 	m.http = recorder
 	if got := m.run(t, "todo", "--json", "--include-drafts", "--profile", "backend"); got.code != 0 {

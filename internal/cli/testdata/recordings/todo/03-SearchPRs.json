@@ -1,0 +1,182 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "limit": 30,
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "team-review-requested:yourorg/server-team is:open -is:draft -author:@me sort:created-asc repo:yourorg/backend type:pr"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "pageInfo": {
+            "hasNextPage": false
+          },
+          "nodes": [
+            {
+              "number": 101,
+              "title": "Requested from me and from a team",
+              "url": "https://github.com/yourorg/backend/pull/101",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-02T09:00:00Z",
+              "headRefName": "branch-101",
+              "headRefOid": "0000000000000000000000000000000000000065",
+              "author": {
+                "__typename": "User",
+                "login": "ann"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "login": "bob"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {
+                      "login": "your-login"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {
+                      "combinedSlug": "yourorg/server-team"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {}
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": []
+              }
+            },
+            {
+              "number": 108,
+              "title": "Requested only from a team of mine",
+              "url": "https://github.com/yourorg/backend/pull/108",
+              "isDraft": false,
+              "createdAt": "2026-12-02T09:00:00Z",
+              "updatedAt": "2026-12-20T09:00:00Z",
+              "headRefName": "branch-108",
+              "headRefOid": "000000000000000000000000000000000000006c",
+              "author": {
+                "__typename": "User",
+                "login": "dan"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "combinedSlug": "yourorg/server-team"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "id": "review-20",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-21T09:00:00Z",
+                    "author": {
+                      "login": "ann"
+                    },
+                    "commit": {
+                      "oid": "000000000000000000000000000000000000006c"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "number": 109,
+              "title": "Requested from two teams of mine",
+              "url": "https://github.com/yourorg/backend/pull/109",
+              "isDraft": false,
+              "createdAt": "2026-12-10T09:00:00Z",
+              "updatedAt": "2026-12-20T09:00:00Z",
+              "headRefName": "branch-109",
+              "headRefOid": "000000000000000000000000000000000000006d",
+              "author": {
+                "__typename": "User",
+                "login": "dan"
+              },
+              "reviewRequests": {
+                "nodes": [
+                  {
+                    "requestedReviewer": {
+                      "combinedSlug": "yourorg/other-team"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {
+                      "combinedSlug": "yourorg/web-team"
+                    }
+                  },
+                  {
+                    "requestedReviewer": {
+                      "combinedSlug": "yourorg/server-team"
+                    }
+                  }
+                ]
+              },
+              "reviews": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

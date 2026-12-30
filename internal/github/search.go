@@ -31,7 +31,7 @@ const searchPRsQuery = `query SearchPRs($owner: String!, $name: String!, $search
         headRefName
         headRefOid
         author { __typename login }
-        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } } } }
+        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }
         reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }
       }
     }
@@ -103,8 +103,11 @@ type prNode struct {
 	Author         actor     `json:"author"` // null for a deleted account
 	ReviewRequests struct {
 		Nodes []struct {
-			// Empty for a team or an app.
-			RequestedReviewer actor `json:"requestedReviewer"`
+			// Empty for an app.
+			RequestedReviewer struct {
+				Login        string `json:"login"`
+				CombinedSlug string `json:"combinedSlug"` // of a team
+			} `json:"requestedReviewer"`
 		} `json:"nodes"`
 	} `json:"reviewRequests"`
 	Reviews struct {
@@ -144,8 +147,8 @@ func (n prNode) toPR() review.PR {
 		MoreReviews: n.Reviews.PageInfo.HasNextPage,
 	}
 	for _, request := range n.ReviewRequests.Nodes {
-		if login := request.RequestedReviewer.Login; login != "" {
-			pr.Requested = append(pr.Requested, review.Reviewer{Login: login})
+		if asked := (review.Reviewer{Login: request.RequestedReviewer.Login, Team: request.RequestedReviewer.CombinedSlug}); asked != (review.Reviewer{}) {
+			pr.Requested = append(pr.Requested, asked)
 		}
 	}
 	for _, r := range n.Reviews.Nodes {

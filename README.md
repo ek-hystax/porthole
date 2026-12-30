@@ -33,11 +33,11 @@ Then run:
 GH_PR_TOOLS_TEAM_CACHE=0 PORTHOLE_PARITY_PROFILE=NAME task parity
 ```
 
-The first variable makes `gh-pr-tools` ask for the members of your teams again. Otherwise it uses a list that can be an hour old.
+The first variable turns off the cache that `gh-pr-tools` has for the members of your teams. Porthole starts each run with an empty one of its own.
 
 It runs the old tool, the new one and the old one again, for each command line in `internal/parity/cases.go`. The result of each is one of these:
 
-- `PASS` with "same". If differences were skipped, the report names each one, with the reason why it is allowed and the PRs it is on. Check each PR under "requests of a team" on GitHub before you count the run as a match: a team of yours has to be asked, and not you by name. The check cannot tell the two apart, so a PR that Porthole lost by mistake is listed there too.
+- `PASS` with "same". If differences were skipped, the report names each one, with the reason why it is allowed and the PRs it is on. A run only proves what the live data has: when no open PR asks a team of yours without asking you by name, "same" says nothing about such PRs.
 - `FAIL` with a diff, or with the error of the tool that failed.
 - `SKIP`, when the live data changed during the first try and three more. Nothing was compared, so run it again.
 
