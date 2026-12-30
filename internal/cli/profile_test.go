@@ -49,6 +49,9 @@ type machine struct {
 	http http.RoundTripper
 	// now is the time on the clock. When it is zero, the clock is the real one.
 	now time.Time
+	// ctx stops the command when it is done. When it is nil, the end of the test
+	// does.
+	ctx context.Context
 }
 
 // newMachine writes config as the only config file. The current directory is
@@ -133,7 +136,11 @@ func (m *machine) run(t *testing.T, args ...string) result {
 			return "", github.ErrNoGHLogin
 		},
 	}
-	code := app.Run(t.Context(), append([]string{"prt"}, args...))
+	ctx := m.ctx
+	if ctx == nil {
+		ctx = t.Context()
+	}
+	code := app.Run(ctx, append([]string{"prt"}, args...))
 	return result{code, stdout.String(), stderr.String()}
 }
 

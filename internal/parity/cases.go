@@ -31,31 +31,8 @@ type Allowance struct {
 // Cases are the commands that are compared. A ported command adds its own here,
 // one for each set of flags that changes the output.
 var Cases = []Case{
-	{Args: []string{"todo", "--json"}, Allowed: []Allowance{reviewThreads, teamRequests}},
-	{Args: []string{"todo", "--json", "--include-drafts"}, Allowed: []Allowance{reviewThreads, teamRequests}},
-}
-
-var reviewThreads = Allowance{
-	Name:   "review threads",
-	Until:  "ticket 06",
-	Reason: "Porthole does not look them up yet",
-	Skip: func(oldDoc, newDoc map[string]any) []string {
-		var skipped []string
-		for _, pair := range prPairs(oldDoc, newDoc) {
-			threads, ok := pair.new["threads"]
-			notLookedUp := ok && threads == nil && pair.new["threadsTruncated"] == false
-			if !notLookedUp || !has(pair.old, "threads") || !has(pair.old, "threadsTruncated") ||
-				pair.old["threads"] == nil && pair.old["threadsTruncated"] == false {
-				continue
-			}
-			for _, pr := range []map[string]any{pair.old, pair.new} {
-				delete(pr, "threads")
-				delete(pr, "threadsTruncated")
-			}
-			skipped = append(skipped, prName(pair.old))
-		}
-		return skipped
-	},
+	{Args: []string{"todo", "--json"}, Allowed: []Allowance{teamRequests}},
+	{Args: []string{"todo", "--json", "--include-drafts"}, Allowed: []Allowance{teamRequests}},
 }
 
 var teamRequests = Allowance{

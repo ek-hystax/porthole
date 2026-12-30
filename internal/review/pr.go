@@ -21,6 +21,10 @@ type PR struct {
 	// MoreReviews says that the code host has more reviews than are in Reviews.
 	MoreReviews bool
 	Requested   []Reviewer // whose review is asked for
+	// Assignees are logins. They are empty when the command does not ask for them.
+	Assignees []string
+	Threads   *Threads // nil when they are not known
+	Files     *Files   // nil when they are not known
 }
 
 // Reviewer is someone whose review is asked for.

@@ -1,7 +1,10 @@
 package cli_test
 
 import (
+	"context"
 	"encoding/json/v2"
+	"errors"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -32,29 +35,136 @@ func todoMachine(t *testing.T, config, recording string) *machine {
 }
 
 // The stored document is what gh-pr-tools at commit 7419548 printed, through gh
-// 2.96, for the same answers of GitHub and with every other lookup failing. Only
-// its generatedAt is changed, to the time of this test. So do not store the
-// output of Porthole there: get a new document from gh-pr-tools.
+// 2.96, for the same answers of GitHub. Only its generatedAt is changed, to the
+// time of this test. So do not store the output of Porthole there: get a new
+// document from gh-pr-tools. When the user watches their own login, gh-pr-tools
+// prints the same with watched as true for every thread.
+//
+// In the answers, PR 101 has a second page of threads. PR 102 is missing, and the
+// second page of PR 103 fails. PR 106 has a thread without comments and one whose
+// last comment GitHub could not give.
 func TestTodoJSONMatchesGhPrTools(t *testing.T) {
 	t.Parallel()
-	m := todoMachine(t, `
-github: {token: fake-config-token}
-profiles: {backend: {repo: yourorg/backend, approval_threshold: 2}}
-`, "todo")
-	m.now = time.Date(2026, 12, 29, 14, 0, 0, 999, time.FixedZone("", 2*60*60))
-	got := m.run(t, "todo", "--json", "--profile", "backend")
-	if got.code != 0 || got.stderr != "" {
-		t.Fatalf("exit code = %d, stderr = %q, want 0 and no stderr", got.code, got.stderr)
-	}
-	want, err := os.ReadFile(filepath.Join("testdata", "golden", "todo.json"))
+	stored, err := os.ReadFile(filepath.Join("testdata", "golden", "todo.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if diff := cmp.Diff(decode(t, string(want)), decode(t, got.stdout)); diff != "" {
-		t.Errorf("document mismatch (-gh-pr-tools +porthole):\n%s", diff)
+	tests := map[string]struct{ watch, want string }{
+		"nobody is watched":   {"[]", string(stored)},
+		"someone is watched":  {"[some-bot]", string(stored)},
+		"the user is watched": {`["Your-Login[bot]"]`, strings.ReplaceAll(string(stored), `"watched": false`, `"watched": true`)},
 	}
-	if strings.Count(got.stdout, "\n") != 1 || !strings.HasSuffix(got.stdout, "\n") {
-		t.Errorf("stdout = %q, want one line", got.stdout)
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			m := todoMachine(t, `
+github: {token: fake-config-token}
+profiles: {backend: {repo: yourorg/backend, approval_threshold: 2, thread_watch_users: `+tt.watch+`}}
+`, "todo")
+			m.now = time.Date(2026, 12, 29, 14, 0, 0, 999, time.FixedZone("", 2*60*60))
+			got := m.run(t, "todo", "--json", "--profile", "backend")
+			want := "prt: warning: GitHub did not return the review threads of #102: Could not resolve to a PullRequest with the number of 102.\n" +
+				"prt: warning: GitHub did not return all review threads of #103: Something went wrong\n"
+			if got.code != 0 || got.stderr != want {
+				t.Fatalf("exit code = %d, stderr = %q, want 0 and %q", got.code, got.stderr, want)
+			}
+			if diff := cmp.Diff(decode(t, tt.want), decode(t, got.stdout)); diff != "" {
+				t.Errorf("document mismatch (-gh-pr-tools +porthole):\n%s", diff)
+			}
+			if strings.Count(got.stdout, "\n") != 1 || !strings.HasSuffix(got.stdout, "\n") {
+				t.Errorf("stdout = %q, want one line", got.stdout)
+			}
+		})
+	}
+}
+
+// inTurn is a fake GitHub that gives each answer once. An empty one is an outage.
+type inTurn []string
+
+func (a *inTurn) RoundTrip(req *http.Request) (*http.Response, error) {
+	defer req.Body.Close()
+	if len(*a) == 0 {
+		return nil, errors.New("there was one request too many")
+	}
+	r := response{http.StatusOK, "repo, read:org", (*a)[0]}
+	if *a = (*a)[1:]; r.body == "" {
+		r.status = http.StatusBadGateway
+	}
+	return answers{"fake-config-token": r}.RoundTrip(req)
+}
+
+// roundTrip is a fake GitHub that is one function.
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+// searchAnswer is what GitHub answers to the search of todo.
+func searchAnswer(prs ...string) string {
+	return `{"data": {"repository": {"nameWithOwner": "yourorg/backend"}, "viewer": {"login": "your-login"},
+		"search": {"pageInfo": {"hasNextPage": false}, "nodes": [` + strings.Join(prs, ", ") + `]}}}`
+}
+
+// searchedPR is a PR in that answer. moreReviews is true or false.
+func searchedPR(number, requested, moreReviews string) string {
+	return `{"number": ` + number + `, "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:00Z",
+		"reviewRequests": {"nodes": [{"requestedReviewer": {"login": "` + requested + `"}}]},
+		"reviews": {"pageInfo": {"hasNextPage": ` + moreReviews + `}, "nodes": []}}`
+}
+
+// The rest of the document is still of use, and null says what is missing.
+func TestTodoWithoutAnyThreads(t *testing.T) {
+	t.Parallel()
+	m := newMachine(t, todoConfig)
+	m.http = &inTurn{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false")), ""}
+	got := m.run(t, "todo", "--json", "-p", "backend")
+	if got.code != 0 || strings.Count(got.stdout, `"threads":null,"threadsTruncated":false`) != 2 {
+		t.Errorf("got %+v, want success and two PRs with null for the threads", got)
+	}
+	if want := "prt: warning: the review threads are missing: GitHub answered with 502 Bad Gateway\n"; got.stderr != want {
+		t.Errorf("stderr = %q, want %q", got.stderr, want)
+	}
+}
+
+// The document only says that the list is cut, as it does for a PR with more
+// threads than are looked at. A thread of the user can be on the page that failed.
+func TestTodoSaysWhyThreadsAreMissing(t *testing.T) {
+	t.Parallel()
+	const (
+		more    = `{"reviewThreads": {"pageInfo": {"hasNextPage": true, "endCursor": "abc"}, "nodes": []}}`
+		limited = `"errors": [{"type": "RATE_LIMITED", "message": "API rate limit exceeded"}]`
+	)
+	tests := map[string]struct {
+		answers []string
+		want    string
+	}{
+		"a later request fails": {
+			[]string{`{"data": {"repository": {"pr101": ` + more + `, "pr102": ` + more + `}}}`, ""},
+			"GitHub did not return all review threads of #101, #102: GitHub answered with 502 Bad Gateway",
+		},
+		"a later page is null": {
+			[]string{`{"data": {"repository": {"pr101": ` + more + `, "pr102": ` + more + `}}}`, `{"data": {"repository": {"t101": null, "t102": null}}, ` + limited + `}`},
+			"GitHub did not return all review threads of #101, #102: API rate limit exceeded",
+		},
+		"the PRs are null": {
+			[]string{`{"data": {"repository": {"pr101": null, "pr102": null}}, ` + limited + `}`},
+			"GitHub did not return the review threads of #101, #102: API rate limit exceeded",
+		},
+		"GitHub gives no reason": {
+			[]string{`{"data": {"repository": {"pr101": null, "pr102": null}}}`},
+			"GitHub did not return the review threads of #101, #102",
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			m := newMachine(t, todoConfig)
+			requests := inTurn(append([]string{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false"))}, tt.answers...))
+			m.http = &requests
+			got := m.run(t, "todo", "--json", "-p", "backend")
+			if want := "prt: warning: " + tt.want + "\n"; got.code != 0 || got.stderr != want || len(requests) > 0 {
+				t.Errorf("got %+v and %d answers left, want success and the warning %q", got, len(requests), want)
+			}
+		})
 	}
 }
 
@@ -105,6 +215,28 @@ func TestTodoDrafts(t *testing.T) {
 	}
 }
 
+// The threads are missing here too, and a script must not take that for a failed
+// lookup.
+func TestTodoStoppedDuringTheThreadLookupPrintsNothing(t *testing.T) {
+	t.Parallel()
+	ctx, stop := context.WithCancel(t.Context())
+	defer stop()
+	search := &inTurn{searchAnswer(searchedPR("101", "your-login", "false"))}
+	m := newMachine(t, todoConfig)
+	m.ctx = ctx
+	m.http = roundTrip(func(req *http.Request) (*http.Response, error) {
+		if len(*search) == 0 {
+			stop()
+			return nil, ctx.Err()
+		}
+		return search.RoundTrip(req)
+	})
+	got := m.run(t, "todo", "--json", "-p", "backend")
+	if want := (result{1, "", "prt: look up the review threads: context canceled\n"}); got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
 // A script must not take a cut list for a whole one.
 func TestTodoSaysWhenThereAreMorePRs(t *testing.T) {
 	t.Parallel()
@@ -137,16 +269,12 @@ func TestTodoIgnoresTheCaseOfTheUsername(t *testing.T) {
 // wrong. When the user's own review is one of them, the PR is not listed.
 func TestTodoSaysWhenAPRHasMoreReviews(t *testing.T) {
 	t.Parallel()
-	pr := func(number, requested, more string) string {
-		return `{"number": ` + number + `, "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:00Z",
-			"reviewRequests": {"nodes": [{"requestedReviewer": {"login": "` + requested + `"}}]},
-			"reviews": {"pageInfo": {"hasNextPage": ` + more + `}, "nodes": []}}`
-	}
+	noThreads := `{"reviewThreads": {"pageInfo": {"hasNextPage": false}, "nodes": []}}`
 	m := newMachine(t, todoConfig)
-	m.http = answers{"fake-config-token": {200, "repo, read:org", `{"data": {
-		"repository": {"nameWithOwner": "yourorg/backend"}, "viewer": {"login": "your-login"},
-		"search": {"pageInfo": {"hasNextPage": false}, "nodes": [` +
-		pr("101", "your-login", "true") + "," + pr("102", "your-login", "false") + "," + pr("103", "ann", "true") + `]}}}`}}
+	m.http = &inTurn{
+		searchAnswer(searchedPR("101", "your-login", "true"), searchedPR("102", "your-login", "false"), searchedPR("103", "ann", "true")),
+		`{"data": {"repository": {"pr101": ` + noThreads + `, "pr102": ` + noThreads + `}}}`,
+	}
 	got := m.run(t, "todo", "--json", "-p", "backend")
 	if got.code != 0 || !strings.Contains(got.stdout, `"number":101`) || strings.Contains(got.stdout, `"number":103`) {
 		t.Errorf("got %+v, want success, with PR 101 and without PR 103", got)

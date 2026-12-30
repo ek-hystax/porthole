@@ -1,0 +1,1283 @@
+[
+  {
+    "name": "no threads",
+    "threads": [],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "one comment",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "resolved by GitHub",
+    "threads": [
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "watched": []
+  },
+  {
+    "name": "resolved after an answer",
+    "threads": [
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "watched": []
+  },
+  {
+    "name": "answered by the author",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "answered, and then I wrote again",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "answered by someone who is not the author",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "opened by the author and nobody replied",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "opened by the author, who added a comment",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "the author's login in another case is not the author",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a PR by an app, answered by the app",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a PR by an app, resolved",
+    "threads": [
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "watched": []
+  },
+  {
+    "name": "a PR by a deleted account, answered by a deleted account",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a PR by a deleted account as GitHub sends it",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "the last comment is by a deleted account",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "opened by a deleted account",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "every comment is deleted",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": ""
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "every comment is deleted and it is resolved",
+    "threads": [
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": ""
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 1
+    },
+    "watched": []
+  },
+  {
+    "name": "I am an assignee and replied",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "I am an assignee and the author replied",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "I am an assignee and only opened the thread",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "I am an assignee of a PR by an app and replied",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 0,
+      "answered": 1,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "someone else is an assignee and replied",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "I replied and am no assignee",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 0,
+      "pending": 0,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "many threads and no watched login",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 9,
+      "pending": 4,
+      "answered": 2,
+      "resolved": 3
+    },
+    "watched": []
+  },
+  {
+    "name": "a watched bot",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 6,
+      "pending": 3,
+      "answered": 1,
+      "resolved": 2
+    },
+    "watched": [
+      {
+        "login": "some-bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "a watched bot with its suffix",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 6,
+      "pending": 3,
+      "answered": 1,
+      "resolved": 2
+    },
+    "watched": [
+      {
+        "login": "some-bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "a watched bot with its suffix in capitals",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 6,
+      "pending": 3,
+      "answered": 1,
+      "resolved": 2
+    },
+    "watched": [
+      {
+        "login": "Some-Bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "two watched logins in their order",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 5,
+      "pending": 3,
+      "answered": 1,
+      "resolved": 1
+    },
+    "watched": [
+      {
+        "login": "other-bot",
+        "total": 1,
+        "pending": 0,
+        "answered": 0,
+        "resolved": 1
+      },
+      {
+        "login": "some-bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "a login that is watched twice",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 6,
+      "pending": 3,
+      "answered": 1,
+      "resolved": 2
+    },
+    "watched": [
+      {
+        "login": "Some-Bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "I watch myself",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": true,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 3,
+      "pending": 2,
+      "answered": 0,
+      "resolved": 1
+    },
+    "watched": [
+      {
+        "login": "Me",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      },
+      {
+        "login": "some-bot",
+        "total": 3,
+        "pending": 1,
+        "answered": 1,
+        "resolved": 1
+      }
+    ]
+  },
+  {
+    "name": "a watched login without threads",
+    "threads": [
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "answered",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "Please fix this"
+      },
+      {
+        "state": "resolved",
+        "watched": false,
+        "excerpt": "Please fix this"
+      }
+    ],
+    "mine": {
+      "total": 3,
+      "pending": 1,
+      "answered": 1,
+      "resolved": 1
+    },
+    "unwatched": {
+      "total": 9,
+      "pending": 4,
+      "answered": 2,
+      "resolved": 3
+    },
+    "watched": [
+      {
+        "login": "nobody",
+        "total": 0,
+        "pending": 0,
+        "answered": 0,
+        "resolved": 0
+      }
+    ]
+  },
+  {
+    "name": "white space in a comment",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "one two three four​five"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment of white space",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": ""
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment of 200 characters",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment of 200 characters and white space",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment of 201 characters",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé…"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment cut after a space",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé…"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  },
+  {
+    "name": "a comment cut inside an emoji of two characters",
+    "threads": [
+      {
+        "state": "pending",
+        "watched": false,
+        "excerpt": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé👍…"
+      }
+    ],
+    "mine": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "unwatched": {
+      "total": 1,
+      "pending": 1,
+      "answered": 0,
+      "resolved": 0
+    },
+    "watched": []
+  }
+]

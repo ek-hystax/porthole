@@ -31,16 +31,6 @@ func TestDifferencesThatTodoAllows(t *testing.T) {
 		want     string // the whole report
 	}{
 		"nothing to skip": {document(kept), document(kept), "same"},
-		"threads": {
-			document(
-				`{"number": 1, "threads": [{"id": "thread-1"}], "threadsTruncated": true}`,
-				`{"number": 2, "threads": [], "threadsTruncated": false}`),
-			document(
-				`{"number": 1, "threads": null, "threadsTruncated": false}`,
-				`{"number": 2, "threads": null, "threadsTruncated": false}`),
-			"same, apart from what is allowed:\n" +
-				"- review threads, until ticket 06. Porthole does not look them up yet: #1, #2",
-		},
 		"requests of a team": {
 			document(kept,
 				`{"number": 2, "requestedFromMe": true, "reviews": [{"author": "ann"}]}`,
@@ -50,15 +40,6 @@ func TestDifferencesThatTodoAllows(t *testing.T) {
 				"- requests of a team, until ticket 08. Porthole finds only PRs that ask for you by name. " +
 				"The documents cannot tell the two apart, so check that a team of yours is asked and you are not: " +
 				"#2 (not in Porthole's list), #3 (requestedFromMe is false in Porthole)",
-		},
-		"both": {
-			document(`{"number": 2, "requestedFromMe": true, "reviews": []}`, `{"number": 3, "threads": [], "threadsTruncated": false}`),
-			document(`{"number": 3, "threads": null, "threadsTruncated": false}`),
-			"same, apart from what is allowed:\n" +
-				"- review threads, until ticket 06. Porthole does not look them up yet: #3\n" +
-				"- requests of a team, until ticket 08. Porthole finds only PRs that ask for you by name. " +
-				"The documents cannot tell the two apart, so check that a team of yours is asked and you are not: " +
-				"#2 (not in Porthole's list)",
 		},
 	}
 	for name, tt := range tests {
@@ -100,33 +81,13 @@ func TestDifferencesThatTodoDoesNotAllow(t *testing.T) {
 		"a request that Porthole does not mention": {
 			document(`{"number": 5, "requestedFromMe": true}`), document(`{"number": 5}`), "requestedFromMe",
 		},
-		"threads that Porthole cut off": {
-			document(`{"number": 5, "threads": [], "threadsTruncated": false}`),
-			document(`{"number": 5, "threads": null, "threadsTruncated": true}`), "threadsTruncated",
-		},
-		"threads that the old document does not mention": {
-			document(`{"number": 5, "threadsTruncated": true}`),
-			document(`{"number": 5, "threads": null, "threadsTruncated": false}`), "threads",
-		},
-		"threadsTruncated that the old document does not mention": {
-			document(`{"number": 5, "threads": []}`),
-			document(`{"number": 5, "threads": null, "threadsTruncated": false}`), "threadsTruncated",
-		},
 		"another field of a PR with an allowed difference": {
-			document(`{"number": 5, "requestedFromMe": true, "threads": [], "threadsTruncated": false, "title": "One"}`),
-			document(`{"number": 5, "requestedFromMe": false, "threads": null, "threadsTruncated": false, "title": "Two"}`),
-			"title",
+			document(`{"number": 5, "requestedFromMe": true, "title": "One"}`),
+			document(`{"number": 5, "requestedFromMe": false, "title": "Two"}`), "title",
 		},
-		"threads that Porthole has and gh-pr-tools has not": {
-			document(`{"number": 5, "threads": null, "threadsTruncated": false}`),
-			document(`{"number": 5, "threads": [], "threadsTruncated": false}`), "threads",
-		},
-		"threads that Porthole looked up": {
-			document(`{"number": 5, "threads": [{"id": "thread-1"}], "threadsTruncated": false}`),
-			document(`{"number": 5, "threads": [], "threadsTruncated": false}`), "thread-1",
-		},
-		"threads that Porthole does not mention": {
-			document(`{"number": 5, "threads": [], "threadsTruncated": false}`), document(`{"number": 5}`), "threads",
+		"threads that only one tool has": {
+			document(`{"number": 5, "threads": [], "threadsTruncated": false}`),
+			document(`{"number": 5, "threads": null, "threadsTruncated": false}`), "threads",
 		},
 	}
 	for name, tt := range tests {
@@ -160,10 +121,10 @@ func TestAnAllowanceForGoodNamesNoTicket(t *testing.T) {
 func TestADiffStillNamesWhatWasSkipped(t *testing.T) {
 	t.Parallel()
 	got, err := parity.CompareJSON(
-		document(`{"number": 1, "threads": [], "threadsTruncated": false, "title": "One"}`),
-		document(`{"number": 1, "threads": null, "threadsTruncated": false, "title": "Two"}`),
+		document(`{"number": 1, "requestedFromMe": true, "title": "One"}`),
+		document(`{"number": 1, "requestedFromMe": false, "title": "Two"}`),
 		todoCase(t).Allowed...)
-	if err != nil || got.Same() || !strings.Contains(got.String(), "\nNot shown, because it is allowed:\n- review threads, until ticket 06.") {
+	if err != nil || got.Same() || !strings.Contains(got.String(), "\nNot shown, because it is allowed:\n- requests of a team, until ticket 08.") {
 		t.Errorf("got %v and the report\n%s", err, got)
 	}
 }
