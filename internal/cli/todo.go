@@ -65,7 +65,7 @@ func newTodoCmd(app *App) *cobra.Command {
 	flags.Bool("json", false, "print one JSON document in place of the table")
 	flags.BoolP("include-drafts", "d", false, "list draft PRs too")
 	flags.BoolP("long", "l", false, "show more columns: when the PR was updated and opened, CI, its size, and whether it can be merged")
-	flags.BoolP("short-links", "s", false, "show the number of a PR in place of its link")
+	flags.BoolP("short-links", "s", false, "show the number of a PR and the key of a ticket in place of their links")
 	flags.BoolP("short-labels", "S", false, `shorten the states of review threads, such as "2 pending" to "2P"`)
 	// This one is only here to be refused, and hidden until it does something.
 	flags.StringP("watch", "w", "", "refresh the table every `INTERVAL`")
@@ -89,6 +89,7 @@ func (a *App) warnAboutTodo(cmd *cobra.Command, report todoReport) {
 	for _, lookup := range report.details {
 		a.warnAboutDetails(cmd, lookup)
 	}
+	a.warnAboutStatuses(cmd, report.statuses)
 	if len(report.moreChecks) > 0 {
 		a.warn(cmd, "only the first 100 checks of a PR are looked at, and these have more: %s. Their CI state may be wrong", strings.Join(report.moreChecks, ", "))
 	}
@@ -143,18 +144,20 @@ type todoReport struct {
 	// of those that are missing.
 	moreReviews []string
 	details     []detailLookup
+	statuses    statusLookup
 	// moreChecks names the PRs that have more CI checks than were looked at.
 	moreChecks []string
 	// unsureTeamApprovals names the PRs that may have more approvals from the teams of
 	// the user than are known. It is only set for the table.
 	unsureTeamApprovals []string
-	// lacks is what the code host cannot tell about any PR. GitHub can tell everything.
+	// lacks is what cannot be known about any PR. GitHub can tell everything, so it is
+	// only the ticket of a PR, when the settings have no Jira site.
 	lacks []capability
 }
 
 // todoDetails says what to look up beside the things that the JSON document shows.
 type todoDetails struct {
-	table bool // the viewed files, and which approvals come from the teams of the user
+	table bool // the viewed files, the tickets, and which approvals come from the teams of the user
 	long  bool // with table, also the CI checks, the size and the merge state
 }
 
@@ -207,17 +210,24 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings, show todoDetails)
 	slices.SortFunc(prs, func(a, b review.PR) int {
 		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.Number, b.Number))
 	})
+	if show.table {
+		setTickets(prs, s)
+	}
+	finishStatuses := a.startStatusLookup(ctx, s, prs)
 	details, err := loadTodoDetails(ctx, client, s.Repo, prs, show)
-	if err != nil {
+	// GitHub is asked for the members last, so that a page of them that fails, or that
+	// uses up a limit, takes nothing else away. They do not wait for Jira.
+	var unsure []string
+	if err == nil && show.table {
+		unsure, err = completeTeams(ctx, client, prs, &lookup, entry)
+	}
+	statuses, stopped := finishStatuses()
+	if err := cmp.Or(err, stopped); err != nil {
 		return todoReport{}, err
 	}
-	// The members come last, so that a page of them that fails, or that uses up a
-	// limit, takes nothing else away.
-	var unsure []string
-	if show.table {
-		if unsure, err = completeTeams(ctx, client, prs, &lookup, entry); err != nil {
-			return todoReport{}, err
-		}
+	var lacks []capability
+	if s.Jira.Site == "" {
+		lacks = append(lacks, tickets)
 	}
 	return todoReport{
 		loadedAt:  a.Now(),
@@ -232,6 +242,8 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings, show todoDetails)
 		teamLookup:  lookup,
 		moreReviews: moreReviews,
 		details:     details,
+		statuses:    statuses,
+		lacks:       lacks,
 		moreChecks:  prsWhere(prs, func(pr review.PR) bool { return pr.Checks != nil && pr.Checks.More }),
 
 		unsureTeamApprovals: unsure,

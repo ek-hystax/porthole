@@ -8,7 +8,9 @@ A fake gh gives the recorded answers of GitHub to it, in the form that gh 2.96 g
 them. So an author who is an app is "app/name", and one whose account is deleted is
 "app/".
 
-The tables have the two Jira columns, which Porthole does not show yet.
+In todo-statuses.txt the profile has an account for Jira. A fake curl gives the answer in
+recordings/todo-table-jira, which is written by hand. In the others the profile has only
+the site.
 
 To make the files again, run this here, with LIB as the lib directory of a checkout of
 gh-pr-tools:
@@ -16,3 +18,4 @@ gh-pr-tools:
     bash todo.sh "$LIB" > todo.txt
     bash todo.sh "$LIB" --long > todo-long.txt
     bash todo.sh "$LIB" --long --short-links --short-labels > todo-short.txt
+    STATUSES=yes bash todo.sh "$LIB" --long > todo-statuses.txt

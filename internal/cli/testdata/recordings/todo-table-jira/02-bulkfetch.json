@@ -1,0 +1,138 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/bulkfetch",
+    "body": {
+      "issueIdsOrKeys": [
+        "PROJ-12",
+        "PROJ-21",
+        "PROJ-40",
+        "PROJ-55",
+        "PROJ-7",
+        "PROJ-88"
+      ],
+      "fields": [
+        "status"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "expand": "schema,names",
+      "issueErrors": [],
+      "issues": [
+        {
+          "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+          "fields": {
+            "status": {
+              "description": "",
+              "iconUrl": "https://yourorg.atlassian.net/",
+              "id": "1",
+              "name": "Merge",
+              "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/status/1",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          "id": "107",
+          "key": "PROJ-7",
+          "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/107"
+        },
+        {
+          "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+          "fields": {
+            "status": {
+              "description": "",
+              "iconUrl": "https://yourorg.atlassian.net/",
+              "id": "1",
+              "name": "Approved",
+              "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/status/1",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          "id": "112",
+          "key": "PROJ-12",
+          "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/112"
+        },
+        {
+          "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+          "fields": {
+            "status": {
+              "description": "",
+              "iconUrl": "https://yourorg.atlassian.net/",
+              "id": "1",
+              "name": "Review",
+              "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/status/1",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          "id": "121",
+          "key": "PROJ-21",
+          "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/121"
+        },
+        {
+          "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+          "fields": {
+            "status": {
+              "description": "",
+              "iconUrl": "https://yourorg.atlassian.net/",
+              "id": "1",
+              "name": "In Progress",
+              "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/status/1",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          "id": "140",
+          "key": "PROJ-40",
+          "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/140"
+        },
+        {
+          "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+          "fields": {
+            "status": {
+              "description": "",
+              "iconUrl": "https://yourorg.atlassian.net/",
+              "id": "1",
+              "name": "APPROVED",
+              "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/status/1",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          "id": "188",
+          "key": "PROJ-88",
+          "self": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/188"
+        }
+      ]
+    }
+  }
+}

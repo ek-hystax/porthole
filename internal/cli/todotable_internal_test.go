@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -8,15 +10,15 @@ import (
 	"github.com/ek-hystax/porthole/internal/review"
 )
 
-// GitHub can tell everything, so no command can show this yet. For another code host,
-// a column of zeros would say something that nobody knows.
-func TestAColumnThatTheCodeHostCannotSupplyIsHidden(t *testing.T) {
+// GitHub can tell everything, so a command only shows this for the tickets. For another
+// code host, a column of zeros would say something that nobody knows.
+func TestAColumnThatNobodyCanFillIsHidden(t *testing.T) {
 	t.Parallel()
-	all := []string{"TITLE", "PR", "AUTHOR", "STATUS", "MINE", "APPROVALS", "THREADS", "VIEWED", "NEW CHANGES", "PENDING SINCE", "UPDATED", "CI", "AGE", "SIZE", "MERGE"}
-	for hidden, lacks := range map[string][]capability{"": nil, "VIEWED": {viewedFiles}, "CI": {ciChecks}, "SIZE": {sizes}, "MERGE": {mergeStates}} {
+	all := []string{"TITLE", "PR", "AUTHOR", "STATUS", "MINE", "APPROVALS", "THREADS", "VIEWED", "NEW CHANGES", "PENDING SINCE", "UPDATED", "CI", "JIRA", "JIRA STATUS", "AGE", "SIZE", "MERGE"}
+	for hidden, lacks := range map[string][]capability{"": nil, "VIEWED": {viewedFiles}, "CI": {ciChecks}, "SIZE": {sizes}, "MERGE": {mergeStates}, "JIRA, JIRA STATUS": {tickets}} {
 		var want []string
 		for _, title := range all {
-			if title != hidden {
+			if !slices.Contains(strings.Split(hidden, ", "), title) {
 				want = append(want, title)
 			}
 		}

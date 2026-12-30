@@ -12,9 +12,11 @@ Porthole replaces the `gh` extension `gh-pr-tools`. While the commands are porte
 
 Match the settings of the two tools first, or the check reports the settings as differences:
 
-- Both need a profile with the same name. Porthole reads its profiles from `~/.config/porthole/config.yaml`, or from `porthole/config.yaml` in `XDG_CONFIG_HOME` when that is set. `PORTHOLE_CONFIG` names another file, and has to be an absolute path here. This is enough for a profile that reuses the login of `gh`:
+- Both need a profile with the same name. Porthole reads its profiles from `~/.config/porthole/config.yaml`, or from `porthole/config.yaml` in `XDG_CONFIG_HOME` when that is set. `PORTHOLE_CONFIG` names another file, and has to be an absolute path here. This is enough for a profile that reuses the login of `gh` and has no account for Jira:
 
   ```yaml
+  jira:
+    site: https://yourorg.atlassian.net
   profiles:
     backend:
       repo: yourorg/backend
@@ -23,6 +25,8 @@ Match the settings of the two tools first, or the check reports the settings as 
 
 - `gh pr-tools profile show NAME` and `go run . profile show NAME` print what the two profiles hold.
 - The repo, org, approval threshold, watched logins and Jira settings have to be the same.
+- Both need a Jira site, with an account or without one. When there is none, `gh-pr-tools` still prints its two Jira columns, and Porthole leaves them out.
+- With an account for Jira, the profile of `gh-pr-tools` also needs a `JIRA_CLOUD_ID`, or it can show "-" where Porthole shows a status. Porthole looks the ID up in each run. When `gh pr-tools profile show NAME` prints none, `gh pr-tools -p NAME profile set jira-site SITE` looks it up and stores it, if the profile has a token. A token that is only in `JIRA_API_TOKEN` is not enough for that.
 - `gh-pr-tools` prints the username as its profile has it, so write it there with GitHub's upper and lower case.
 - Both have to use the same GitHub account. `gh-pr-tools` uses the account that is active in `gh`. A token or a `user` in Porthole's config file can lead to another one.
 - Leave `include_drafts`, `short_links` and `short_labels` out of Porthole's preferences, because `gh-pr-tools` has no such settings.

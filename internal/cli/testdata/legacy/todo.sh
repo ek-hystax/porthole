@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs "todo" of gh-pr-tools with the arguments after the first one, on the recordings
 # of todo-table and todo-table-long, and prints its table, with ␛ in place of the
-# escape character and a bar at the end of each line. SOURCE has the commands.
+# escape character and a bar at the end of each line. With STATUSES=yes the profile has an
+# account for Jira, which answers with the recording of todo-table-jira. SOURCE has the
+# commands.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 lib="$1" # the lib directory of gh-pr-tools
@@ -23,6 +25,25 @@ JIRA_SITE=https://yourorg.atlassian.net
 APPROVAL_THRESHOLD=2
 THREAD_WATCH_USERS=some-bot,A-Lead[bot]
 PROFILE
+if [ "${STATUSES:-}" = yes ]; then
+  cat >> "$work/config/gh-pr-tools/profiles/backend.sh" <<'PROFILE'
+JIRA_EMAIL=you@example.com
+JIRA_CLOUD_ID=00000000-0000-4000-8000-000000000001
+JIRA_API_TOKEN=fake-jira-token
+PROFILE
+fi
+
+cat > "$work/bin/curl" <<'CURL'
+#!/usr/bin/env bash
+# In place of the real curl. It gives the recorded statuses for the recorded request.
+set -euo pipefail
+recording="$RECORDINGS/todo-table-jira/02-bulkfetch.json"
+[[ "$*" == "-sS -o $3 -w %{http_code} --max-time 20 -u you@example.com:fake-jira-token -X POST $(jq -r .request.url "$recording") "* ]]
+jq -e --slurpfile recorded "$recording" '. == $recorded[0].request.body' > /dev/null
+jq .response.body "$recording" > "$3"
+printf 200
+CURL
+chmod +x "$work/bin/curl"
 
 cat > "$work/bin/gh" <<'GH'
 #!/usr/bin/env bash

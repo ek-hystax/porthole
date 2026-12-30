@@ -13,15 +13,17 @@ import (
 // tableLook is what the flags for a table ask for.
 type tableLook struct{ long, shortLinks, shortLabels bool }
 
-// capability is something that a code host may not be able to tell about PRs.
+// capability is something about PRs that may not be known, because the code host cannot
+// tell it or the settings lack what it needs.
 type capability int
 
 const (
-	anyHost capability = iota // for what every code host can tell
+	always capability = iota // for what is known in any case
 	viewedFiles
 	ciChecks
 	sizes
 	mergeStates
+	tickets
 )
 
 // notKnown is in a cell when the lookup failed. Where gh-pr-tools goes on after a
@@ -50,7 +52,8 @@ type todoColumn struct {
 	cell  func(todoRow) table.Cell
 }
 
-// newTodoTable makes the table of gh-pr-tools, without its two Jira columns.
+// newTodoTable makes the table of gh-pr-tools. Without a Jira site it leaves out the two
+// Jira columns, which that one always has.
 func newTodoTable(report todoReport, look tableLook) table.Table {
 	columns := []todoColumn{
 		{title: "TITLE", cell: func(r todoRow) table.Cell { return table.Text(table.Plain, shortTitle(r.Title)) }},
@@ -72,6 +75,8 @@ func newTodoTable(report todoReport, look tableLook) table.Table {
 		{title: "PENDING SINCE", cell: waitingCell},
 		{title: "UPDATED", long: true, cell: func(r todoRow) table.Cell { return table.Text(table.Dim, review.Age(r.UpdatedAt, r.now)) }},
 		{title: "CI", long: true, needs: ciChecks, cell: func(r todoRow) table.Cell { return ciCell(r.Checks) }},
+		{title: "JIRA", needs: tickets, cell: func(r todoRow) table.Cell { return ticketCell(r.Ticket, r.look.shortLinks) }},
+		{title: "JIRA STATUS", needs: tickets, cell: func(r todoRow) table.Cell { return ticketStatusCell(r.Ticket) }},
 		{title: "AGE", long: true, cell: func(r todoRow) table.Cell { return table.Text(table.Dim, review.Age(r.CreatedAt, r.now)) }},
 		{title: "SIZE", long: true, needs: sizes, cell: func(r todoRow) table.Cell { return sizeCell(r.Size) }},
 		{title: "MERGE", long: true, needs: mergeStates, cell: func(r todoRow) table.Cell { return mergeCell(r.Merge) }},
