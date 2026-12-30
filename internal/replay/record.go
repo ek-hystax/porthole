@@ -50,8 +50,9 @@ type Recorder struct {
 // has too. When that is only a common word, map it to itself.
 func NewRecorder(next http.RoundTripper, names map[string]string, words ...string) *Recorder {
 	r := &Recorder{next: next, words: map[string]bool{"graphql": true}, scrub: scrubber{
-		names: maps.Clone(names), fakes: map[string]string{}, logins: map[string]string{}, counts: map[string]int{},
+		names: map[string]string{}, fakes: map[string]string{}, logins: map[string]string{}, counts: map[string]int{},
 	}}
+	maps.Copy(r.scrub.names, names)
 	for _, word := range words {
 		r.words[word] = true
 	}
@@ -243,7 +244,7 @@ func hasLetter(word string) bool {
 // value. What it does not know it replaces, so a new field in a query cannot
 // leak.
 type scrubber struct {
-	names  map[string]string // given by the caller
+	names  map[string]string // given by the caller, and those of teams
 	fakes  map[string]string // for whole values, by the real value
 	logins map[string]string // the part of fakes that are logins
 	counts map[string]int    // made-up values so far, by kind
@@ -373,6 +374,9 @@ func (s *scrubber) answerText(field, text string) string {
 			return "https://github.com/" + repo + link[2]
 		}
 	}
+	if org, team, ok := strings.Cut(text, "/"); ok && field == "combinedSlug" {
+		return s.team(org, team)
+	}
 	fake, ok := s.fakes[text]
 	if !ok {
 		kind := kinds[field]
@@ -391,6 +395,17 @@ func (s *scrubber) answerText(field, text string) string {
 	if field == "login" {
 		s.logins[text] = fake
 	}
+	return fake
+}
+
+// team returns the made-up name for a team with its organization, and stores it as
+// a name, because a later request can hold it inside a search. A request that holds
+// the team alone, as for the second page of its members, cannot be recorded: such a
+// name is often a common word.
+func (s *scrubber) team(org, team string) string {
+	s.counts["team-"]++
+	fake := fmt.Sprintf("%s/team-%d", s.answerText("login", org), s.counts["team-"])
+	s.names[org+"/"+team] = fake
 	return fake
 }
 

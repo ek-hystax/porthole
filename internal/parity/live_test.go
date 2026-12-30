@@ -3,6 +3,7 @@
 package parity_test
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -36,8 +37,8 @@ func TestParity(t *testing.T) {
 	for _, c := range parity.Cases {
 		// One after the other, because GitHub limits how fast one may search.
 		t.Run(c.String(), func(t *testing.T) {
-			oldTool := parity.GhPrTools("gh", profile, t.Output())
-			newTool := parity.Porthole(binary, profile, t.Output())
+			oldTool := withEmptyCache(t, parity.GhPrTools("gh", profile, t.Output()))
+			newTool := withEmptyCache(t, parity.Porthole(binary, profile, t.Output()))
 			result, err := parity.Check(t.Context(), c, oldTool, newTool, t.Logf)
 			switch {
 			case errors.Is(err, parity.ErrMoving):
@@ -50,5 +51,17 @@ func TestParity(t *testing.T) {
 				t.Log(result)
 			}
 		})
+	}
+}
+
+// withEmptyCache gives each run of a tool an empty cache of its own, and leaves those
+// of the user as they are. A second try would otherwise use the teams of the first,
+// and those may be what changed. gh reads XDG_CACHE_HOME too.
+func withEmptyCache(t *testing.T, tool parity.Tool) parity.Tool {
+	return func(ctx context.Context, args ...string) (string, error) {
+		cache := t.TempDir()
+		t.Setenv("XDG_CACHE_HOME", cache)
+		t.Setenv("LocalAppData", cache)
+		return tool(ctx, args...)
 	}
 }

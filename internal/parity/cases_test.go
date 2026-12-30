@@ -23,54 +23,18 @@ func document(prs ...string) string {
 	return `{"viewer": "me", "prs": [` + strings.Join(prs, ", ") + `]}`
 }
 
-func TestDifferencesThatTodoAllows(t *testing.T) {
-	t.Parallel()
-	const kept = `{"number": 1, "requestedFromMe": true, "reviews": [], "threads": null, "threadsTruncated": false}`
-	tests := map[string]struct {
-		old, new string
-		want     string // the whole report
-	}{
-		"nothing to skip": {document(kept), document(kept), "same"},
-		"requests of a team": {
-			document(kept,
-				`{"number": 2, "requestedFromMe": true, "reviews": [{"author": "ann"}]}`,
-				`{"number": 3, "requestedFromMe": true, "reviews": [{"author": "me"}]}`),
-			document(kept, `{"number": 3, "requestedFromMe": false, "reviews": [{"author": "me"}]}`),
-			"same, apart from what is allowed:\n" +
-				"- requests of a team, until ticket 08. Porthole finds only PRs that ask for you by name. " +
-				"The documents cannot tell the two apart, so check that a team of yours is asked and you are not: " +
-				"#2 (not in Porthole's list), #3 (requestedFromMe is false in Porthole)",
-		},
-	}
-	for name, tt := range tests {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			got, err := parity.CompareJSON(tt.old, tt.new, todoCase(t).Allowed...)
-			if err != nil || !got.Same() || got.String() != tt.want {
-				t.Errorf("got %v and the report\n%s\nwant\n%s", err, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestDifferencesThatTodoDoesNotAllow(t *testing.T) {
 	t.Parallel()
 	tests := map[string]struct {
 		old, new string
 		want     string // a part of the report
 	}{
+		// As when Porthole does not find the requests of a team.
+		"a missing PR that asks for me": {
+			document(`{"number": 5, "requestedFromMe": true, "reviews": []}`), document(), "#5",
+		},
 		"a missing PR that I reviewed": {
-			document(`{"number": 5, "requestedFromMe": true, "reviews": [{"author": "me"}]}`), document(), "#5",
-		},
-		// GitHub ignores the case of a login, and the profile may have another one.
-		"a missing PR that I reviewed, with my login in another case": {
-			document(`{"number": 5, "requestedFromMe": true, "reviews": [{"author": "Me"}]}`), document(), "#5",
-		},
-		"a missing PR that does not ask for me": {
-			document(`{"number": 5, "requestedFromMe": false, "reviews": []}`), document(), "#5",
-		},
-		"a missing PR without a list of reviews": {
-			document(`{"number": 5, "requestedFromMe": true}`), document(), "#5",
+			document(`{"number": 5, "requestedFromMe": false, "reviews": [{"author": "me"}]}`), document(), "#5",
 		},
 		"a PR that only Porthole has": {
 			document(), document(`{"number": 5, "requestedFromMe": true, "reviews": []}`), "#5",
@@ -78,12 +42,11 @@ func TestDifferencesThatTodoDoesNotAllow(t *testing.T) {
 		"a request that only Porthole has": {
 			document(`{"number": 5, "requestedFromMe": false}`), document(`{"number": 5, "requestedFromMe": true}`), "requestedFromMe",
 		},
+		"a request that only gh-pr-tools has": {
+			document(`{"number": 5, "requestedFromMe": true}`), document(`{"number": 5, "requestedFromMe": false}`), "requestedFromMe",
+		},
 		"a request that Porthole does not mention": {
 			document(`{"number": 5, "requestedFromMe": true}`), document(`{"number": 5}`), "requestedFromMe",
-		},
-		"another field of a PR with an allowed difference": {
-			document(`{"number": 5, "requestedFromMe": true, "title": "One"}`),
-			document(`{"number": 5, "requestedFromMe": false, "title": "Two"}`), "title",
 		},
 		"threads that only one tool has": {
 			document(`{"number": 5, "threads": [], "threadsTruncated": false}`),
@@ -101,30 +64,33 @@ func TestDifferencesThatTodoDoesNotAllow(t *testing.T) {
 	}
 }
 
-func TestAnAllowanceForGoodNamesNoTicket(t *testing.T) {
-	t.Parallel()
-	title := parity.Allowance{
-		Name: "titles", Reason: "gh changes them",
+// titles is an allowance for one field, at the top of the documents.
+func titles(until string) parity.Allowance {
+	return parity.Allowance{
+		Name: "titles", Until: until, Reason: "gh changes them",
 		Skip: func(oldDoc, newDoc map[string]any) []string {
 			delete(oldDoc, "title")
 			delete(newDoc, "title")
 			return []string{"title"}
 		},
 	}
-	got, err := parity.CompareJSON(`{"title": "One"}`, `{"title": "Two"}`, title)
-	if want := "same, apart from what is allowed:\n- titles. gh changes them: title"; err != nil || got.String() != want {
-		t.Errorf("got %v and the report %q, want %q", err, got, want)
-	}
 }
 
-// A diff does not show what was skipped, so the report has both.
-func TestADiffStillNamesWhatWasSkipped(t *testing.T) {
+func TestTheReportNamesWhatWasSkipped(t *testing.T) {
 	t.Parallel()
-	got, err := parity.CompareJSON(
-		document(`{"number": 1, "requestedFromMe": true, "title": "One"}`),
-		document(`{"number": 1, "requestedFromMe": false, "title": "Two"}`),
-		todoCase(t).Allowed...)
-	if err != nil || got.Same() || !strings.Contains(got.String(), "\nNot shown, because it is allowed:\n- requests of a team, until ticket 08.") {
-		t.Errorf("got %v and the report\n%s", err, got)
+	tests := map[string]struct{ until, old, new, want string }{
+		"until a ticket": {"ticket 99", `{"title": "One"}`, `{"title": "Two"}`, "same, apart from what is allowed:\n- titles, until ticket 99. gh changes them: title"},
+		"for good":       {"", `{"title": "One"}`, `{"title": "Two"}`, "same, apart from what is allowed:\n- titles. gh changes them: title"},
+		// A diff does not show what was skipped, so the report has both.
+		"beside a diff": {"", `{"title": "One", "repo": "a"}`, `{"title": "Two", "repo": "b"}`, "\nNot shown, because it is allowed:\n- titles. gh changes them: title"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got, err := parity.CompareJSON(tt.old, tt.new, titles(tt.until))
+			if err != nil || !strings.HasSuffix(got.String(), tt.want) {
+				t.Errorf("got %v and the report\n%s\nwant it to end with\n%s", err, got, tt.want)
+			}
+		})
 	}
 }

@@ -29,9 +29,11 @@ type PR struct {
 	Checks *Checks
 }
 
-// Reviewer is someone whose review is asked for.
+// Reviewer is a person or a team whose review is asked for. One of the fields is
+// empty.
 type Reviewer struct {
 	Login string
+	Team  string // with the organization, such as "yourorg/backend"
 }
 
 // Review is one review of a PR.
@@ -55,16 +57,22 @@ const (
 	Pending          State = "pending" // a draft that only its author sees
 )
 
-// IsRequested says whether the review of this person is asked for by name.
-func (pr PR) IsRequested(login string) bool {
-	return slices.Contains(pr.Requested, Reviewer{Login: login})
+// IsRequested says whether the review of the user is asked for, by name or through
+// one of their teams. When the teams are nil, only a request by name is found.
+func (pr PR) IsRequested(login string, teams *Teams) bool {
+	return slices.ContainsFunc(pr.Requested, func(r Reviewer) bool {
+		if r.Team != "" {
+			return teams.has(r.Team)
+		}
+		return r.Login == login
+	})
 }
 
-// IsReviewer says whether this person has reviewed the PR or is asked to. A
-// draft review counts.
-func (pr PR) IsReviewer(login string) bool {
+// IsReviewer says whether the user has reviewed the PR or is asked to, by name or
+// through one of their teams. A draft review counts.
+func (pr PR) IsReviewer(login string, teams *Teams) bool {
 	_, reviewed := pr.reviewBy(login)
-	return reviewed || pr.IsRequested(login)
+	return reviewed || pr.IsRequested(login, teams)
 }
 
 // WaitingSince says since when the PR waits for this person: since its last

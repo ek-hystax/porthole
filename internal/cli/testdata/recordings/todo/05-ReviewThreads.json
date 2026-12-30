@@ -7,11 +7,13 @@
       "query ReviewThreads($owner: String!, $name: String!) {",
       "  repository(owner: $owner, name: $name) {",
       "    pr101: pullRequest(number: 101) { reviewThreads(first: 25) { ...threads } }",
+      "    pr108: pullRequest(number: 108) { reviewThreads(first: 25) { ...threads } }",
       "    pr102: pullRequest(number: 102) { reviewThreads(first: 25) { ...threads } }",
       "    pr103: pullRequest(number: 103) { reviewThreads(first: 25) { ...threads } }",
       "    pr104: pullRequest(number: 104) { reviewThreads(first: 25) { ...threads } }",
       "    pr106: pullRequest(number: 106) { reviewThreads(first: 25) { ...threads } }",
       "    pr107: pullRequest(number: 107) { reviewThreads(first: 25) { ...threads } }",
+      "    pr109: pullRequest(number: 109) { reviewThreads(first: 25) { ...threads } }",
       "  }",
       "}",
       "fragment threads on PullRequestReviewThreadConnection {",
@@ -304,6 +306,52 @@
                   }
                 }
               ]
+            }
+          },
+          "pr108": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-108",
+                  "path": "main.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "your-login"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "your-login"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/108#discussion_r1",
+                        "createdAt": "2026-12-10T09:00:00Z",
+                        "bodyText": "Please fix this"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr109": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": null
+              },
+              "nodes": []
             }
           }
         }

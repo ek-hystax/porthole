@@ -2,6 +2,7 @@ package replay_test
 
 import (
 	"encoding/json/v2"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -202,6 +203,44 @@ func TestRecorderKeepsLaterRequestsInStep(t *testing.T) {
 		`{"operationName": "Next", "query": "query Next { next }", "variables": {"login": "user-1", "after": "text-1", "search": "author:user-1"}}`)
 	if err != nil {
 		t.Error(err)
+	}
+}
+
+// The program searches for PRs that ask a team, with the name from an answer. A team
+// often has a common word for a name, such as that of the made-up repo.
+func TestRecorderKeepsRequestsForATeamInStep(t *testing.T) {
+	t.Parallel()
+	for name, names := range map[string]map[string]string{
+		"the organization has a made-up name": {"real-org": "yourorg"},
+		"the organization is not known":       nil,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			org := "yourorg"
+			if names == nil {
+				org = "user-1"
+			}
+			recorder := replay.NewRecorder(server(`{"data": {"team": {"combinedSlug": "real-org/backend"}, "asked": {"combinedSlug": "real-org/backend"}}}`), names, "review-requested", "repo", "yourorg", "backend")
+			teams := `{"operationName": "Teams", "query": "query Teams { teams }"}`
+			next := `{"operationName": "Next", "query": "query Next { next }", "variables": {"search": "review-requested:%s repo:yourorg/backend"}}`
+			for _, body := range []string{teams, fmt.Sprintf(next, "real-org/backend")} {
+				if _, err := send(t, recorder, "POST", "https://api.github.com/graphql", body); err != nil {
+					t.Fatal(err)
+				}
+			}
+			dir := t.TempDir()
+			if err := recorder.Save(dir); err != nil {
+				t.Fatal(err)
+			}
+			transport := replay.New(t, dir)
+			answer, err := send(t, transport, "POST", "https://api.github.com/graphql", teams)
+			if want := `"combinedSlug":"` + org + `/team-1"`; err != nil || strings.Count(strings.ReplaceAll(answer.body, " ", ""), want) != 2 {
+				t.Errorf("got %s and %v, want %s twice", answer.body, err, want)
+			}
+			if _, err := send(t, transport, "POST", "https://api.github.com/graphql", fmt.Sprintf(next, org+"/team-1")); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 }
 

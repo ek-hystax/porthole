@@ -40,6 +40,10 @@ func todoMachine(t *testing.T, config, recording string) *machine {
 // document from gh-pr-tools. When the user watches their own login, gh-pr-tools
 // prints the same with watched as true for every thread.
 //
+// The user is on two teams, and one of them is nested in "everyone". PR 101 is in the
+// search for the user and in one for a team, and PR 109 in those for both teams.
+// PR 108 asks only one team. PR 103 asks "everyone", and PR 105 a team of others.
+//
 // In the answers, PR 101 has a second page of threads. PR 102 is missing, and the
 // second page of PR 103 fails. PR 106 has a thread without comments and one whose
 // last comment GitHub could not give.
@@ -111,11 +115,14 @@ func searchedPR(number, requested, moreReviews string) string {
 		"reviews": {"pageInfo": {"hasNextPage": ` + moreReviews + `}, "nodes": []}}`
 }
 
+// noTeams is what GitHub answers when the user is on no team.
+const noTeams = `{"data": {"repositoryOwner": {"__typename": "Organization", "teams": {"pageInfo": {"hasNextPage": false}, "nodes": []}}}}`
+
 // The rest of the document is still of use, and null says what is missing.
 func TestTodoWithoutAnyThreads(t *testing.T) {
 	t.Parallel()
 	m := newMachine(t, todoConfig)
-	m.http = &inTurn{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false")), ""}
+	m.http = &inTurn{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false")), noTeams, ""}
 	got := m.run(t, "todo", "--json", "-p", "backend")
 	if got.code != 0 || strings.Count(got.stdout, `"threads":null,"threadsTruncated":false`) != 2 {
 		t.Errorf("got %+v, want success and two PRs with null for the threads", got)
@@ -158,7 +165,7 @@ func TestTodoSaysWhyThreadsAreMissing(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			m := newMachine(t, todoConfig)
-			requests := inTurn(append([]string{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false"))}, tt.answers...))
+			requests := inTurn(append([]string{searchAnswer(searchedPR("101", "your-login", "false"), searchedPR("102", "your-login", "false")), noTeams}, tt.answers...))
 			m.http = &requests
 			got := m.run(t, "todo", "--json", "-p", "backend")
 			if want := "prt: warning: " + tt.want + "\n"; got.code != 0 || got.stderr != want || len(requests) > 0 {
@@ -221,7 +228,7 @@ func TestTodoStoppedDuringTheThreadLookupPrintsNothing(t *testing.T) {
 	t.Parallel()
 	ctx, stop := context.WithCancel(t.Context())
 	defer stop()
-	search := &inTurn{searchAnswer(searchedPR("101", "your-login", "false"))}
+	search := &inTurn{searchAnswer(searchedPR("101", "your-login", "false")), noTeams}
 	m := newMachine(t, todoConfig)
 	m.ctx = ctx
 	m.http = roundTrip(func(req *http.Request) (*http.Response, error) {
@@ -273,6 +280,7 @@ func TestTodoSaysWhenAPRHasMoreReviews(t *testing.T) {
 	m := newMachine(t, todoConfig)
 	m.http = &inTurn{
 		searchAnswer(searchedPR("101", "your-login", "true"), searchedPR("102", "your-login", "false"), searchedPR("103", "ann", "true")),
+		noTeams,
 		`{"data": {"repository": {"pr101": ` + noThreads + `, "pr102": ` + noThreads + `}}}`,
 	}
 	got := m.run(t, "todo", "--json", "-p", "backend")

@@ -209,6 +209,9 @@ func runPorthole(args []string) int {
 
 // This is TestParity with a fake gh and a fake network.
 func TestCheckRunsBothPrograms(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	t.Setenv("LocalAppData", cache)
 	config := filepath.Join(t.TempDir(), "config.yaml")
 	if err := os.WriteFile(config, []byte("github: {token: fake-config-token}\nprofiles: {backend: {repo: yourorg/backend, approval_threshold: 2}}\n"), 0o600); err != nil {
 		t.Fatal(err)

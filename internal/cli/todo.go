@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ek-hystax/porthole/internal/config"
+	"github.com/ek-hystax/porthole/internal/github"
 	"github.com/ek-hystax/porthole/internal/review"
 )
 
@@ -24,7 +25,7 @@ func newTodoCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "todo",
 		Short: "List the open PRs that wait for your review",
-		Long:  "List the open PRs that you are asked to review or have reviewed, oldest first, with those you already approved. For now it prints only JSON.",
+		Long:  "List the open PRs that you or one of your teams are asked to review, or that you have reviewed, oldest first, with those you already approved. For now it prints only JSON.",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if err := checkTodoFlags(cmd); err != nil {
 				return err
@@ -48,6 +49,10 @@ func newTodoCmd(app *App) *cobra.Command {
 			if report.more {
 				app.warn(cmd, "more than %d open PRs involve you. Only the %[1]d oldest are looked at, so newer ones may be missing", searchLimit)
 			}
+			if len(report.moreOfTeams) > 0 {
+				app.warn(cmd, "more than %d open PRs ask for a review of %s. Only the %[1]d oldest of each are looked at, so newer ones may be missing", searchLimit, strings.Join(report.moreOfTeams, ", "))
+			}
+			app.warnAboutTeams(cmd, report.teamLookup)
 			if len(report.moreReviews) > 0 {
 				app.warn(cmd, "only the first 100 reviews of a PR are looked at, and these have more: %s. Their approvals may be wrong, and one that you reviewed may be missing", strings.Join(report.moreReviews, ", "))
 			}
@@ -116,7 +121,10 @@ type todoReport struct {
 	threshold int
 	watched   review.WatchList
 	prs       []review.PR // oldest first
-	more      bool        // GitHub has more PRs than were looked at
+	more      bool        // GitHub has more PRs that involve the user than were looked at
+	// moreOfTeams names the teams that are asked by more PRs than were looked at.
+	moreOfTeams []string
+	teamLookup  teamLookup
 	// moreReviews names the PRs, such as "#7", that have more reviews than were
 	// looked at. They need not be in prs, because the user's own review can be one
 	// of those that are missing.
@@ -157,9 +165,12 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings) (todoReport, erro
 	if s.IncludeDrafts {
 		drafts = ""
 	}
+	search := func(qualifier string) (github.FoundPRs, error) {
+		return client.SearchPRs(ctx, s.Repo, qualifier+" is:open "+drafts+"-author:@me sort:created-asc", searchLimit)
+	}
 	// The search of gh-pr-tools. It also finds PRs that only mention the user, or
 	// are assigned to them. The rule below drops those.
-	found, err := client.SearchPRs(ctx, s.Repo, "involves:@me is:open "+drafts+"-author:@me sort:created-asc", searchLimit)
+	found, err := search("involves:@me")
 	if err != nil {
 		return todoReport{}, err
 	}
@@ -170,13 +181,31 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings) (todoReport, erro
 		return todoReport{}, fmt.Errorf(`%s belongs to %s, but the username of the profile is %s. Use a token of %[3]s, or correct "username"`,
 			tokenName(s.GitHubTokenSource), viewer, s.Username)
 	}
+	// The search for the user does not find a PR that asks only one of their teams.
+	lookup, err := a.loadTeams(ctx, client, s, viewer)
+	if err != nil {
+		return todoReport{}, err
+	}
+	ofTeams, moreOfTeams, err := searchForTeams(lookup.teams, search)
+	if err != nil {
+		return todoReport{}, err
+	}
+	// A PR can ask the user and several of their teams.
+	var prs []review.PR
+	listed := map[int]bool{}
+	for _, pr := range slices.Concat(found.PRs, ofTeams) {
+		if !listed[pr.Number] {
+			listed[pr.Number] = true
+			prs = append(prs, pr)
+		}
+	}
 	var moreReviews []string
-	for _, pr := range found.PRs {
+	for _, pr := range prs {
 		if pr.MoreReviews {
 			moreReviews = append(moreReviews, fmt.Sprintf("#%d", pr.Number))
 		}
 	}
-	prs := slices.DeleteFunc(found.PRs, func(pr review.PR) bool { return !pr.IsReviewer(viewer) })
+	prs = slices.DeleteFunc(prs, func(pr review.PR) bool { return !pr.IsReviewer(viewer, lookup.teams) })
 	slices.SortFunc(prs, func(a, b review.PR) int {
 		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.Number, b.Number))
 	})
@@ -205,6 +234,8 @@ func (a *App) loadTodo(ctx context.Context, s config.Settings) (todoReport, erro
 		prs:       prs,
 		more:      found.More,
 
+		moreOfTeams:    moreOfTeams,
+		teamLookup:     lookup,
 		moreReviews:    moreReviews,
 		threadsErr:     threadsErr,
 		missingThreads: missingThreads,
@@ -223,7 +254,7 @@ func printTodoJSON(w io.Writer, report todoReport) error {
 	for _, pr := range report.prs {
 		document.PRs = append(document.PRs, todoPRJSON{
 			prJSON:          newPRJSON(pr, report.threshold, report.viewer, report.watched),
-			RequestedFromMe: pr.IsRequested(report.viewer),
+			RequestedFromMe: pr.IsRequested(report.viewer, report.teamLookup.teams),
 		})
 	}
 	return writeJSON(w, document)

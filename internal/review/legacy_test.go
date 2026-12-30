@@ -4,6 +4,7 @@ import (
 	"encoding/json/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -21,6 +22,8 @@ type legacyResult struct {
 	StaleApprovers     []string       `json:"staleApprovers"`
 	ChangesRequestedBy []string       `json:"changesRequestedBy"`
 	Verdict            review.Verdict `json:"verdict"`
+	TeamApprovers      []string       `json:"teamApprovers"`
+	StaleTeamApprovers []string       `json:"staleTeamApprovers"`
 	IsReviewer         bool           `json:"isReviewer"`
 	Requested          bool           `json:"requested"`
 	WaitingSince       time.Time      `json:"waitingSince"`
@@ -37,13 +40,18 @@ func TestTheRulesMatchGhPrTools(t *testing.T) {
 		Name      string `json:"name"`
 		Me        string `json:"me"`
 		Threshold int    `json:"threshold"`
-		PR        struct {
+		// Teams has the members of the teams of the organization, by name.
+		Teams map[string][]string `json:"teams"`
+		PR    struct {
 			Author         account   `json:"author"`
 			HeadRefOid     string    `json:"headRefOid"`
 			CreatedAt      time.Time `json:"createdAt"`
 			UpdatedAt      time.Time `json:"updatedAt"`
-			ReviewRequests []account `json:"reviewRequests"`
-			Reviews        []struct {
+			ReviewRequests []struct {
+				account
+				Slug string `json:"slug"` // of a team, with the organization
+			} `json:"reviewRequests"`
+			Reviews []struct {
 				Author      account   `json:"author"`
 				State       string    `json:"state"`
 				SubmittedAt time.Time `json:"submittedAt"` // null stays zero
@@ -72,7 +80,7 @@ func TestTheRulesMatchGhPrTools(t *testing.T) {
 				UpdatedAt: c.PR.UpdatedAt,
 			}
 			for _, r := range c.PR.ReviewRequests {
-				pr.Requested = append(pr.Requested, review.Reviewer{Login: r.Login})
+				pr.Requested = append(pr.Requested, review.Reviewer{Login: r.Login, Team: r.Slug})
 			}
 			for _, r := range c.PR.Reviews {
 				pr.Reviews = append(pr.Reviews, review.Review{
@@ -82,15 +90,24 @@ func TestTheRulesMatchGhPrTools(t *testing.T) {
 					Commit:      r.Commit.Oid,
 				})
 			}
+			teams := &review.Teams{}
+			for name, members := range c.Teams {
+				if slices.Contains(members, c.Me) {
+					teams.List = append(teams.List, review.Team{Name: "yourorg/" + name, Members: members})
+				}
+			}
 			approval := pr.Approval(c.Threshold)
+			byTeams := approval.ByTeams(teams)
 			got := legacyResult{
 				Name:               c.Name,
 				Approvers:          approval.Approvers,
 				StaleApprovers:     approval.StaleApprovers,
 				ChangesRequestedBy: approval.ChangesRequestedBy,
 				Verdict:            approval.Verdict,
-				IsReviewer:         pr.IsReviewer(c.Me),
-				Requested:          pr.IsRequested(c.Me),
+				TeamApprovers:      byTeams.Approvers,
+				StaleTeamApprovers: byTeams.StaleApprovers,
+				IsReviewer:         pr.IsReviewer(c.Me, teams),
+				Requested:          pr.IsRequested(c.Me, teams),
 				WaitingSince:       pr.WaitingSince(c.Me),
 			}
 			if diff := cmp.Diff(want[i], got, emptyIsNil); diff != "" {
