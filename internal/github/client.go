@@ -111,17 +111,22 @@ func (e QueryErrors) Error() string {
 	return cmp.Or(strings.Join(messages, "; "), "no reason given")
 }
 
-// about returns what the errors say about one field of the repo in the query, or
-// "" when they say nothing. An error without the path of such a field, as for a
-// rate limit, is about all of them.
-func (e QueryErrors) about(field string) string {
+// about returns what the errors say about one field of the repo in the query, and
+// whether there is an error about it at all. One without a message gives no
+// reason. An error without the path of such a field, as for a rate limit, is about
+// all of them.
+func (e QueryErrors) about(field string) (reason string, found bool) {
 	var messages []string
 	for _, one := range e {
-		if (len(one.Path) < 2 || one.Path[1] == field) && one.Message != "" && !slices.Contains(messages, one.Message) {
+		if len(one.Path) >= 2 && one.Path[1] != field {
+			continue
+		}
+		found = true
+		if one.Message != "" && !slices.Contains(messages, one.Message) {
 			messages = append(messages, one.Message)
 		}
 	}
-	return strings.Join(messages, "; ")
+	return strings.Join(messages, "; "), found
 }
 
 var operationPattern = regexp.MustCompile(`^\s*query\s+([A-Za-z_][A-Za-z0-9_]*)`)

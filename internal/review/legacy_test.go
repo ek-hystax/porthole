@@ -220,3 +220,58 @@ func readLegacy(t *testing.T, name string, into any) {
 		t.Fatalf("%s: %v", name, err)
 	}
 }
+
+// legacyCI is what the rules of gh-pr-tools say about the checks of a PR.
+type legacyCI struct {
+	Name       string         `json:"name"`
+	State      review.CIState `json:"state"`
+	FailedJobs []string       `json:"failedJobs"`
+}
+
+func TestTheCIRulesMatchGhPrTools(t *testing.T) {
+	t.Parallel()
+	var cases []struct {
+		Name   string `json:"name"`
+		Checks []struct {
+			WorkflowName string    `json:"workflowName"`
+			Name         string    `json:"name"`
+			Status       string    `json:"status"`
+			Conclusion   string    `json:"conclusion"` // null stays empty
+			StartedAt    time.Time `json:"startedAt"`  // null stays zero
+			// A commit status has these three.
+			Context   string    `json:"context"`
+			State     string    `json:"state"`
+			CreatedAt time.Time `json:"createdAt"`
+		} `json:"statusCheckRollup"`
+	}
+	readLegacy(t, "checks.cases.json", &cases)
+	var want []legacyCI
+	readLegacy(t, "checks.want.json", &want)
+	if len(cases) == 0 || len(cases) != len(want) {
+		t.Fatalf("got %d cases and %d results, want the same number and at least one", len(cases), len(want))
+	}
+	for i, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			t.Parallel()
+			var checks review.Checks
+			for _, from := range c.Checks {
+				check := review.Check{
+					Workflow:   from.WorkflowName,
+					Name:       from.Name,
+					StartedAt:  from.StartedAt,
+					Status:     strings.ToLower(from.Status),
+					Conclusion: strings.ToLower(from.Conclusion),
+				}
+				if from.State != "" {
+					check = review.Check{Name: from.Context, StartedAt: from.CreatedAt, State: strings.ToLower(from.State)}
+				}
+				checks.List = append(checks.List, check)
+			}
+			ci := checks.CI()
+			got := legacyCI{Name: c.Name, State: ci.State, FailedJobs: ci.Failed}
+			if diff := cmp.Diff(want[i], got, emptyIsNil); diff != "" {
+				t.Errorf("mismatch (-gh-pr-tools +porthole):\n%s", diff)
+			}
+		})
+	}
+}

@@ -191,26 +191,17 @@ func (c *Client) firstPages(ctx context.Context, repo string, prs []review.PR, w
 		selection += fmt.Sprintf(" changedFiles files(first: %d) { ...files }", pageSize)
 		fragments += filesFragment
 	}
-	var query strings.Builder
-	query.WriteString("query ReviewThreads($owner: String!, $name: String!) {\n  repository(owner: $owner, name: $name) {\n")
-	for _, pr := range prs {
-		fmt.Fprintf(&query, "    pr%d: pullRequest(number: %[1]d) { %s }\n", pr.Number, selection)
-	}
-	query.WriteString("  }\n}" + fragments)
-
-	answer, partial, err := c.pullRequests(ctx, query.String(), repo, nil)
+	answer, partial, err := eachPR[prPages](ctx, c, "ReviewThreads", repo, prs, selection, fragments)
 	if err != nil {
 		return nil, err
-	}
-	if answer == nil {
-		return nil, fmt.Errorf("GitHub did not return the repo %s: %w", repo, partial)
 	}
 	all := make([]*details, len(prs))
 	for i, pr := range prs {
 		alias := fmt.Sprintf("pr%d", pr.Number)
 		first := answer[alias]
 		d := &details{number: pr.Number, changedFiles: first.ChangedFiles}
-		d.addThreads(first.ReviewThreads, partial.about(alias))
+		reason, _ := partial.about(alias)
+		d.addThreads(first.ReviewThreads, reason)
 		if withFiles {
 			d.files.add(first.Files)
 			d.fileOffsets = d.files.cursor == offsetCursor(1)
@@ -296,7 +287,7 @@ func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry) {
 	if hasFiles {
 		query += filesFragment
 	}
-	answer, partial, err := c.pullRequests(ctx, query, repo, variables)
+	answer, partial, err := pullRequests[prPages](ctx, c, query, repo, variables)
 	if err != nil {
 		answer = nil // every page below is empty then, and so has failed
 	}
@@ -306,7 +297,7 @@ func (c *Client) nextPages(ctx context.Context, repo string, plan []pageEntry) {
 			entry.of.files.add(page.Files)
 			continue
 		}
-		reason := partial.about(entry.alias)
+		reason, _ := partial.about(entry.alias)
 		if err != nil {
 			reason = err.Error()
 		}
@@ -322,14 +313,34 @@ func (d *details) addThreads(page connection[threadNode], reason string) {
 	}
 }
 
+// eachPR asks for the same fields of every PR in one request. The name is that of
+// the query. The answers have the names "pr1" for PR 1 and so on. The error means
+// that there is no answer for any PR.
+func eachPR[T any](ctx context.Context, c *Client, name, repo string, prs []review.PR, selection, fragments string) (map[string]T, QueryErrors, error) {
+	var query strings.Builder
+	query.WriteString("query " + name + "($owner: String!, $name: String!) {\n  repository(owner: $owner, name: $name) {\n")
+	for _, pr := range prs {
+		fmt.Fprintf(&query, "    pr%d: pullRequest(number: %[1]d) { %s }\n", pr.Number, selection)
+	}
+	query.WriteString("  }\n}" + fragments)
+	answer, partial, err := pullRequests[T](ctx, c, query.String(), repo, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	if answer == nil {
+		return nil, nil, fmt.Errorf("GitHub did not return the repo %s: %w", repo, partial)
+	}
+	return answer, partial, nil
+}
+
 // pullRequests sends a query that has one field for each page or PR, and returns
 // the answers by the names of the fields.
-func (c *Client) pullRequests(ctx context.Context, query, repo string, variables map[string]any) (map[string]prPages, QueryErrors, error) {
+func pullRequests[T any](ctx context.Context, c *Client, query, repo string, variables map[string]any) (map[string]T, QueryErrors, error) {
 	owner, name, _ := strings.Cut(repo, "/")
 	all := map[string]any{"owner": owner, "name": name}
 	maps.Copy(all, variables)
 	var data struct {
-		Repository map[string]prPages `json:"repository"`
+		Repository map[string]T `json:"repository"`
 	}
 	partial, err := c.GraphQL(ctx, query, all, &data)
 	return data.Repository, partial, err

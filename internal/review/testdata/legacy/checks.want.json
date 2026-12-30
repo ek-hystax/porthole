@@ -1,0 +1,331 @@
+[
+  {
+    "name": "no checks",
+    "state": "none",
+    "failedJobs": []
+  },
+  {
+    "name": "no list of checks",
+    "state": "none",
+    "failedJobs": []
+  },
+  {
+    "name": "a run ended with SUCCESS",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "a run ended with NEUTRAL",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "a run ended with SKIPPED",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "a run ended with FAILURE",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run ended with CANCELLED",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run ended with TIMED_OUT",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run ended with ACTION_REQUIRED",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run ended with STARTUP_FAILURE",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run ended with STALE",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run is IN_PROGRESS",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a run is QUEUED",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a run is PENDING",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a run is REQUESTED",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a run is WAITING",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a run ended without a conclusion",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a commit status is SUCCESS",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "a commit status is PENDING",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a commit status is EXPECTED",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "a commit status is ERROR",
+    "state": "fail",
+    "failedJobs": [
+      "deploy"
+    ]
+  },
+  {
+    "name": "a commit status is FAILURE",
+    "state": "fail",
+    "failedJobs": [
+      "deploy"
+    ]
+  },
+  {
+    "name": "a value that nobody knows yet",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "failed and then passed",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "failed and then passed, the later run first",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "passed and then failed",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "failed and runs again",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "failed and waits to run again, without a start time",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "two runs without a start time",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "three runs, the latest in the middle",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "two runs with one start time, one cancelled",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "two runs with one start time, one cancelled, listed last",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "two runs with one start time, and a later one",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "one job name in two workflows",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test"
+    ]
+  },
+  {
+    "name": "a run without a workflow",
+    "state": "fail",
+    "failedJobs": [
+      "scan"
+    ]
+  },
+  {
+    "name": "a run without a workflow and a later commit status of its name",
+    "state": "pass",
+    "failedJobs": []
+  },
+  {
+    "name": "a commit status and a later run without a workflow of its name",
+    "state": "fail",
+    "failedJobs": [
+      "scan"
+    ]
+  },
+  {
+    "name": "a commit status and a run of its name in a workflow",
+    "state": "fail",
+    "failedJobs": [
+      "test"
+    ]
+  },
+  {
+    "name": "failed, pending and passed",
+    "state": "fail",
+    "failedJobs": [
+      "CI / lint"
+    ]
+  },
+  {
+    "name": "passed, failed and pending",
+    "state": "fail",
+    "failedJobs": [
+      "CI / lint"
+    ]
+  },
+  {
+    "name": "pending and passed",
+    "state": "pending",
+    "failedJobs": []
+  },
+  {
+    "name": "failed checks of both kinds keep their order",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test",
+      "deploy",
+      "CI / build"
+    ]
+  },
+  {
+    "name": "one failed name twice",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test",
+      "CI / lint"
+    ]
+  },
+  {
+    "name": "a workflow and a job that read like another pair",
+    "state": "fail",
+    "failedJobs": [
+      "a / b / c"
+    ]
+  },
+  {
+    "name": "a failed check without a name",
+    "state": "fail",
+    "failedJobs": []
+  },
+  {
+    "name": "a failed job without a name",
+    "state": "fail",
+    "failedJobs": [
+      "CI / "
+    ]
+  },
+  {
+    "name": "exactly 20 failed checks",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test 20",
+      "CI / test 19",
+      "CI / test 18",
+      "CI / test 17",
+      "CI / test 16",
+      "CI / test 15",
+      "CI / test 14",
+      "CI / test 13",
+      "CI / test 12",
+      "CI / test 11",
+      "CI / test 10",
+      "CI / test 9",
+      "CI / test 8",
+      "CI / test 7",
+      "CI / test 6",
+      "CI / test 5",
+      "CI / test 4",
+      "CI / test 3",
+      "CI / test 2",
+      "CI / test 1"
+    ]
+  },
+  {
+    "name": "22 failed checks, one name of them twice",
+    "state": "fail",
+    "failedJobs": [
+      "CI / test 22",
+      "CI / test 21",
+      "CI / test 20",
+      "CI / test 19",
+      "CI / test 18",
+      "CI / test 17",
+      "CI / test 16",
+      "CI / test 15",
+      "CI / test 14",
+      "CI / test 13",
+      "CI / test 12",
+      "CI / test 11",
+      "CI / test 10",
+      "CI / test 9",
+      "CI / test 8",
+      "CI / test 7",
+      "CI / test 6",
+      "CI / test 5",
+      "CI / test 4",
+      "CI / test 3"
+    ]
+  }
+]

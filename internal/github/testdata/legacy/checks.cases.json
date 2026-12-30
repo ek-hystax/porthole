@@ -1,0 +1,277 @@
+[
+  {
+    "name": "every kind of check",
+    "prs": [101, 102, 103, 104, 105, 106],
+    "answer": {
+      "data": {
+        "repository": {
+          "pr101": {
+            "number": 101,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "lint", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:05:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "StatusContext", "context": "deploy/preview", "state": "SUCCESS", "createdAt": "2026-12-01T09:00:00Z"}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr102": {
+            "number": 102,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "Nightly"}}}},
+                          {"__typename": "CheckRun", "name": "scan", "status": "COMPLETED", "conclusion": "TIMED_OUT", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": null}},
+                          {"__typename": "StatusContext", "context": "deploy/preview", "state": "ERROR", "createdAt": "2026-12-01T09:00:00Z"}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr103": {
+            "number": 103,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test", "status": "QUEUED", "conclusion": null, "startedAt": null, "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "StatusContext", "context": "deploy/preview", "state": "PENDING", "createdAt": "2026-12-01T09:00:00Z"}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr104": {"number": 104, "rollupCommits": {"nodes": [{"commit": {"statusCheckRollup": null}}]}},
+          "pr105": {
+            "number": 105,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "CANCELLED", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr106": {
+            "number": 106,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "scan", "status": "COMPLETED", "conclusion": "FAILURE", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": null}},
+                          {"__typename": "StatusContext", "context": "scan", "state": "SUCCESS", "createdAt": "2026-12-01T09:05:00Z"}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "a missing PR",
+    "prs": [101, 404],
+    "answer": {
+      "data": {
+        "repository": {
+          "pr101": {
+            "number": 101,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": false},
+                        "nodes": [{"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}}]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr404": null
+        }
+      },
+      "errors": [
+        {"type": "NOT_FOUND", "path": ["repository", "pr404"], "message": "Could not resolve to a PullRequest with the number of 404."}
+      ]
+    }
+  },
+  {
+    "name": "the first 100 of more checks",
+    "prs": [101],
+    "answer": {
+      "data": {
+        "repository": {
+          "pr101": {
+            "number": 101,
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {"hasNextPage": true},
+                        "nodes": [
+                          {"__typename": "CheckRun", "name": "test 0", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 1", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 2", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 3", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 4", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 5", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 6", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 7", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 8", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 9", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 10", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 11", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 12", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 13", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 14", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 15", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 16", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 17", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 18", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 19", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 20", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 21", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 22", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 23", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 24", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 25", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 26", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 27", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 28", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 29", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 30", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 31", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 32", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 33", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 34", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 35", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 36", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 37", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 38", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 39", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 40", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 41", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 42", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 43", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 44", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 45", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 46", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 47", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 48", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 49", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 50", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 51", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 52", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 53", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 54", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 55", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 56", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 57", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 58", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 59", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 60", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 61", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 62", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 63", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 64", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 65", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 66", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 67", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 68", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 69", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 70", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 71", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 72", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 73", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 74", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 75", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 76", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 77", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 78", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 79", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 80", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 81", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 82", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 83", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 84", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 85", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 86", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 87", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 88", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 89", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 90", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 91", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 92", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 93", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 94", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 95", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 96", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 97", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 98", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}},
+                          {"__typename": "CheckRun", "name": "test 99", "status": "COMPLETED", "conclusion": "SUCCESS", "startedAt": "2026-12-01T09:00:00Z", "checkSuite": {"workflowRun": {"workflow": {"name": "CI"}}}}
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+]
