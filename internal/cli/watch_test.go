@@ -111,7 +111,7 @@ func (w *watching) stop(t *testing.T) int {
 func watchMachine(t *testing.T, config string, titles ...string) *machine {
 	t.Helper()
 	m := newMachine(t, config)
-	m.http, m.terminal = refreshes(titles...), cli.Terminal{StdoutIsTTY: true}
+	m.http, m.terminal = refreshes(titles...), cli.Terminal{StdoutIsTTY: true, StderrIsTTY: true}
 	return m
 }
 
@@ -195,6 +195,31 @@ func TestWatchShowsWarningsBelowTheTable(t *testing.T) {
 			t.Errorf("the screen shows %q, want the warning, the failure, and once how to use a changed config file", got)
 		}
 		w.stop(t)
+	})
+}
+
+// A warning in a file has to be there once. Nothing clears it.
+func TestWatchDoesNotRepeatWarningsInAFile(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		m := watchMachine(t, watchConfig)
+		m.http = &inTurn{searchAnswer(titledPR("401", "First")), noTeams, "", "", ""} // no threads, then two outages
+		m.terminal.StderrIsTTY = false
+		var stdout, stderr lockedBuffer
+		app := m.app(t, &stdout, &stderr)
+		ctx, cancel := context.WithCancel(t.Context())
+		code := make(chan int, 1)
+		go func() { code <- app.Run(ctx, []string{"prt", "todo", "--watch", "-p", "backend"}) }()
+		time.Sleep(11 * time.Minute)
+		synctest.Wait()
+		cancel()
+		<-code
+		const failure = "\nprt: GitHub answered with 502 Bad Gateway\nThe refresh at %s failed. The table is from the last one that worked. The next try is in 5m.\n" + restart
+		want := "\nprt: warning: the review threads and viewed files are missing: GitHub answered with 502 Bad Gateway\n" + restart +
+			strings.Replace(failure, "%s", "00:05:00", 1) + strings.Replace(failure, "%s", "00:10:00", 1)
+		if got := stderr.String(); got != want {
+			t.Errorf("stderr = %q, want %q", got, want)
+		}
 	})
 }
 

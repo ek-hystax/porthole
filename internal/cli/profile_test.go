@@ -152,7 +152,8 @@ func (m *machine) app(t *testing.T, stdout, stderr io.Writer) cli.App {
 			}
 			return "", github.ErrNoGHLogin
 		},
-		StopOnSignal: context.WithCancel,
+		StopOnSignal:  context.WithCancel,
+		StdoutColumns: func() int { return 0 },
 	}
 }
 

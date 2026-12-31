@@ -284,14 +284,17 @@ const (
 )
 
 func (o *watchOutput) redraw(failure string) error {
-	if _, err := io.WriteString(o.app.Stdout, startRedraw+paintOver(o.last.table, o.app.Terminal.StdoutColumns)+clearBelow); err != nil {
+	if _, err := io.WriteString(o.app.Stdout, startRedraw+paintOver(o.last.table, o.app.StdoutColumns())+clearBelow); err != nil {
 		return err
 	}
-	notes := o.last.notes
-	if failure != "" { // which ends with the same note
-		notes = strings.TrimSuffix(notes, restartNote)
+	switch {
+	case failure == "":
+		o.printNotes(o.last.notes)
+	case o.app.Terminal.StderrIsTTY:
+		// The failure ends with the same note.
+		o.printNotes(strings.TrimSuffix(o.last.notes, restartNote))
+	default: // the redraw did not clear the old notes, which are in a file
 	}
-	o.printNotes(notes)
 	o.printNotes(failure)
 	_, err := io.WriteString(o.app.Stdout, endRedraw)
 	return err
@@ -303,12 +306,11 @@ func paintOver(text string, columns int) string {
 	var b strings.Builder
 	for line := range strings.Lines(text) {
 		line, ended := strings.CutSuffix(line, "\n")
-		if width := table.PrintedWidth(line); columns > 0 && width > 0 && width%columns == 0 {
-			// The cursor stays on the last character of a full line, and would clear it. The
-			// line only leaves a rest when the terminal is wider now.
-			b.WriteString(clearLine + line)
-		} else {
-			b.WriteString(line + clearLine)
+		b.WriteString(line)
+		// The cursor stays on the last character of a full line, and would clear it. Such a
+		// line leaves nothing of the old one.
+		if width := table.PrintedWidth(line); columns == 0 || width == 0 || width%columns != 0 {
+			b.WriteString(clearLine)
 		}
 		if ended {
 			b.WriteByte('\n')

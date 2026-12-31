@@ -97,8 +97,9 @@ func TestSetUpTerminal(t *testing.T) {
 		want     cli.Terminal
 		turnedOn bool
 	}{
-		"a terminal":              {os.Stdout, nil, cli.Terminal{StdoutIsTTY: true, StdoutColumns: 120, StdoutRows: 40}, true},
-		"a console without codes": {os.Stdout, errors.New("not supported"), cli.Terminal{StdoutIsTTY: true, StdoutIsPlain: true, StdoutColumns: 120, StdoutRows: 40}, false},
+		"a terminal":              {os.Stdout, nil, cli.Terminal{StdoutIsTTY: true, StdoutRows: 40}, true},
+		"a console without codes": {os.Stdout, errors.New("not supported"), cli.Terminal{StdoutIsTTY: true, StdoutIsPlain: true, StdoutRows: 40}, false},
+		"only stderr":             {os.Stderr, nil, cli.Terminal{StderrIsTTY: true}, false},
 		"a pipe":                  {os.Stdin, nil, cli.Terminal{StdinIsTTY: true}, false},
 	} {
 		t.Run(name, func(t *testing.T) {

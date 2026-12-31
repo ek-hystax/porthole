@@ -39,6 +39,10 @@ func run(transport http.RoundTripper) int {
 		GHToken:  github.TokenFromGH,
 
 		StopOnSignal: stopOnSignal,
+		StdoutColumns: func() int {
+			columns, _ := terminalSize(os.Stdout)
+			return columns
+		},
 	}
 	return app.Run(context.Background(), os.Args)
 }
@@ -65,12 +69,12 @@ func terminalSize(file *os.File) (columns, rows int) {
 // for colours and links. restore undoes that. Tests replace the functions, because
 // their streams are never a terminal.
 func setUpTerminal(isTerminal func(*os.File) bool, size func(*os.File) (columns, rows int), turnOnCodes func(*os.File) (func(), error)) (facts cli.Terminal, restore func()) {
-	facts = cli.Terminal{StdinIsTTY: isTerminal(os.Stdin), StdoutIsTTY: isTerminal(os.Stdout)}
+	facts = cli.Terminal{StdinIsTTY: isTerminal(os.Stdin), StdoutIsTTY: isTerminal(os.Stdout), StderrIsTTY: isTerminal(os.Stderr)}
 	restore = func() {}
 	if !facts.StdoutIsTTY {
 		return facts, restore
 	}
-	facts.StdoutColumns, facts.StdoutRows = size(os.Stdout)
+	_, facts.StdoutRows = size(os.Stdout)
 	undo, err := turnOnCodes(os.Stdout)
 	if err != nil {
 		facts.StdoutIsPlain = true

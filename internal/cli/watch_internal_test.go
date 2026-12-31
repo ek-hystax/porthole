@@ -200,7 +200,7 @@ func TestRedraw(t *testing.T) {
 			t.Parallel()
 			const rows = 12
 			screen := newFakeScreen(rows, columns)
-			out := watchOutput{app: &App{Stdout: screen, Stderr: screen, Terminal: Terminal{StdoutColumns: columns}}, redraws: true}
+			out := watchOutput{app: &App{Stdout: screen, Stderr: screen, StdoutColumns: func() int { return columns }}, redraws: true}
 			if err := out.show(old); err != nil {
 				t.Fatal(err)
 			}
@@ -219,18 +219,36 @@ func TestRedraw(t *testing.T) {
 	}
 }
 
-// The width is that of the start. All lines of a table can be as wide as that.
-func TestARedrawInATerminalThatIsWiderNow(t *testing.T) {
+// The user can change the width of the window between two redraws.
+func TestARedrawAfterAResize(t *testing.T) {
 	t.Parallel()
-	screen := newFakeScreen(3, 10)
-	out := watchOutput{app: &App{Stdout: screen, Stderr: screen, Terminal: Terminal{StdoutColumns: 5}}, redraws: true}
-	for _, table := range []string{"a long one\n", "short\n"} {
-		if err := out.show(frame{table: table}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if got, want := screen.lines(), []string{"short", "", ""}; !slices.Equal(got, want) {
-		t.Errorf("the screen shows %q, want %q", got, want)
+	for name, tt := range map[string]struct {
+		before, now int
+		old, next   string
+		want        []string
+	}{
+		"narrower, as wide as the line":   {15, 10, "old\n", "0123456789\n", []string{"0123456789", "", ""}},
+		"wider, as wide as the line":      {8, 10, "old\n", "0123456789\n", []string{"0123456789", "", ""}},
+		"wider than a line that was full": {5, 10, "a long one\n", "short\n", []string{"short", "", ""}},
+		"narrower than a line that was full": {
+			15, 10, "0123456789\n0123456789\n", "0123456789abcde\n", []string{"0123456789", "abcde", ""},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			screen, columns := newFakeScreen(3, 10), tt.before
+			out := watchOutput{app: &App{Stdout: screen, Stderr: screen, StdoutColumns: func() int { return columns }}, redraws: true}
+			if err := out.show(frame{table: tt.old}); err != nil {
+				t.Fatal(err)
+			}
+			columns = tt.now
+			if err := out.show(frame{table: tt.next}); err != nil {
+				t.Fatal(err)
+			}
+			if got := screen.lines(); !slices.Equal(got, tt.want) {
+				t.Errorf("the screen shows %q, want %q", got, tt.want)
+			}
+		})
 	}
 }
 
@@ -238,7 +256,7 @@ func TestARedrawInATerminalThatIsWiderNow(t *testing.T) {
 func TestARedrawSendsNoCodesToStderr(t *testing.T) {
 	t.Parallel()
 	var stderr strings.Builder
-	out := watchOutput{app: &App{Stdout: io.Discard, Stderr: &stderr}, redraws: true}
+	out := watchOutput{app: &App{Stdout: io.Discard, Stderr: &stderr, StdoutColumns: func() int { return 0 }}, redraws: true}
 	if err := out.show(frame{table: "table\n", notes: "note\n"}); err != nil {
 		t.Fatal(err)
 	}

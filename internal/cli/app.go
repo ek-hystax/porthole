@@ -43,6 +43,9 @@ type App struct {
 	// the system asks the program to stop. The first of these does not end the program, so
 	// that the command can end by itself. A second one does.
 	StopOnSignal func(context.Context) (context.Context, context.CancelFunc)
+	// StdoutColumns returns how wide the terminal is now, or 0 when that is not known. The
+	// user can change it while a command runs.
+	StdoutColumns func() int
 
 	// connected gets each client for GitHub, unless it is nil. A watch sets it on its own copy.
 	connected func(*github.Client)
@@ -53,12 +56,12 @@ type App struct {
 type Terminal struct {
 	StdinIsTTY  bool
 	StdoutIsTTY bool
+	StderrIsTTY bool
 	// StdoutIsPlain says that the terminal shows escape codes in place of doing what
 	// they say, as an old Windows console does.
 	StdoutIsPlain bool
-	// StdoutColumns and StdoutRows are the size of the terminal, or 0 when that is not
-	// known.
-	StdoutColumns, StdoutRows int
+	// StdoutRows is how many lines the terminal shows, or 0 when that is not known.
+	StdoutRows int
 }
 
 // escapeCodes says whether stdout does what escape codes say. A terminal ignores those it
