@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -47,7 +48,7 @@ type machine struct {
 	gh map[string]string
 	// http answers requests. When it is nil, a request fails the test.
 	http http.RoundTripper
-	// now is the time on the clock. When it is zero, the clock is the real one.
+	// now is the time on the clock. When it is zero, the clock is the real one, in UTC.
 	now time.Time
 	// terminal says what the streams are connected to. The zero value means pipes.
 	terminal cli.Terminal
@@ -113,18 +114,30 @@ func (m *machine) inLinkedWorktree(t *testing.T) *machine {
 func (m *machine) run(t *testing.T, args ...string) result {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
+	app := m.app(t, &stdout, &stderr)
+	ctx := m.ctx
+	if ctx == nil {
+		ctx = t.Context()
+	}
+	code := app.Run(ctx, append([]string{"prt"}, args...))
+	return result{code, stdout.String(), stderr.String()}
+}
+
+// app is the program on this machine. Signals never reach it.
+func (m *machine) app(t *testing.T, stdout, stderr io.Writer) cli.App {
+	t.Helper()
 	transport := m.http
 	if transport == nil {
 		transport = replay.New(t, t.TempDir())
 	}
-	now := time.Now
+	now := func() time.Time { return time.Now().UTC() }
 	if !m.now.IsZero() {
 		now = func() time.Time { return m.now }
 	}
-	app := cli.App{
+	return cli.App{
 		Stdin:    strings.NewReader(""),
-		Stdout:   &stdout,
-		Stderr:   &stderr,
+		Stdout:   stdout,
+		Stderr:   stderr,
 		Dir:      m.dir,
 		Terminal: m.terminal,
 		HTTP:     transport,
@@ -139,13 +152,9 @@ func (m *machine) run(t *testing.T, args ...string) result {
 			}
 			return "", github.ErrNoGHLogin
 		},
+		StopOnSignal:  context.WithCancel,
+		StdoutColumns: func() int { return 0 },
 	}
-	ctx := m.ctx
-	if ctx == nil {
-		ctx = t.Context()
-	}
-	code := app.Run(ctx, append([]string{"prt"}, args...))
-	return result{code, stdout.String(), stderr.String()}
 }
 
 func writeFile(t *testing.T, path, text string) {

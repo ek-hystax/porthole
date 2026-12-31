@@ -383,7 +383,18 @@ func (c *Client) paused() error {
 	return nil
 }
 
+// Wait returns how long GitHub still asks to send nothing, rounded up to a second, or 0.
+func (c *Client) Wait() time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return roundUp(max(0, c.pausedUntil.Sub(c.now())))
+}
+
 func pauseError(reason string, wait time.Duration) error {
-	// Round up, so that the time is not too short.
-	return fmt.Errorf("%s. Try again in %s", reason, (wait + time.Second - 1).Truncate(time.Second))
+	return fmt.Errorf("%s. Try again in %s", reason, roundUp(wait))
+}
+
+// roundUp makes a wait one of whole seconds that is not too short.
+func roundUp(wait time.Duration) time.Duration {
+	return (wait + time.Second - 1).Truncate(time.Second)
 }

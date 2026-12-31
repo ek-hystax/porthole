@@ -17,11 +17,11 @@ import (
 
 const profileFlag = "profile"
 
-// loadConfig reads the config file, and warns when other users can read it.
-func (a *App) loadConfig(cmd *cobra.Command) (*config.File, error) {
+// configPath returns the path of the config file.
+func (a *App) configPath() (string, error) {
 	path, err := config.Path(runtime.GOOS, a.Getenv)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	// On Windows \cfg\x.yaml and C:x.yaml are not absolute, but they do not start
 	// at the current directory either.
@@ -32,9 +32,23 @@ func (a *App) loadConfig(cmd *cobra.Command) (*config.File, error) {
 			path = a.Dir + string(filepath.Separator) + path
 		}
 	}
+	return path, nil
+}
+
+// warnAboutConfigFile warns when other users can read the config file.
+func (a *App) warnAboutConfigFile(cmd *cobra.Command, path string) {
 	if config.ReadableByOthers(path) {
 		a.warn(cmd, "other users on this machine can read %s, which may hold tokens. To fix it, run: chmod 600 %s", path, shellQuote(path))
 	}
+}
+
+// loadConfig reads the config file, and warns when other users can read it.
+func (a *App) loadConfig(cmd *cobra.Command) (*config.File, error) {
+	path, err := a.configPath()
+	if err != nil {
+		return nil, err
+	}
+	a.warnAboutConfigFile(cmd, path)
 	file, err := config.Load(path)
 	name := cmd.Root().Name()
 	switch {
