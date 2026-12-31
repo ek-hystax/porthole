@@ -340,11 +340,17 @@ func TestPauses(t *testing.T) {
 				if err := call(); err == nil || !strings.Contains(err.Error(), want) {
 					t.Errorf("err = %v, want it to contain %q", err, want)
 				}
+				if got := client.Wait(); got != tt.wait {
+					t.Errorf("Wait() = %s, want %s", got, tt.wait)
+				}
 				time.Sleep(tt.wait - time.Second)
 				if err := call(); err == nil || !strings.Contains(err.Error(), "Try again in 1s") || requests != 1 {
 					t.Errorf("before the wait is over: err = %v after %d requests, want an error and no second request", err, requests)
 				}
 				time.Sleep(time.Second)
+				if got := client.Wait(); got != 0 {
+					t.Errorf("after the wait: Wait() = %s, want 0", got)
+				}
 				if err := call(); err != nil || requests != 2 {
 					t.Errorf("after the wait: err = %v after %d requests, want success", err, requests)
 				}

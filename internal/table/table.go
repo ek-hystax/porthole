@@ -6,6 +6,7 @@ package table
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 
 	"github.com/mattn/go-runewidth"
@@ -126,6 +127,13 @@ func (s Span) print(b *strings.Builder, format Format) {
 	}
 	b.WriteString(text)
 }
+
+// codes are those that print adds to a text.
+var codes = regexp.MustCompile(`\x1b\[[0-9;]*m|\x1b\]8;;[^\x1b]*\x1b\\`)
+
+// PrintedWidth is how many cells of a terminal a printed line takes. Its colours and links
+// take none.
+func PrintedWidth(line string) int { return width(codes.ReplaceAllString(line, "")) }
 
 // The condition is fixed. The default one of the library depends on the environment.
 var widthRules = &runewidth.Condition{StrictEmojiNeutral: true}

@@ -310,6 +310,7 @@ func TestTodoFlagConflicts(t *testing.T) {
 		"--watch with a value":    {[]string{"--watch=5m"}, "--watch"},
 		"--watch and an argument": {[]string{"--watch", "5m"}, "--watch"},
 		"-w":                      {[]string{"-w"}, "--watch"},
+		"-w and an argument":      {[]string{"-w", "5m"}, "--watch"},
 		"--long":                  {[]string{"--long"}, "--long"},
 		"--short-links":           {[]string{"--short-links"}, "--short-links"},
 		"--short-labels":          {[]string{"--short-labels"}, "--short-labels"},
@@ -333,20 +334,6 @@ func TestTodoJSONIgnoresTablePreferences(t *testing.T) {
 	got := todoMachine(t, config, "todo-empty").run(t, "todo", "--json", "--long=false", "-p", "backend")
 	if got.code != 0 || got.stderr != "" {
 		t.Errorf("got %+v, want success", got)
-	}
-}
-
-func TestTodoCannotRefreshYet(t *testing.T) {
-	t.Parallel()
-	for _, args := range [][]string{{"--watch"}, {"-w"}, {"--watch=5m"}, {"--watch", "5m"}, {"--long", "--watch"}} {
-		t.Run(strings.Join(args, " "), func(t *testing.T) {
-			t.Parallel()
-			got := newMachine(t, todoConfig).run(t, append([]string{"todo"}, args...)...)
-			want := result{1, "", "prt: todo cannot refresh its table yet. Run it without --watch\n"}
-			if got != want {
-				t.Errorf("got %+v, want %+v", got, want)
-			}
-		})
 	}
 }
 

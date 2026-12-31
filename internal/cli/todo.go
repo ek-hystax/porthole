@@ -3,7 +3,6 @@ package cli
 import (
 	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -22,6 +21,7 @@ import (
 const searchLimit = 30
 
 func newTodoCmd(app *App) *cobra.Command {
+	var watching watchFlag
 	cmd := &cobra.Command{
 		Use:   "todo",
 		Short: "List the open PRs that wait for your review",
@@ -45,20 +45,28 @@ func newTodoCmd(app *App) *cobra.Command {
 				IncludeDrafts: boolFlag(cmd, "include-drafts"),
 				ShortLinks:    boolFlag(cmd, "short-links"),
 				ShortLabels:   boolFlag(cmd, "short-labels"),
+				WatchInterval: watching.interval,
 			}, app.Getenv)
 			asJSON, _ := cmd.Flags().GetBool("json")
 			long, _ := cmd.Flags().GetBool("long")
-			report, err := app.loadTodo(cmd.Context(), settings, todoDetails{table: !asJSON, long: long})
-			if err != nil {
-				return err
+			// The app is an argument, because a watch gives its own.
+			show := func(ctx context.Context, app *App) error {
+				report, err := app.loadTodo(ctx, settings, todoDetails{table: !asJSON, long: long})
+				if err != nil {
+					return err
+				}
+				app.warnAboutTodo(cmd, report)
+				if asJSON {
+					return printTodoJSON(app.Stdout, report)
+				}
+				app.warnAboutTeamApprovals(cmd, report.teamLookup, report.unsureTeamApprovals)
+				look := tableLook{long: long, shortLinks: settings.ShortLinks, shortLabels: settings.ShortLabels}
+				return newTodoTable(report, look).Print(app.Stdout, app.tableFormat())
 			}
-			app.warnAboutTodo(cmd, report)
-			if asJSON {
-				return printTodoJSON(app.Stdout, report)
+			if watching.on {
+				return app.watch(cmd, settings.WatchInterval, show)
 			}
-			app.warnAboutTeamApprovals(cmd, report.teamLookup, report.unsureTeamApprovals)
-			look := tableLook{long: long, shortLinks: settings.ShortLinks, shortLabels: settings.ShortLabels}
-			return newTodoTable(report, look).Print(app.Stdout, app.tableFormat())
+			return show(cmd.Context(), app)
 		},
 	}
 	flags := cmd.Flags()
@@ -67,10 +75,7 @@ func newTodoCmd(app *App) *cobra.Command {
 	flags.BoolP("long", "l", false, "show more columns: when the PR was updated and opened, CI, its size, and whether it can be merged")
 	flags.BoolP("short-links", "s", false, "show the number of a PR and the key of a ticket in place of their links")
 	flags.BoolP("short-labels", "S", false, `shorten the states of review threads, such as "2 pending" to "2P"`)
-	// This one is only here to be refused, and hidden until it does something.
-	flags.StringP("watch", "w", "", "refresh the table every `INTERVAL`")
-	flags.Lookup("watch").NoOptDefVal = "5m"
-	flags.Lookup("watch").Hidden = true
+	addWatchFlag(cmd, &watching)
 	return cmd
 }
 
@@ -100,15 +105,12 @@ var tableFlags = []string{"long", "short-links", "short-labels", "watch"}
 
 func checkTodoFlags(cmd *cobra.Command) error {
 	if asJSON, _ := cmd.Flags().GetBool("json"); !asJSON {
-		if cmd.Flag("watch").Changed {
-			return errors.New("todo cannot refresh its table yet. Run it without --watch")
-		}
 		return nil
 	}
 	var conflicts []string
 	for _, name := range tableFlags {
 		// --long=false asks for nothing.
-		if flag := cmd.Flag(name); flag.Changed && (flag.Value.Type() != "bool" || flag.Value.String() == "true") {
+		if flag := cmd.Flag(name); flag.Changed && flag.Value.String() != "false" {
 			conflicts = append(conflicts, "--"+name)
 		}
 	}

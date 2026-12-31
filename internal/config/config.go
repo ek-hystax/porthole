@@ -21,6 +21,10 @@ const (
 	defaultTeamCache         = time.Hour
 )
 
+// MinWatchInterval is the shortest interval of a watch. Every refresh sends several
+// requests, and GitHub gives an account a limited number of them each hour.
+const MinWatchInterval = 10 * time.Second
+
 // File is a config file that passed every check. Its values are private, so
 // that commands use the resolved Settings.
 type File struct {

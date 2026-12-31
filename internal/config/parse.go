@@ -177,8 +177,8 @@ func (r *reader) file(root *yaml.Node) *File {
 				{"short_links", r.boolean(&p.shortLinks)},
 				{"short_labels", r.boolean(&p.shortLabels)},
 				{"watch_interval", r.duration(&p.watchInterval, func(d time.Duration) string {
-					if d <= 0 {
-						return "must be longer than 0"
+					if d < MinWatchInterval {
+						return fmt.Sprintf("must be %s or longer", MinWatchInterval)
 					}
 					return ""
 				})},

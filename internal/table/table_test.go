@@ -152,3 +152,19 @@ func TestPrintSaysWhenItCannotWrite(t *testing.T) {
 		t.Error("got no error")
 	}
 }
+
+func TestPrintedWidthLeavesOutTheCodes(t *testing.T) {
+	t.Parallel()
+	row := table.Table{Header: []string{"A"}, Rows: [][]table.Cell{{{{Text: "日本 #7", Style: table.Linked, Link: "https://example.com/7"}}}}}
+	for _, format := range []table.Format{{}, {Colours: true}, {Links: true}, {Colours: true, Links: true}} {
+		var b strings.Builder
+		if err := row.Print(&b, format); err != nil {
+			t.Fatal(err)
+		}
+		for line := range strings.Lines(b.String()) {
+			if got := table.PrintedWidth(strings.TrimSuffix(line, "\n")); got != 7 {
+				t.Errorf("PrintedWidth(%q) = %d, want 7", line, got)
+			}
+		}
+	}
+}

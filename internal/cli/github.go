@@ -20,13 +20,17 @@ func (a *App) connectGitHub(ctx context.Context, s *config.Settings) (*github.Cl
 		}
 		s.GitHub.Token, s.GitHubTokenSource = config.Token(token), config.TokenFromGH
 	}
-	return github.New(github.Options{
+	client := github.New(github.Options{
 		Transport: a.HTTP,
 		Now:       a.Now,
 		Token:     string(s.GitHub.Token),
 		TokenName: tokenName(s.GitHubTokenSource),
 		ScopeFix:  scopeFix(s.GitHubTokenSource, s.GitHub.User),
-	}), nil
+	})
+	if a.connected != nil {
+		a.connected(client)
+	}
+	return client, nil
 }
 
 // gitHubLogin returns the username of the profile, else the login the token

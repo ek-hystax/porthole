@@ -323,7 +323,7 @@ func TestLoadReportsProblemsByLine(t *testing.T) {
 		},
 		"values that load but make no sense": {
 			"github:\n  token: fake-secret\n  user: work-login\n" +
-				"preferences:\n  watch_interval: 0\n  team_cache: 300\n" +
+				"preferences:\n  watch_interval: 9s\n  team_cache: 300\n" +
 				"profiles:\n" +
 				"  a: {repo: https://github.com/yourorg/backend}\n" +
 				"  b: {repo: backend, approval_threshold: 0}\n" +
@@ -335,7 +335,7 @@ func TestLoadReportsProblemsByLine(t *testing.T) {
 				"  e: {repo: yourorg/e, github: {user: x, token: fake-secret}}\n",
 			[]string{
 				`config.yaml:3: "github" takes "token" or "user", not both`,
-				`config.yaml:5: "watch_interval" must be longer than 0`,
+				`config.yaml:5: "watch_interval" must be 10s or longer`,
 				`config.yaml:6: "team_cache" must be a duration such as 5m or 1h30m`,
 				`config.yaml:8: "repo" must look like owner/name`,
 				`config.yaml:9: "repo" must look like owner/name`,
