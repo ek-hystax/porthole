@@ -14,17 +14,36 @@ import (
 	"github.com/ek-hystax/porthole/internal/table"
 )
 
-// setTickets stores in each PR the ticket that its branch names, without a status. A key
-// that is only in the title does not count, because "todo" of gh-pr-tools does not look
-// there. No PR has a ticket when the settings have no Jira site.
-func setTickets(prs []review.PR, s config.Settings) {
-	if s.Jira.Site == "" {
+// ticketSource says where a command looks for the ticket of a PR.
+type ticketSource int
+
+const (
+	noTickets ticketSource = iota
+	// inBranch is for the tables of "todo" and "mine". A key that is only in the title
+	// does not count there, as in gh-pr-tools.
+	inBranch
+	inBranchOrTitle
+)
+
+// setTickets stores in each PR the ticket that it names, without a status. The ticket has
+// no URL when the settings have no Jira site.
+func setTickets(prs []review.PR, s config.Settings, source ticketSource) {
+	if source == noTickets {
 		return
 	}
 	pattern := review.NewTicketPattern(s.JiraPrefix)
 	for i, pr := range prs {
-		if key := pattern.Find(pr.Branch); key != "" {
-			prs[i].Ticket = &review.Ticket{Key: key, URL: jira.TicketURL(s.Jira.Site, key)}
+		texts := []string{pr.Branch}
+		if source == inBranchOrTitle {
+			texts = append(texts, pr.Title)
+		}
+		key := pattern.Find(texts...)
+		if key == "" {
+			continue
+		}
+		prs[i].Ticket = &review.Ticket{Key: key}
+		if s.Jira.Site != "" {
+			prs[i].Ticket.URL = jira.TicketURL(s.Jira.Site, key)
 		}
 	}
 }
@@ -41,7 +60,7 @@ func (a *App) startStatusLookup(ctx context.Context, s config.Settings, prs []re
 	}
 	slices.Sort(keys)
 	keys = slices.Compact(keys)
-	if len(keys) == 0 || s.Jira.Email == "" || s.Jira.Token == "" {
+	if len(keys) == 0 || s.Jira.Site == "" || s.Jira.Email == "" || s.Jira.Token == "" {
 		return func() (statusLookup, error) { return statusLookup{}, nil }
 	}
 	client := jira.New(jira.Options{

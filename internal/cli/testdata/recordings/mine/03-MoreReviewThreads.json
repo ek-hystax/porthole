@@ -1,0 +1,74 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "MoreReviewThreads",
+    "query": [
+      "query MoreReviewThreads($owner: String!, $name: String!, $c0: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    t302: pullRequest(number: 302) { reviewThreads(first: 100, after: $c0) { ...threads } }",
+      "  }",
+      "}",
+      "fragment threads on PullRequestReviewThreadConnection {",
+      "  pageInfo { hasNextPage endCursor }",
+      "  nodes {",
+      "    id",
+      "    path",
+      "    isResolved",
+      "    comments(first: 1) { totalCount nodes { author { login } } }",
+      "    lastComments: comments(last: 1) { nodes { author { login } url createdAt bodyText } }",
+      "  }",
+      "}"
+    ],
+    "variables": {"name": "backend", "owner": "yourorg", "c0": "cursor-25"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "t302": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {
+                  "id": "thread-15",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "your-login"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "your-login"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r15",
+                        "createdAt": "2026-12-22T15:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-16",
+                  "path": "server/queue.go",
+                  "isResolved": true,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "your-login"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "bob"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r16",
+                        "createdAt": "2026-12-22T16:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

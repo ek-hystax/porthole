@@ -15,6 +15,8 @@ import (
 //
 // A search in a repo that is not there, or that has a new name, finds nothing and
 // gives no error. The field repository tells those apart from a repo without PRs.
+//
+// The first %s is for more fields of a PR, and the second for more of a team.
 const searchPRsQuery = `query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {
   repository(owner: $owner, name: $name) { nameWithOwner }
   viewer { login }
@@ -29,9 +31,9 @@ const searchPRsQuery = `query SearchPRs($owner: String!, $name: String!, $search
         createdAt
         updatedAt
         headRefName
-        headRefOid
+        headRefOid%s
         author { __typename login }
-        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }
+        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug%s } } } }
         reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }
       }
     }
@@ -51,6 +53,17 @@ type FoundPRs struct {
 // or that has a new name is an error. When GitHub reports an error beside the
 // PRs, that is an error here too, because some of them may be missing.
 func (c *Client) SearchPRs(ctx context.Context, repo, search string, limit int) (FoundPRs, error) {
+	return c.searchPRs(ctx, fmt.Sprintf(searchPRsQuery, "", ""), repo, search, limit)
+}
+
+// SearchOwnPRs is SearchPRs for PRs that wait for the user as their owner. They also have
+// their assignees, and the names of the teams whose review is asked for.
+func (c *Client) SearchOwnPRs(ctx context.Context, repo, search string, limit int) (FoundPRs, error) {
+	const assignees = "\n        assignees(first: 100) { nodes { login } }"
+	return c.searchPRs(ctx, fmt.Sprintf(searchPRsQuery, assignees, " name"), repo, search, limit)
+}
+
+func (c *Client) searchPRs(ctx context.Context, query, repo, search string, limit int) (FoundPRs, error) {
 	var data struct {
 		Repository struct {
 			NameWithOwner string `json:"nameWithOwner"`
@@ -65,7 +78,7 @@ func (c *Client) SearchPRs(ctx context.Context, repo, search string, limit int) 
 	}
 	owner, name, _ := strings.Cut(repo, "/")
 	variables := map[string]any{"owner": owner, "name": name, "search": search + " repo:" + repo + " type:pr", "limit": limit}
-	partial, err := c.GraphQL(ctx, searchPRsQuery, variables, &data)
+	partial, err := c.GraphQL(ctx, query, variables, &data)
 	if err != nil {
 		return FoundPRs{}, err
 	}
@@ -92,21 +105,25 @@ func (c *Client) SearchPRs(ctx context.Context, repo, search string, limit int) 
 
 // prNode is a PR as GitHub sends it.
 type prNode struct {
-	Number         int       `json:"number"`
-	Title          string    `json:"title"`
-	URL            string    `json:"url"`
-	IsDraft        bool      `json:"isDraft"`
-	CreatedAt      time.Time `json:"createdAt"`
-	UpdatedAt      time.Time `json:"updatedAt"`
-	HeadRefName    string    `json:"headRefName"`
-	HeadRefOid     string    `json:"headRefOid"`
-	Author         actor     `json:"author"` // null for a deleted account
+	Number      int       `json:"number"`
+	Title       string    `json:"title"`
+	URL         string    `json:"url"`
+	IsDraft     bool      `json:"isDraft"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+	HeadRefName string    `json:"headRefName"`
+	HeadRefOid  string    `json:"headRefOid"`
+	Author      actor     `json:"author"` // null for a deleted account
+	Assignees   struct {
+		Nodes []actor `json:"nodes"`
+	} `json:"assignees"`
 	ReviewRequests struct {
 		Nodes []struct {
 			// Empty for an app.
 			RequestedReviewer struct {
 				Login        string `json:"login"`
 				CombinedSlug string `json:"combinedSlug"` // of a team
+				Name         string `json:"name"`         // of a team
 			} `json:"requestedReviewer"`
 		} `json:"nodes"`
 	} `json:"reviewRequests"`
@@ -146,8 +163,12 @@ func (n prNode) toPR() review.PR {
 
 		MoreReviews: n.Reviews.PageInfo.HasNextPage,
 	}
+	for _, assignee := range n.Assignees.Nodes {
+		pr.Assignees = append(pr.Assignees, assignee.Login)
+	}
 	for _, request := range n.ReviewRequests.Nodes {
-		if asked := (review.Reviewer{Login: request.RequestedReviewer.Login, Team: request.RequestedReviewer.CombinedSlug}); asked != (review.Reviewer{}) {
+		who := request.RequestedReviewer
+		if asked := (review.Reviewer{Login: who.Login, Team: who.CombinedSlug, TeamName: who.Name}); asked != (review.Reviewer{}) {
 			pr.Requested = append(pr.Requested, asked)
 		}
 	}

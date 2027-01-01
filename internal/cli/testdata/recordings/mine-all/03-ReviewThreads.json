@@ -1,0 +1,295 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "ReviewThreads",
+    "query": [
+      "query ReviewThreads($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr301: pullRequest(number: 301) { reviewThreads(first: 25) { ...threads } }",
+      "    pr302: pullRequest(number: 302) { reviewThreads(first: 25) { ...threads } }",
+      "    pr303: pullRequest(number: 303) { reviewThreads(first: 25) { ...threads } }",
+      "    pr304: pullRequest(number: 304) { reviewThreads(first: 25) { ...threads } }",
+      "    pr305: pullRequest(number: 305) { reviewThreads(first: 25) { ...threads } }",
+      "    pr306: pullRequest(number: 306) { reviewThreads(first: 25) { ...threads } }",
+      "    pr307: pullRequest(number: 307) { reviewThreads(first: 25) { ...threads } }",
+      "    pr308: pullRequest(number: 308) { reviewThreads(first: 25) { ...threads } }",
+      "    pr309: pullRequest(number: 309) { reviewThreads(first: 25) { ...threads } }",
+      "  }",
+      "}",
+      "fragment threads on PullRequestReviewThreadConnection {",
+      "  pageInfo { hasNextPage endCursor }",
+      "  nodes {",
+      "    id",
+      "    path",
+      "    isResolved",
+      "    comments(first: 1) { totalCount nodes { author { login } } }",
+      "    lastComments: comments(last: 1) { nodes { author { login } url createdAt bodyText } }",
+      "  }",
+      "}"
+    ],
+    "variables": {"name": "backend", "owner": "yourorg"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "pr301": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {
+                  "id": "thread-1",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": {"login": "some-bot"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "some-bot"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r1",
+                        "createdAt": "2026-12-22T01:00:00Z",
+                        "bodyText": "Consider\n\n  a shorter   name "
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-2",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": {"login": "your-login"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "your-login"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r2",
+                        "createdAt": "2026-12-22T02:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-3",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "bob"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "your-login"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r3",
+                        "createdAt": "2026-12-22T03:00:00Z",
+                        "bodyText": "Fixed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-4",
+                  "path": "server/queue.go",
+                  "isResolved": true,
+                  "comments": {"totalCount": 3, "nodes": [{"author": {"login": "a-lead"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "your-login"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r4",
+                        "createdAt": "2026-12-22T04:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr302": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": true, "endCursor": "cursor-25"},
+              "nodes": [
+                {
+                  "id": "thread-5",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": {"login": "bob"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "bob"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r5",
+                        "createdAt": "2026-12-22T05:00:00Z",
+                        "bodyText": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr303": {"reviewThreads": {"pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"}, "nodes": []}},
+          "pr304": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {
+                  "id": "thread-6",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "bob"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "your-login"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r6",
+                        "createdAt": "2026-12-22T06:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-7",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "bob"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "ann"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r7",
+                        "createdAt": "2026-12-22T07:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-8",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 3, "nodes": [{"author": {"login": "bob"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "bob"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r8",
+                        "createdAt": "2026-12-22T08:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-9",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": null}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": null,
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r9",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr305": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {
+                  "id": "thread-10",
+                  "path": "server/queue.go",
+                  "isResolved": true,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "ann"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "ann"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r10",
+                        "createdAt": "2026-12-22T10:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr306": null,
+          "pr307": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": true, "endCursor": "cursor-25"},
+              "nodes": [
+                {
+                  "id": "thread-11",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": {"login": "some-bot"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "some-bot"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r11",
+                        "createdAt": "2026-12-22T11:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr308": {
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {
+                  "id": "thread-12",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 2, "nodes": [{"author": {"login": "dan"}}]},
+                  "lastComments": {"nodes": []}
+                },
+                {
+                  "id": "thread-13",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {"totalCount": 0, "nodes": []},
+                  "lastComments": {"nodes": []}
+                },
+                {
+                  "id": "thread-14",
+                  "path": "README.md",
+                  "isResolved": false,
+                  "comments": {"totalCount": 1, "nodes": [{"author": {"login": "ann"}}]},
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {"login": "ann"},
+                        "url": "https://github.com/yourorg/backend/pull/300#discussion_r14",
+                        "createdAt": "2026-12-22T14:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr309": {"reviewThreads": {"pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"}, "nodes": []}}
+        }
+      },
+      "errors": [{"type": "NOT_FOUND", "path": ["repository", "pr306"], "message": "Could not resolve to a PullRequest with the number of 306."}]
+    }
+  }
+}

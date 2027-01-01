@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -85,8 +86,13 @@ profiles: {backend: {repo: yourorg/backend, approval_threshold: 2, thread_watch_
 // inTurn is a fake GitHub that gives each answer once. An empty one is an outage.
 type inTurn []string
 
+// inTurnLock is for a command that sends several requests at the same time.
+var inTurnLock sync.Mutex
+
 func (a *inTurn) RoundTrip(req *http.Request) (*http.Response, error) {
 	defer req.Body.Close()
+	inTurnLock.Lock()
+	defer inTurnLock.Unlock()
 	if len(*a) == 0 {
 		return nil, errors.New("there was one request too many")
 	}

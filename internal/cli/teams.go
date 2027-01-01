@@ -7,7 +7,6 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -95,7 +94,8 @@ func completeTeams(ctx context.Context, client *github.Client, prs []review.PR, 
 	return unsure(), nil
 }
 
-// warnAboutTeams says what is not known about the teams of the user.
+// warnAboutTeams says what is not known about the teams of the user, for a command that
+// searches for the PRs that ask them.
 func (a *App) warnAboutTeams(cmd *cobra.Command, lookup teamLookup) {
 	if lookup.err != nil {
 		a.warn(cmd, "your teams are not known, so a PR that asks only a team of yours may be missing, or be listed as not requested from you: %v", lookup.err)
@@ -103,6 +103,10 @@ func (a *App) warnAboutTeams(cmd *cobra.Command, lookup teamLookup) {
 	if lookup.teams != nil && lookup.teams.More {
 		a.warn(cmd, "you are on more than 100 teams, and only the first 100 are looked at. A PR that asks another one may be missing, or be listed as not requested from you")
 	}
+	a.warnAboutTeamCache(cmd, lookup)
+}
+
+func (a *App) warnAboutTeamCache(cmd *cobra.Command, lookup teamLookup) {
 	if lookup.cacheErr != nil {
 		a.warn(cmd, "your teams are not cached, so every run asks GitHub for them: %v. To turn the cache off, set team_cache to 0", lookup.cacheErr)
 	}
@@ -143,12 +147,11 @@ func searchForTeams(teams *review.Teams, search func(qualifier string) (github.F
 		return nil, nil, nil
 	}
 	for batch := range slices.Chunk(teams.List, parallelSearches) {
-		found, errs := make([]github.FoundPRs, len(batch)), make([]error, len(batch))
-		var searches sync.WaitGroup
-		for i, team := range batch {
-			searches.Go(func() { found[i], errs[i] = search("team-review-requested:" + team.Name) })
+		var qualifiers []string
+		for _, team := range batch {
+			qualifiers = append(qualifiers, "team-review-requested:"+team.Name)
 		}
-		searches.Wait()
+		found, errs := searchAtOnce(qualifiers, search)
 		for i, team := range batch {
 			if errs[i] != nil {
 				return nil, nil, fmt.Errorf("find the PRs that ask the team %s: %w", team.Name, errs[i])

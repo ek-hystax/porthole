@@ -63,8 +63,13 @@ prt: warning: some viewed files may be missing or wrong, because GitHub did not 
 // runTable runs todo with a terminal, or with a pipe, and returns the table.
 func runTable(t *testing.T, m *machine, terminal bool, warnings string, args ...string) string {
 	t.Helper()
+	return runTableOf(t, m, "todo", terminal, warnings, args...)
+}
+
+func runTableOf(t *testing.T, m *machine, command string, terminal bool, warnings string, args ...string) string {
+	t.Helper()
 	m.terminal = cli.Terminal{StdoutIsTTY: terminal}
-	got := m.run(t, append([]string{"todo", "-p", "backend"}, args...)...)
+	got := m.run(t, append([]string{command, "-p", "backend"}, args...)...)
 	if got.code != 0 || got.stderr != warnings {
 		t.Fatalf("exit code = %d, stderr = %q, want 0 and %q", got.code, got.stderr, warnings)
 	}
@@ -145,26 +150,32 @@ func TestTheTodoTableMatchesGhPrTools(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			stored, err := os.ReadFile(filepath.Join("testdata", "legacy", tt.file))
-			if err != nil {
-				t.Fatal(err)
-			}
-			old := strings.NewReplacer("␛", "\x1b", "|\n", "\n").Replace(string(stored))
 			table := runTable(t, tableMachine(t, tt.config, tt.long), true, tableWarnings, append(tt.args, "--include-drafts")...)
-			// The check on a live repo compares in this way.
-			if result := parity.CompareText(old, table); result.String() != "same" {
-				t.Errorf("the parity check says: %s", result)
-			}
-			want, got := glyphs(t, old), glyphs(t, table)
-			if len(got) != len(want) {
-				t.Fatalf("got %d lines, want %d", len(got), len(want))
-			}
-			for i, line := range want {
-				if diff := cmp.Diff(describe(line), describe(got[i])); diff != "" {
-					t.Errorf("line %d (-gh-pr-tools +porthole):\n%s", i+1, diff)
-				}
-			}
+			checkLegacyTable(t, tt.file, table)
 		})
+	}
+}
+
+// checkLegacyTable compares a table with a stored one of gh-pr-tools.
+func checkLegacyTable(t *testing.T, file, table string) {
+	t.Helper()
+	stored, err := os.ReadFile(filepath.Join("testdata", "legacy", file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := strings.NewReplacer("␛", "\x1b", "|\n", "\n").Replace(string(stored))
+	// The check on a live repo compares in this way.
+	if result := parity.CompareText(old, table); result.String() != "same" {
+		t.Errorf("the parity check says: %s", result)
+	}
+	want, got := glyphs(t, old), glyphs(t, table)
+	if len(got) != len(want) {
+		t.Fatalf("got %d lines, want %d", len(got), len(want))
+	}
+	for i, line := range want {
+		if diff := cmp.Diff(describe(line), describe(got[i])); diff != "" {
+			t.Errorf("line %d (-gh-pr-tools +porthole):\n%s", i+1, diff)
+		}
 	}
 }
 

@@ -1,0 +1,105 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SizeAndMerge",
+    "query": [
+      "query SizeAndMerge($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr301: pullRequest(number: 301) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr302: pullRequest(number: 302) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr303: pullRequest(number: 303) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr304: pullRequest(number: 304) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr305: pullRequest(number: 305) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr306: pullRequest(number: 306) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr307: pullRequest(number: 307) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr308: pullRequest(number: 308) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr309: pullRequest(number: 309) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "  }",
+      "}"
+    ],
+    "variables": {"name": "backend", "owner": "yourorg"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "pr301": {
+            "headRefOid": "000000000000000000000000000000000000012d",
+            "changedFiles": 3,
+            "additions": 40,
+            "deletions": 5,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "CLEAN"
+          },
+          "pr302": {
+            "headRefOid": "000000000000000000000000000000000000012e",
+            "changedFiles": 130,
+            "additions": 2048,
+            "deletions": 1310,
+            "mergeable": "CONFLICTING",
+            "mergeStateStatus": "DIRTY"
+          },
+          "pr303": {
+            "headRefOid": "000000000000000000000000000000000000012f",
+            "changedFiles": 1,
+            "additions": 1,
+            "deletions": 0,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "DRAFT"
+          },
+          "pr304": {
+            "headRefOid": "0000000000000000000000000000000000000130",
+            "changedFiles": 2,
+            "additions": 7,
+            "deletions": 0,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "UNSTABLE"
+          },
+          "pr305": {
+            "headRefOid": "0000000000000000000000000000000000000131",
+            "changedFiles": 5,
+            "additions": 60,
+            "deletions": 20,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "BLOCKED"
+          },
+          "pr306": {
+            "headRefOid": "0000000000000000000000000000000000000132",
+            "changedFiles": 1,
+            "additions": 1,
+            "deletions": 1,
+            "mergeable": "UNKNOWN",
+            "mergeStateStatus": "UNKNOWN"
+          },
+          "pr307": {
+            "headRefOid": "0000000000000000000000000000000000000133",
+            "changedFiles": 1,
+            "additions": 0,
+            "deletions": 9,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "BEHIND"
+          },
+          "pr308": {
+            "headRefOid": "0000000000000000000000000000000000000134",
+            "changedFiles": 0,
+            "additions": 0,
+            "deletions": 0,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "HAS_HOOKS"
+          },
+          "pr309": {
+            "headRefOid": "0000000000000000000000000000000000000135",
+            "changedFiles": 1,
+            "additions": 3,
+            "deletions": 2,
+            "mergeable": "UNKNOWN",
+            "mergeStateStatus": "DIRTY"
+          }
+        }
+      }
+    }
+  }
+}

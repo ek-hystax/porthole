@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/bulkfetch",
+    "body": {"issueIdsOrKeys": ["PROJ-12", "PROJ-21", "PROJ-40", "PROJ-55", "PROJ-7"], "fields": ["status"]}
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "issueErrors": [],
+      "issues": [
+        {"id": "100", "key": "PROJ-12", "fields": {"status": {"name": "Approved"}}},
+        {"id": "101", "key": "PROJ-21", "fields": {"status": {"name": "Review"}}},
+        {"id": "102", "key": "PROJ-40", "fields": {"status": {"name": "Merge"}}},
+        {"id": "104", "key": "PROJ-7", "fields": {"status": {"name": "Done"}}}
+      ]
+    }
+  }
+}
