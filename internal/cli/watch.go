@@ -335,10 +335,13 @@ func (o *watchOutput) endLine() {
 
 // commandLine is the command with its flags, apart from --watch.
 func commandLine(cmd *cobra.Command) string {
-	words := []string{cmd.CommandPath()}
+	words, args := []string{cmd.CommandPath()}, cmd.Flags().Args()
 	cmd.Flags().Visit(func(flag *pflag.Flag) {
+		lists, placed := flag.Value.(*trackLists)
 		switch {
 		case flag.Name == watchFlagName:
+		case placed: // its place among the arguments counts
+			args = lists.placeAmong(args)
 		case flag.Value.Type() != "bool":
 			words = append(words, "--"+flag.Name, flag.Value.String())
 		case flag.Value.String() == "true":
@@ -347,5 +350,5 @@ func commandLine(cmd *cobra.Command) string {
 			words = append(words, "--"+flag.Name+"="+flag.Value.String())
 		}
 	})
-	return strings.Join(append(words, cmd.Flags().Args()...), " ")
+	return strings.Join(append(words, args...), " ")
 }

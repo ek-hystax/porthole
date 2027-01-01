@@ -31,6 +31,9 @@ type PR struct {
 	Merge  *Merge // nil when it is not known
 	// Ticket is nil when the PR names none, or when the command did not look for one.
 	Ticket *Ticket
+	// State and ClosedAt are empty when the command does not ask for them.
+	State    PRState
+	ClosedAt time.Time // also when it was merged, and zero while it is open
 }
 
 // Reviewer is a person or a team whose review is asked for. Login is empty for a team,

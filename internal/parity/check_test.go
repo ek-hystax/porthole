@@ -21,7 +21,7 @@ import (
 // when it runs once more.
 func script(t *testing.T, outputs ...string) parity.Tool {
 	t.Helper()
-	return func(_ context.Context, args ...string) (string, error) {
+	return func(_ context.Context, args ...string) (parity.Output, error) {
 		if want := []string{"todo", "--json"}; !slices.Equal(args, want) {
 			t.Errorf("args = %q, want %q", args, want)
 		}
@@ -30,13 +30,13 @@ func script(t *testing.T, outputs ...string) parity.Tool {
 		}
 		output := outputs[0]
 		outputs = outputs[1:]
-		return output, nil
+		return parity.Output{Text: output}, nil
 	}
 }
 
 // traced adds the name of the tool to calls each time it runs.
 func traced(calls *[]string, name string, tool parity.Tool) parity.Tool {
-	return func(ctx context.Context, args ...string) (string, error) {
+	return func(ctx context.Context, args ...string) (parity.Output, error) {
 		*calls = append(*calls, name)
 		return tool(ctx, args...)
 	}
@@ -300,7 +300,7 @@ func TestCheckRunsBothPrograms(t *testing.T) {
 	}
 	var stderr bytes.Buffer
 	as := func(program string, tool parity.Tool) parity.Tool {
-		return func(ctx context.Context, args ...string) (string, error) {
+		return func(ctx context.Context, args ...string) (parity.Output, error) {
 			t.Setenv(fakeProgram, program)
 			return tool(ctx, args...)
 		}
@@ -316,6 +316,12 @@ func TestCheckRunsBothPrograms(t *testing.T) {
 	// says about them is no part of the document.
 	if want := "warning: some review threads may be missing or wrong, because GitHub did not return everything about #103: Something went wrong\n"; !strings.HasSuffix(stderr.String(), want) {
 		t.Errorf("stderr = %q, want it to end with %q", stderr.String(), want)
+	}
+
+	// The check reads it too, for the differences that go by it.
+	output, err := newTool(t.Context(), "todo", "--json")
+	if err != nil || !strings.HasSuffix(stderr.String(), output.Errors) || !strings.Contains(output.Errors, "about #103: Something went wrong") {
+		t.Errorf("got the errors %q and the error %v, want what is on stderr: %q", output.Errors, err, stderr.String())
 	}
 
 	// What a failed program says goes to the log, and the error says which it was.

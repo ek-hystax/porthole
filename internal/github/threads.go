@@ -21,8 +21,7 @@ const (
 	// maxPages is how many pages are read of the threads and of the files of a PR.
 	// That is 925 threads or 1000 files.
 	maxPages = 10
-	// maxPagesPerRequest is a limit for the requests after the first one. The first
-	// one asks for a page of every PR.
+	// maxPagesPerRequest is a limit for the requests after the first pages.
 	maxPagesPerRequest = 50
 )
 
@@ -94,6 +93,9 @@ func (c *Client) loadDetails(ctx context.Context, repo string, prs []review.PR, 
 	all, err := c.firstPages(ctx, repo, prs, forTable)
 	if err != nil {
 		return nil, nil, err
+	}
+	if err := ctx.Err(); err != nil { // only some of the requests may have failed
+		return nil, nil, fmt.Errorf("look up the review threads: %w", err)
 	}
 	for {
 		plan := planPages(all)
@@ -212,33 +214,45 @@ type fileNode struct {
 	ViewerViewedState string `json:"viewerViewedState"`
 }
 
-// firstPages asks for the first page of every PR in one request. Its result has
-// one entry for each PR, in the same order.
+// firstPages asks for the first page of every PR, in one request for each 100 PRs. Its
+// result has one entry for each PR, in the same order. The error means that every request has
+// failed.
 func (c *Client) firstPages(ctx context.Context, repo string, prs []review.PR, forTable bool) ([]*details, error) {
 	selection, fragments := fmt.Sprintf("reviewThreads(first: %d) { ...threads }", firstThreads), threadsFragment
 	if forTable {
 		selection += fmt.Sprintf(" changedFiles files(first: %d) { ...files }", pageSize)
 		fragments = threadStatesFragment + filesFragment
 	}
-	answer, partial, err := eachPR[prPages](ctx, c, "ReviewThreads", repo, prs, selection, fragments)
-	if err != nil {
-		return nil, err
-	}
-	all := make([]*details, len(prs))
+	all, byNumber := make([]*details, len(prs)), make(map[int]*details, len(prs))
 	for i, pr := range prs {
-		alias := fmt.Sprintf("pr%d", pr.Number)
-		first := answer[alias]
-		d := &details{number: pr.Number, changedFiles: first.ChangedFiles}
-		reason, faulty := partial.about(alias, "reviewThreads")
-		d.threads.add(first.ReviewThreads, reason, faulty)
-		if forTable {
-			reason, faulty := partial.about(alias, "files")
-			d.files.add(first.Files, reason, faulty)
-			d.fileOffsets = d.files.cursor == offsetCursor(1)
-		}
-		all[i] = d
+		all[i] = &details{number: pr.Number}
+		byNumber[pr.Number] = all[i]
 	}
-	return all, nil
+	failures, err := inBatches(prs, prsPerRequest, func(batch []review.PR) (map[int]string, error) {
+		answer, partial, err := eachPR[prPages](ctx, c, "ReviewThreads", repo, batch, selection, fragments)
+		if err != nil {
+			return nil, err
+		}
+		for _, pr := range batch {
+			alias := fmt.Sprintf("pr%d", pr.Number)
+			first, d := answer[alias], byNumber[pr.Number]
+			d.changedFiles = first.ChangedFiles
+			reason, faulty := partial.about(alias, "reviewThreads")
+			d.threads.add(first.ReviewThreads, reason, faulty)
+			if forTable {
+				reason, faulty := partial.about(alias, "files")
+				d.files.add(first.Files, reason, faulty)
+				d.fileOffsets = d.files.cursor == offsetCursor(1)
+			}
+		}
+		return nil, nil // the details have the failures
+	})
+	// These are the PRs of a request that failed as a whole.
+	for number, reason := range failures {
+		byNumber[number].threads.add(connection[threadNode]{}, reason, true)
+		byNumber[number].files.add(connection[fileNode]{}, reason, true)
+	}
+	return all, err
 }
 
 // offsetCursor is the cursor after a number of full pages of files. GitHub does
