@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,32 +23,29 @@ func staleMachine(t *testing.T, recording string) *machine {
 }
 
 // The stored tables are what gh-pr-tools prints for the same answers of GitHub.
-// testdata/legacy/stale-branches.sh says how to make them. They have no links.
+// testdata/legacy/SOURCE says how to make them. They have no links, and Porthole links
+// the number and the address of each PR.
 func TestTheStaleBranchesMatchGhPrTools(t *testing.T) {
 	t.Parallel()
 	for name, tt := range map[string]struct {
 		recording string
 		args      []string
+		listed    []string
 	}{
-		"default": {"stale-branches", nil},
-		"--all":   {"stale-branches-all", []string{"--all"}},
+		"default": {"stale-branches", nil, []string{"430", "377", "512"}},
+		"--all":   {"stale-branches-all", []string{"--all"}, []string{"590", "604", "603", "588"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			checkLegacyTable(t, tt.recording+".txt", runTableOf(t, staleMachine(t, tt.recording), "stale-branches", true, "", tt.args...), linkStalePRs)
+			got := runTableOf(t, staleMachine(t, tt.recording), "stale-branches", true, "", tt.args...)
+			for _, number := range tt.listed {
+				url := "https://github.com/yourorg/backend/pull/" + number
+				got = withoutLink(t, got, "\x1b[32m#"+number+"\x1b[0m", url)
+				got = withoutLink(t, got, "\x1b[2m"+url+"\x1b[0m", url)
+			}
+			checkLegacyTable(t, tt.recording+".txt", got)
 		})
 	}
-}
-
-var (
-	stalePRNumber = regexp.MustCompile(`(?m)^\x1b\[32m#([0-9]+)\x1b\[0m`)
-	stalePRURL    = regexp.MustCompile(`(?m)\x1b\[2m(https://github\.com/yourorg/backend/pull/[0-9]+)\x1b\[0m$`)
-)
-
-// linkStalePRs adds the links of Porthole to the first and the last column of an old table.
-func linkStalePRs(old string) string {
-	old = stalePRNumber.ReplaceAllString(old, "\x1b]8;;https://github.com/yourorg/backend/pull/$1\x1b\\$0\x1b]8;;\x1b\\")
-	return stalePRURL.ReplaceAllString(old, "\x1b]8;;$1\x1b\\$0\x1b]8;;\x1b\\")
 }
 
 // The plain output is that of a pipe, which has no codes for links or colours.
@@ -127,7 +123,7 @@ func TestTheLimitOfStaleBranches(t *testing.T) {
 		"exactly as many as --limit": {5, []string{"--limit", "5"}, 5, "", []int{5}},
 		"more PRs than GitHub gives": {1200, nil, 1000, capped, hundreds},
 		"exactly as many":            {1000, nil, 1000, "", hundreds},
-		"a limit above the cap":      {1200, []string{"--limit", "99999999999999999999"}, 1000, capped, hundreds},
+		"a limit above the cap":      {1200, []string{"--limit", "2000"}, 1000, capped, hundreds},
 		"no PRs":                     {0, nil, 0, "", []int{100}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -202,7 +198,7 @@ func TestStaleBranchesErrors(t *testing.T) {
 			"pageInfo": {"hasNextPage": ` + more + `, "endCursor": "cursor-1"}, "nodes": [` + nodes + `]}}, "errors": [` + errors + `]}`
 	}
 	const repo, pr = `{"nameWithOwner": "yourorg/backend"}`, `{"number": 1, "headRef": {"id": "ref"}}`
-	const noLimit, noLogin = "use a positive number without leading zeros", "use the login of a GitHub user"
+	const noLimit, noLogin = "use a number from 1 on, without zeros in front", "use the login of a GitHub user"
 	for name, tt := range map[string]struct {
 		answers inTurn
 		args    []string
@@ -223,6 +219,7 @@ func TestStaleBranchesErrors(t *testing.T) {
 		"a negative --limit":           {nil, []string{"--limit=-5"}, noLimit},
 		"a --limit with a zero":        {nil, []string{"--limit", "010"}, noLimit},
 		"a --limit with a plus":        {nil, []string{"--limit", "+5"}, noLimit},
+		"a --limit that is too large":  {nil, []string{"--limit", "99999999999999999999"}, noLimit},
 		"an empty --limit":             {nil, []string{"--limit", ""}, noLimit},
 		"an argument":                  {nil, []string{"123"}, "123"},
 		"--json":                       {nil, []string{"--json"}, "unknown flag: --json"},

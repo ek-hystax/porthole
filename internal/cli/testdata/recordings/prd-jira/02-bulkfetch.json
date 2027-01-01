@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.atlassian.com/ex/jira/00000000-0000-4000-8000-000000000001/rest/api/3/issue/bulkfetch",
+    "body": {"issueIdsOrKeys": ["PROJ-51"], "fields": ["status"]}
+  },
+  "response": {
+    "status": 200,
+    "body": {"issueErrors": [], "issues": [{"id": "100", "key": "PROJ-51", "fields": {"status": {"name": "Review"}}}]}
+  }
+}

@@ -20,10 +20,7 @@ func printStaleBranches(w io.Writer, format table.Format, report staleBranchesRe
 		{Text: fmt.Sprint(len(report.stale)), Style: style},
 		{Text: fmt.Sprintf(" of %d closed PRs still have a branch", report.scanned), Style: table.Dim},
 	}
-	if err := summary.PrintLine(w, format); err != nil {
-		return err
-	}
-	if err := (table.Cell{}).PrintLine(w, format); err != nil {
+	if err := table.PrintLines(w, format, []table.Cell{summary, nil}); err != nil {
 		return err
 	}
 	return newStaleBranchesTable(report).Print(w, format)

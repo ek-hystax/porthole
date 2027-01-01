@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "PRsOfBranch",
+    "query": [
+      "query PRsOfBranch($owner: String!, $name: String!, $branch: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    nameWithOwner",
+      "    pullRequests(headRefName: $branch, states: OPEN, first: 100, orderBy: {field: CREATED_AT, direction: ASC}) { nodes { number title } }",
+      "  }",
+      "}"
+    ],
+    "variables": {"owner": "yourorg", "name": "backend", "branch": "exports"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend",
+          "pullRequests": {"nodes": [{"number": 501, "title": "PROJ-51: Limit the exports"}, {"number": 507, "title": "Exports of a fork"}]}
+        }
+      }
+    }
+  }
+}

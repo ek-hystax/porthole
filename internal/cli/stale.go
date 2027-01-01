@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"strconv"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -53,7 +52,7 @@ func newStaleBranchesCmd(app *App) *cobra.Command {
 type closedPRScan struct {
 	author scanAuthor // empty for the user
 	all    bool       // the PRs of everyone
-	limit  scanLimit
+	limit  limitFlag
 }
 
 // own says whether the PRs are only those of the user.
@@ -92,27 +91,6 @@ func (a *scanAuthor) String() string { return string(*a) }
 
 // Type is a part of pflag.Value.
 func (*scanAuthor) Type() string { return "string" }
-
-// scanLimit is the value of --limit.
-type scanLimit int
-
-var scanLimitPattern = regexp.MustCompile(`^[1-9][0-9]*$`)
-
-// Set is a part of pflag.Value.
-func (l *scanLimit) Set(text string) error {
-	if !scanLimitPattern.MatchString(text) {
-		return errors.New("use a positive number without leading zeros")
-	}
-	// A number that is too large becomes the largest one, which is as good as no limit.
-	n, _ := strconv.Atoi(text)
-	*l = scanLimit(n)
-	return nil
-}
-
-func (l *scanLimit) String() string { return strconv.Itoa(int(*l)) }
-
-// Type is a part of pflag.Value.
-func (*scanLimit) Type() string { return "int" }
 
 // staleBranchesReport is what "stale-branches" prints.
 type staleBranchesReport struct {

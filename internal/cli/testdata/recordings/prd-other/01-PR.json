@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "PR",
+    "query": [
+      "query PR($owner: String!, $name: String!, $number: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    nameWithOwner",
+      "    pullRequest(number: $number) {",
+      "      number",
+      "      title",
+      "      url",
+      "      isDraft",
+      "      createdAt",
+      "      updatedAt",
+      "      headRefName",
+      "      headRefOid",
+      "      baseRefName",
+      "      author { __typename login }",
+      "      reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "      reviews(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id state submittedAt author { login } commit { oid } } }",
+      "    }",
+      "  }",
+      "  viewer { login }",
+      "}"
+    ],
+    "variables": {"owner": "yourorg", "name": "backend", "number": 506, "after": null}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend",
+          "pullRequest": {
+            "number": 506,
+            "title": "PROJ-51-UI. Show the limit of the exports",
+            "url": "https://github.com/yourorg/backend/pull/506",
+            "isDraft": false,
+            "createdAt": "2026-12-01T09:00:00Z",
+            "updatedAt": "2026-12-20T14:00:00Z",
+            "headRefName": "exports-ui",
+            "headRefOid": "new",
+            "baseRefName": "main",
+            "author": {"__typename": "User", "login": "ann"},
+            "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "cid"}}]},
+            "reviews": {"pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"}, "nodes": []}
+          }
+        },
+        "viewer": {"login": "your-login"}
+      }
+    }
+  }
+}

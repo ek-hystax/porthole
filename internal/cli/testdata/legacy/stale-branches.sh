@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
 # Runs "stale-branches" of gh-pr-tools with the arguments after the first one. SETS names
-# the recordings that it runs on. It prints the table as todo.sh does. SOURCE says more about
-# the code and the time. To make the files again, run this here, with LIB as the lib
-# directory of a checkout of gh-pr-tools:
-#
-#     SETS=stale-branches bash stale-branches.sh "$LIB" > stale-branches.txt
-#     SETS=stale-branches-all bash stale-branches.sh "$LIB" --all > stale-branches-all.txt
+# the recordings that it runs on. It prints the table as todo.sh does. SOURCE has the
+# commands.
 set -euo pipefail
 lib="$1" # the lib directory of gh-pr-tools
 shift

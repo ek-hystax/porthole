@@ -35,6 +35,7 @@ func newMineCmd(app *App) *cobra.Command {
 		},
 	}
 	addListFlags(cmd, &watching, "show more columns: when the PR was opened, its size, and whether it can be merged")
+	addDraftsFlag(cmd)
 	cmd.Flags().BoolP("include-assigned", "a", false, "list the PRs that are assigned to you too")
 	return cmd
 }

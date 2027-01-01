@@ -1,0 +1,420 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "ReviewThreads",
+    "query": [
+      "query ReviewThreads($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr501: pullRequest(number: 501) { reviewThreads(first: 25) { ...threads } }",
+      "    pr502: pullRequest(number: 502) { reviewThreads(first: 25) { ...threads } }",
+      "    pr510: pullRequest(number: 510) { reviewThreads(first: 25) { ...threads } }",
+      "    pr503: pullRequest(number: 503) { reviewThreads(first: 25) { ...threads } }",
+      "    pr504: pullRequest(number: 504) { reviewThreads(first: 25) { ...threads } }",
+      "    pr505: pullRequest(number: 505) { reviewThreads(first: 25) { ...threads } }",
+      "    pr506: pullRequest(number: 506) { reviewThreads(first: 25) { ...threads } }",
+      "    pr507: pullRequest(number: 507) { reviewThreads(first: 25) { ...threads } }",
+      "  }",
+      "}",
+      "fragment threads on PullRequestReviewThreadConnection {",
+      "  pageInfo { hasNextPage endCursor }",
+      "  nodes {",
+      "    id",
+      "    path",
+      "    isResolved",
+      "    comments(first: 1) { totalCount nodes { author { login } } }",
+      "    lastComments: comments(last: 1) { nodes { author { login } url createdAt bodyText } }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "owner": "yourorg",
+      "name": "backend"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "pr501": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-1",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "ann"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/501#discussion_r1",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-2",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/501#discussion_r2",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Why  not\nboth?"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-3",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "some-bot"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "some-bot"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/501#discussion_r3",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-4",
+                  "path": "server/queue.go",
+                  "isResolved": true,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "A-Lead"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "ann"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/501#discussion_r4",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-5",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 3,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "your-login"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "your-login"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/501#discussion_r5",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr502": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-6",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "cid"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "cid"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/502#discussion_r6",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "thread-7",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "some-bot"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/502#discussion_r7",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr510": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-11",
+                  "path": "server/queue.go",
+                  "isResolved": true,
+                  "comments": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "eve"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "eve"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/510#discussion_r11",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr503": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-8",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "your-login"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/503#discussion_r8",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr504": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-9",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "bob"
+                        }
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": {
+                          "login": "update-bot"
+                        },
+                        "url": "https://github.com/yourorg/backend/pull/504#discussion_r9",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr505": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": [
+                {
+                  "id": "thread-10",
+                  "path": "server/queue.go",
+                  "isResolved": false,
+                  "comments": {
+                    "totalCount": 2,
+                    "nodes": [
+                      {
+                        "author": null
+                      }
+                    ]
+                  },
+                  "lastComments": {
+                    "nodes": [
+                      {
+                        "author": null,
+                        "url": "https://github.com/yourorg/backend/pull/505#discussion_r10",
+                        "createdAt": "2026-12-22T09:00:00Z",
+                        "bodyText": "Looks good"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "pr506": {
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "cursor-end"
+              },
+              "nodes": []
+            }
+          },
+          "pr507": null
+        }
+      },
+      "errors": [
+        {
+          "type": "NOT_FOUND",
+          "path": [
+            "repository",
+            "pr507"
+          ],
+          "message": "Could not resolve to a PullRequest with the number of 507."
+        }
+      ]
+    }
+  }
+}

@@ -16,8 +16,22 @@ The files mine*.txt hold the tables that "mine" prints for the recordings whose 
 with "mine", and mine.json the document of "mine --json", laid out by jq. The code and the
 fakes are the same. The document has the time of the test too.
 
+The files track*.txt hold the tables that "track" prints for the recordings whose names start
+with "track", and track*.json its documents. track.txt and track.json are about the open PRs,
+and the others about PRs and tickets that are named. In the tables of those, the author whose
+account is deleted is "null", because gh-pr-tools gets them from GitHub and not from gh.
+
+The files prd*.txt hold the text that "prd" prints for the recordings whose names start with
+"prd". prd.sh adds what only that command asks to the fake gh, and a map of Telegram handles.
+In prd.txt the profile has an account for Jira.
+
+The files stale-branches*.txt hold the tables that "stale-branches" prints for the recordings
+of the same names. That command asks GitHub for a search that no other one has, so
+stale-branches.sh replaces the fake gh of tools.sh with its own. GitHub gives the login of an
+app without "app/" there, and an author whose account is deleted is "ghost".
+
 To make the files again, run this here, with LIB as the lib directory of a checkout of
-gh-pr-tools. Both scripts use tools.sh:
+gh-pr-tools. The scripts use tools.sh:
 
     bash todo.sh "$LIB" > todo.txt
     bash todo.sh "$LIB" --long > todo-long.txt
@@ -30,3 +44,26 @@ gh-pr-tools. Both scripts use tools.sh:
     bash mine.sh "$LIB" -a -d --long --short-links --short-labels > mine-short.txt
     STATUSES=yes SETS="$SETS mine-all-jira" bash mine.sh "$LIB" -a -d --long > mine-statuses.txt
     STATUSES=yes SETS="mine-all mine-all-sizes mine-all-jira-titles" bash mine.sh "$LIB" --json -a -d > mine.json
+
+    export SETS="track-open track-open-sizes"
+    bash track.sh "$LIB" --limit 4 > track.txt
+    bash track.sh "$LIB" --limit 4 --json > track.json
+    export SETS="track-named track-named-sizes"
+    named=(501 PROJ-34 503 https://github.com/yourorg/backend/pull/504/files 505 599 proj-99 506 "#507" 502)
+    bash track.sh "$LIB" --long "${named[@]}" > track-named.txt
+    bash track.sh "$LIB" --long --short-links --short-labels "${named[@]}" > track-short.txt
+    STATUSES=yes SETS="$SETS track-named-json" bash track.sh "$LIB" --json "${named[@]}" > track-named.json
+
+    STATUSES=yes SETS="prd mine-teams prd-jira" bash prd.sh "$LIB" 501 > prd.txt
+    SETS="prd-approved mine-teams" bash prd.sh "$LIB" 502 > prd-approved.txt
+    SETS="prd-stale mine-teams" bash prd.sh "$LIB" 503 > prd-stale.txt
+    SETS="prd-nobody" bash prd.sh "$LIB" 504 > prd-nobody.txt
+
+    SETS=stale-branches bash stale-branches.sh "$LIB" > stale-branches.txt
+    SETS=stale-branches-all bash stale-branches.sh "$LIB" --all > stale-branches-all.txt
+
+The first command for prd prints the same for a ticket and for a branch, when the recordings of the
+search are there too:
+
+    STATUSES=yes SETS="prd-ticket prd mine-teams prd-jira" bash prd.sh "$LIB" PROJ-51 | diff - prd.txt
+    STATUSES=yes SETS="prd-branch prd mine-teams prd-jira" bash prd.sh "$LIB" exports | diff - prd.txt

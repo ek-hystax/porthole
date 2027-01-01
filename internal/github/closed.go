@@ -3,9 +3,7 @@ package github
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
-	"slices"
 	"strings"
 	"time"
 
@@ -117,25 +115,6 @@ func mayPass(err error) bool {
 		Timeout() bool
 	}](err)
 	return ok && e.Timeout()
-}
-
-// checkSearch returns an error when a search may lack PRs, or when it was not in the repo
-// that it should be in. current is the name that GitHub has for the repo.
-func (c *Client) checkSearch(repo, current, viewer string, partial QueryErrors) error {
-	noRepo := func(e QueryError) bool {
-		return e.Type == "NOT_FOUND" && len(e.Path) == 1 && e.Path[0] == "repository"
-	}
-	switch {
-	case len(partial) > 0 && !slices.ContainsFunc(partial, noRepo):
-		return fmt.Errorf("GitHub did not return every PR: %w", partial)
-	case current == "":
-		return fmt.Errorf("GitHub has no repo %s, or %s has no access to it", repo, c.tokenName)
-	case !strings.EqualFold(current, repo):
-		return fmt.Errorf("the repo %s is now %s. Change it in the config file", repo, current)
-	case viewer == "":
-		return fmt.Errorf("GitHub did not say who %s belongs to", c.tokenName)
-	}
-	return nil
 }
 
 type closedPRsPage struct {

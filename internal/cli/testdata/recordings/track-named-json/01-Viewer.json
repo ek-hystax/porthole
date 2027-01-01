@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "Viewer",
+    "query": [
+      "query Viewer { viewer { login } }"
+    ],
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "viewer": {
+          "login": "your-login"
+        }
+      }
+    }
+  }
+}

@@ -82,25 +82,48 @@ func (c *Client) searchPRs(ctx context.Context, query, repo, search string, limi
 	if err != nil {
 		return FoundPRs{}, err
 	}
-	noRepo := func(e QueryError) bool {
-		return e.Type == "NOT_FOUND" && len(e.Path) == 1 && e.Path[0] == "repository"
-	}
-	current := data.Repository.NameWithOwner
-	switch {
-	case len(partial) > 0 && !slices.ContainsFunc(partial, noRepo):
-		return FoundPRs{}, fmt.Errorf("GitHub did not return every PR: %w", partial)
-	case current == "":
-		return FoundPRs{}, fmt.Errorf("GitHub has no repo %s, or %s has no access to it", repo, c.tokenName)
-	case !strings.EqualFold(current, repo):
-		return FoundPRs{}, fmt.Errorf("the repo %s is now %s. Change it in the config file", repo, current)
-	case data.Viewer.Login == "":
-		return FoundPRs{}, fmt.Errorf("GitHub did not say who %s belongs to", c.tokenName)
+	if err := c.checkSearch(repo, data.Repository.NameWithOwner, data.Viewer.Login, partial); err != nil {
+		return FoundPRs{}, err
 	}
 	found := FoundPRs{Viewer: data.Viewer.Login, More: data.Search.PageInfo.HasNextPage}
 	for _, node := range data.Search.Nodes {
 		found.PRs = append(found.PRs, node.toPR())
 	}
 	return found, nil
+}
+
+// checkSearch returns an error when a search may lack PRs, when it was not in the repo that it
+// should be in, or when it is not known whose token it used. current is the name of the repo in
+// the answer.
+func (c *Client) checkSearch(repo, current, viewer string, partial QueryErrors) error {
+	noRepo := func(e QueryError) bool {
+		return e.Type == "NOT_FOUND" && len(e.Path) == 1 && e.Path[0] == "repository"
+	}
+	if len(partial) > 0 && !slices.ContainsFunc(partial, noRepo) {
+		return fmt.Errorf("GitHub did not return every PR: %w", partial)
+	}
+	if err := c.checkRepo(repo, current, partial); err != nil {
+		return err
+	}
+	if viewer == "" {
+		return fmt.Errorf("GitHub did not say who %s belongs to", c.tokenName)
+	}
+	return nil
+}
+
+// checkRepo returns an error for a repo that GitHub does not show or that has a new name.
+// current is the name in an answer.
+func (c *Client) checkRepo(repo, current string, partial QueryErrors) error {
+	notFound := func(e QueryError) bool { return e.Type == "NOT_FOUND" }
+	switch {
+	case current == "" && len(partial) > 0 && !slices.ContainsFunc(partial, notFound):
+		return fmt.Errorf("GitHub did not return the repo %s: %w", repo, partial)
+	case current == "":
+		return fmt.Errorf("GitHub has no repo %s, or %s has no access to it", repo, c.tokenName)
+	case !strings.EqualFold(current, repo):
+		return fmt.Errorf("the repo %s is now %s. Change it in the config file", repo, current)
+	}
+	return nil
 }
 
 // prNode is a PR as GitHub sends it.
@@ -129,7 +152,8 @@ type prNode struct {
 	} `json:"reviewRequests"`
 	Reviews struct {
 		PageInfo struct {
-			HasNextPage bool `json:"hasNextPage"`
+			HasNextPage bool   `json:"hasNextPage"`
+			EndCursor   string `json:"endCursor"` // only for one PR
 		} `json:"pageInfo"`
 		Nodes []struct {
 			ID          string    `json:"id"`

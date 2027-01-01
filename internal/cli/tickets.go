@@ -48,15 +48,19 @@ func setTickets(prs []review.PR, s config.Settings, source ticketSource) {
 	}
 }
 
-// startStatusLookup asks Jira for the statuses of the tickets of the PRs, while the
-// caller goes on. finish waits for the answer and stores it in the PRs. Its error only means
-// that ctx is done. Without a ticket or an account for Jira there is nothing to ask.
-func (a *App) startStatusLookup(ctx context.Context, s config.Settings, prs []review.PR) (finish func() (statusLookup, error)) {
-	var keys []string
+// startStatusLookup asks Jira for the statuses of the tickets of the PRs and of the others,
+// while the caller goes on. finish waits for the answer and stores it in the tickets. Its
+// error only means that ctx is done. Without a ticket or an account for Jira there is nothing to ask.
+func (a *App) startStatusLookup(ctx context.Context, s config.Settings, prs []review.PR, others ...*review.Ticket) (finish func() (statusLookup, error)) {
+	tickets := slices.Clone(others)
 	for _, pr := range prs {
 		if pr.Ticket != nil {
-			keys = append(keys, pr.Ticket.Key)
+			tickets = append(tickets, pr.Ticket)
 		}
+	}
+	var keys []string
+	for _, ticket := range tickets {
+		keys = append(keys, ticket.Key)
 	}
 	slices.Sort(keys)
 	keys = slices.Compact(keys)
@@ -82,10 +86,8 @@ func (a *App) startStatusLookup(ctx context.Context, s config.Settings, prs []re
 		if err := ctx.Err(); err != nil {
 			return statusLookup{}, fmt.Errorf("look up the ticket statuses: %w", err)
 		}
-		for _, pr := range prs {
-			if pr.Ticket != nil {
-				pr.Ticket.Status = statuses[pr.Ticket.Key]
-			}
+		for _, ticket := range tickets {
+			ticket.Status = statuses[ticket.Key]
 		}
 		return statusLookup{err: err, some: len(statuses) > 0}, nil
 	}

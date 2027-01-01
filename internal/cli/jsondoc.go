@@ -191,15 +191,19 @@ func newMinePRJSON(pr review.PR, report prReport) minePRJSON {
 		document.CI = ciJSON{State: string(ci.State), FailedJobs: ci.Failed}
 	}
 	if pr.Ticket != nil {
-		orNull := func(text string) *string {
-			if text == "" {
-				return nil
-			}
-			return &text
-		}
-		document.Jira = &ticketJSON{Key: pr.Ticket.Key, URL: orNull(pr.Ticket.URL), Status: orNull(pr.Ticket.Status)}
+		document.Jira = newTicketJSON(pr.Ticket)
 	}
 	return document
+}
+
+func newTicketJSON(ticket *review.Ticket) *ticketJSON {
+	orNull := func(text string) *string {
+		if text == "" {
+			return nil
+		}
+		return &text
+	}
+	return &ticketJSON{Key: ticket.Key, URL: orNull(ticket.URL), Status: orNull(ticket.Status)}
 }
 
 // unknownInDocument is the state of what is not known.
@@ -234,7 +238,7 @@ func pendingReviewers(pr review.PR) []string {
 
 // deletedAccount is the login that the document has for a deleted account in a
 // thread. GitHub shows the same one on its pages. In a review the login is empty,
-// because gh-pr-tools gets reviews from gh.
+// because gh-pr-tools gets reviews from gh, other than for the PRs that track gets by number.
 const deletedAccount = "ghost"
 
 // authorAsGhWritesIt returns the login that gh gives for the author of a PR, and

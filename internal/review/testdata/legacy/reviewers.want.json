@@ -1,0 +1,523 @@
+[
+  {
+    "name": "no reviews",
+    "approved": [],
+    "waiting": []
+  },
+  {
+    "name": "requested and not reviewed",
+    "approved": [],
+    "waiting": [
+      "me requested"
+    ]
+  },
+  {
+    "name": "someone else is requested",
+    "approved": [],
+    "waiting": [
+      "ann requested"
+    ]
+  },
+  {
+    "name": "approval of the head commit",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "approval of an older commit",
+    "approved": [
+      "ann (stale)"
+    ],
+    "waiting": [
+      "ann stale approval"
+    ]
+  },
+  {
+    "name": "approval of a commit that is gone",
+    "approved": [
+      "ann (stale)"
+    ],
+    "waiting": [
+      "ann stale approval"
+    ]
+  },
+  {
+    "name": "a later comment cancels an approval",
+    "approved": [],
+    "waiting": [
+      "ann commented"
+    ]
+  },
+  {
+    "name": "a comment before an approval changes nothing",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "a dismissed approval",
+    "approved": [],
+    "waiting": [
+      "ann dismissed"
+    ]
+  },
+  {
+    "name": "changes requested, then approved",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "approved, then changes requested",
+    "approved": [],
+    "waiting": [
+      "ann changes requested"
+    ]
+  },
+  {
+    "name": "changes requested, then a comment",
+    "approved": [],
+    "waiting": [
+      "ann commented"
+    ]
+  },
+  {
+    "name": "changes requested on an older commit still count",
+    "approved": [],
+    "waiting": [
+      "ann changes requested"
+    ]
+  },
+  {
+    "name": "changes requested beside enough approvals",
+    "approved": [
+      "ann",
+      "bob"
+    ],
+    "waiting": [
+      "cid changes requested"
+    ]
+  },
+  {
+    "name": "the latest review comes first in the list",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "two reviews at the same time, the later in the list counts",
+    "approved": [],
+    "waiting": [
+      "ann changes requested"
+    ]
+  },
+  {
+    "name": "reviewers are listed by name, capitals first",
+    "approved": [
+      "bob",
+      "ann",
+      "Zoe"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "the author's own review does not count",
+    "approved": [],
+    "waiting": [
+      "ann commented"
+    ]
+  },
+  {
+    "name": "a review of a deleted account counts",
+    "approved": [
+      ""
+    ],
+    "waiting": []
+  },
+  {
+    "name": "reviews of deleted accounts count as one reviewer",
+    "approved": [],
+    "waiting": [
+      "changes requested"
+    ]
+  },
+  {
+    "name": "a draft review does not cancel an approval",
+    "approved": [
+      "me"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "only a draft review",
+    "approved": [],
+    "waiting": []
+  },
+  {
+    "name": "fresh and stale approvals",
+    "approved": [
+      "ann",
+      "bob (stale)"
+    ],
+    "waiting": [
+      "bob stale approval"
+    ]
+  },
+  {
+    "name": "threshold 2 met by fresh approvals",
+    "approved": [
+      "ann",
+      "bob"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "threshold 2 met only with a stale approval",
+    "approved": [
+      "ann",
+      "bob (stale)"
+    ],
+    "waiting": [
+      "bob stale approval"
+    ]
+  },
+  {
+    "name": "threshold 2 met by stale approvals alone",
+    "approved": [
+      "ann (stale)",
+      "bob (stale)"
+    ],
+    "waiting": [
+      "ann stale approval",
+      "bob stale approval"
+    ]
+  },
+  {
+    "name": "threshold 2 with one fresh approval",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "threshold 2 with one stale approval",
+    "approved": [
+      "ann (stale)"
+    ],
+    "waiting": [
+      "ann stale approval"
+    ]
+  },
+  {
+    "name": "threshold 2 met with a stale approval beside changes requested",
+    "approved": [
+      "ann",
+      "bob (stale)"
+    ],
+    "waiting": [
+      "cid changes requested",
+      "bob stale approval"
+    ]
+  },
+  {
+    "name": "reviewed by me, nothing new since",
+    "approved": [
+      "me"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "reviewed by me, updated since",
+    "approved": [],
+    "waiting": [
+      "me commented"
+    ]
+  },
+  {
+    "name": "reviewed by me and updated at the same moment",
+    "approved": [],
+    "waiting": [
+      "me commented"
+    ]
+  },
+  {
+    "name": "reviewed by me twice",
+    "approved": [
+      "me"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "requested again after my review",
+    "approved": [],
+    "waiting": [
+      "ann requested",
+      "me re-requested"
+    ]
+  },
+  {
+    "name": "a PR by an app, changes requested by a person with its name",
+    "approved": [
+      "ann",
+      "bob"
+    ],
+    "waiting": [
+      "some-app changes requested"
+    ]
+  },
+  {
+    "name": "a PR by an app, approved by a person with its name",
+    "approved": [
+      "some-app"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "a team of mine is requested",
+    "approved": [],
+    "waiting": [
+      "ann team:backend",
+      "bob team:backend",
+      "me team:backend"
+    ]
+  },
+  {
+    "name": "a team that I am not on is requested",
+    "approved": [],
+    "waiting": [
+      "dan team:ops",
+      "eve team:ops"
+    ]
+  },
+  {
+    "name": "a team is requested and I am on none",
+    "approved": [],
+    "waiting": [
+      "dan team:ops",
+      "eve team:ops"
+    ]
+  },
+  {
+    "name": "I and a team of mine are requested",
+    "approved": [],
+    "waiting": [
+      "me requested",
+      "ann team:backend",
+      "bob team:backend"
+    ]
+  },
+  {
+    "name": "one of two requested teams is mine",
+    "approved": [],
+    "waiting": [
+      "dan team:ops",
+      "eve team:ops",
+      "cid team:web",
+      "me team:web"
+    ]
+  },
+  {
+    "name": "a team with the name of my login is requested",
+    "approved": [],
+    "waiting": [
+      "dan team:me"
+    ]
+  },
+  {
+    "name": "someone on my team is requested",
+    "approved": [],
+    "waiting": [
+      "ann requested"
+    ]
+  },
+  {
+    "name": "a team of mine is requested and I have reviewed",
+    "approved": [],
+    "waiting": [
+      "ann team:backend",
+      "bob team:backend",
+      "me commented"
+    ]
+  },
+  {
+    "name": "a teammate approved",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "someone on no team of mine approved",
+    "approved": [
+      "dan"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "someone on no team at all approved",
+    "approved": [
+      "zoe"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "my own approval is one of my team",
+    "approved": [
+      "me"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "a stale approval of a teammate",
+    "approved": [
+      "ann (stale)"
+    ],
+    "waiting": [
+      "ann stale approval"
+    ]
+  },
+  {
+    "name": "a stale approval from outside my teams",
+    "approved": [
+      "dan (stale)"
+    ],
+    "waiting": [
+      "dan stale approval"
+    ]
+  },
+  {
+    "name": "fresh and stale approvals, from my teams and from outside",
+    "approved": [
+      "ann",
+      "cid",
+      "dan",
+      "bob (stale)",
+      "eve (stale)",
+      "me (stale)"
+    ],
+    "waiting": [
+      "bob stale approval",
+      "eve stale approval",
+      "me stale approval"
+    ]
+  },
+  {
+    "name": "a teammate approved and then commented",
+    "approved": [],
+    "waiting": [
+      "ann commented"
+    ]
+  },
+  {
+    "name": "a teammate requested changes",
+    "approved": [],
+    "waiting": [
+      "ann changes requested"
+    ]
+  },
+  {
+    "name": "a teammate on two of my teams counts once",
+    "approved": [
+      "ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "a teammate approved their own PR",
+    "approved": [],
+    "waiting": []
+  },
+  {
+    "name": "a deleted account approved, and my teams do not have it",
+    "approved": [
+      ""
+    ],
+    "waiting": []
+  },
+  {
+    "name": "approvals and no teams",
+    "approved": [
+      "ann",
+      "bob (stale)"
+    ],
+    "waiting": [
+      "bob stale approval"
+    ]
+  },
+  {
+    "name": "the login of a teammate in another case",
+    "approved": [
+      "Ann"
+    ],
+    "waiting": []
+  },
+  {
+    "name": "an approval of the newest commit by someone who is asked again",
+    "approved": [
+      "bob"
+    ],
+    "waiting": [
+      "bob re-requested"
+    ]
+  },
+  {
+    "name": "a stale approval by someone who is asked again",
+    "approved": [],
+    "waiting": [
+      "bob re-requested"
+    ]
+  },
+  {
+    "name": "approvers in the order of their approvals",
+    "approved": [
+      "zoe (stale)",
+      "cid",
+      "abe (stale)",
+      "bob (stale)",
+      "ann"
+    ],
+    "waiting": [
+      "abe stale approval",
+      "bob stale approval",
+      "zoe stale approval"
+    ]
+  },
+  {
+    "name": "the members of two teams with every kind of review",
+    "approved": [
+      "fresh",
+      "stale (stale)"
+    ],
+    "waiting": [
+      "asked requested",
+      "new team:web",
+      "comment commented",
+      "changes changes requested",
+      "dismissed dismissed",
+      "draft team:web",
+      "other team:ops",
+      "stale stale approval"
+    ]
+  },
+  {
+    "name": "someone who reviewed without being asked",
+    "approved": [],
+    "waiting": [
+      "asked re-requested",
+      "other changes requested"
+    ]
+  },
+  {
+    "name": "the author of a PR by an app is on the team",
+    "approved": [],
+    "waiting": [
+      "robot team:web",
+      "ann team:web"
+    ]
+  }
+]

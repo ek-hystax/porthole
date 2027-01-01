@@ -1,0 +1,25 @@
+#501  PROJ-51: Limit the exports|
+author: eve   updated: 3d ago   decision: awaiting approval|
+|
+PR: https://github.com/yourorg/backend/pull/501|
+Branch: exports -> release/2026.12|
+|
+Approved by:|
+  zed-has-a-long-login  (stale)  -|
+  cid                   (team) (stale)  https://t.me/cid_tg|
+  fay                     https://t.me/fay_tg|
+  hal                     -|
+  your-login            (team)  -|
+|
+Waiting on:|
+  bob                   requested          https://t.me/bob_tg|
+  dan                   re-requested       -|
+  fay                   re-requested       https://t.me/fay_tg|
+  gus                   team:data-team     -|
+  ida                   commented          -|
+  lee                   team:data-team     -|
+                        commented          -|
+  jo                    changes requested  -|
+  kim                   dismissed          -|
+  cid                   stale approval     https://t.me/cid_tg|
+  zed-has-a-long-login  stale approval     -|

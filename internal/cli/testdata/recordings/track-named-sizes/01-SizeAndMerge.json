@@ -1,0 +1,101 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SizeAndMerge",
+    "query": [
+      "query SizeAndMerge($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr501: pullRequest(number: 501) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr502: pullRequest(number: 502) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr510: pullRequest(number: 510) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr503: pullRequest(number: 503) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr504: pullRequest(number: 504) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr505: pullRequest(number: 505) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr506: pullRequest(number: 506) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr507: pullRequest(number: 507) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "owner": "yourorg",
+      "name": "backend"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "pr501": {
+            "headRefOid": "0000000000000000000000000000000000001f50",
+            "changedFiles": 3,
+            "additions": 40,
+            "deletions": 5,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "BLOCKED"
+          },
+          "pr502": {
+            "headRefOid": "0000000000000000000000000000000000001f60",
+            "changedFiles": 13,
+            "additions": 2048,
+            "deletions": 1310,
+            "mergeable": "CONFLICTING",
+            "mergeStateStatus": "DIRTY"
+          },
+          "pr510": {
+            "headRefOid": "0000000000000000000000000000000000001fe0",
+            "changedFiles": 4,
+            "additions": 12,
+            "deletions": 2,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "CLEAN"
+          },
+          "pr503": {
+            "headRefOid": "0000000000000000000000000000000000001f70",
+            "changedFiles": 2,
+            "additions": 7,
+            "deletions": 0,
+            "mergeable": "UNKNOWN",
+            "mergeStateStatus": "UNKNOWN"
+          },
+          "pr504": {
+            "headRefOid": "0000000000000000000000000000000000001f80",
+            "changedFiles": 1,
+            "additions": 1,
+            "deletions": 1,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "UNSTABLE"
+          },
+          "pr505": {
+            "headRefOid": "0000000000000000000000000000000000001f90",
+            "changedFiles": 5,
+            "additions": 60,
+            "deletions": 20,
+            "mergeable": "CONFLICTING",
+            "mergeStateStatus": "DIRTY"
+          },
+          "pr506": {
+            "headRefOid": "0000000000000000000000000000000000001fa0",
+            "changedFiles": 1,
+            "additions": 0,
+            "deletions": 9,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "DRAFT"
+          },
+          "pr507": {
+            "headRefOid": "0000000000000000000000000000000000001fb0",
+            "changedFiles": 1,
+            "additions": 1,
+            "deletions": 0,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "BEHIND"
+          }
+        }
+      }
+    }
+  }
+}
