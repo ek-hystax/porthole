@@ -102,7 +102,7 @@ func (a *App) findPR(cmd *cobra.Command, s config.Settings, ref prRef) (int, err
 		if found.More {
 			return 0, fmt.Errorf("the search for %s is incomplete, because GitHub finds more than %d open PRs. Give the number of the PR", ref.ticket, ticketSearchLimit)
 		}
-		prs := slices.DeleteFunc(found.PRs, func(pr review.PR) bool { return !review.NamesTicket(pr.Title, ref.ticket) })
+		prs := slices.DeleteFunc(found.PRs, func(pr review.PR) bool { return !pr.TitleNamesTicket(ref.ticket) })
 		slices.SortFunc(prs, func(a, b review.PR) int { return cmp.Compare(a.Number, b.Number) })
 		if len(prs) > 0 {
 			return a.pickPR(cmd, prs, "have the ticket "+ref.ticket+" in their title")

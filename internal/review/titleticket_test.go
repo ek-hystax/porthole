@@ -7,7 +7,7 @@ import (
 )
 
 // The results for ASCII are those of the search of gh-pr-tools: jq 'test("\\bPROJ-12\\b"; "i")'.
-func TestNamesTicket(t *testing.T) {
+func TestTitleNamesTicket(t *testing.T) {
 	t.Parallel()
 	for text, want := range map[string]bool{
 		"PROJ-12: Limit the exports":   true,
@@ -24,7 +24,7 @@ func TestNamesTicket(t *testing.T) {
 		"éPROJ-12":                     false,
 		"":                             false,
 	} {
-		if got := review.NamesTicket(text, "PROJ-12"); got != want {
+		if got := (review.PR{Title: text, Branch: "PROJ-12"}).TitleNamesTicket("PROJ-12"); got != want {
 			t.Errorf("%q names PROJ-12: got %v, want %v", text, got, want)
 		}
 	}

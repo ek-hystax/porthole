@@ -71,7 +71,7 @@ func (c *Client) PR(ctx context.Context, repo string, number int) (OnePR, error)
 		if !partial.onlyNotFound() {
 			return OnePR{}, fmt.Errorf("GitHub did not return everything about #%d: %w", number, partial)
 		}
-		if err := c.checkRepo(repo, data.Repository.NameWithOwner); err != nil {
+		if err := c.checkRepo(repo, data.Repository.NameWithOwner, partial); err != nil {
 			return OnePR{}, err
 		}
 		node := data.Repository.PullRequest
@@ -112,7 +112,7 @@ func (c *Client) PRsOfBranch(ctx context.Context, repo, branch string) ([]review
 	if !partial.onlyNotFound() {
 		return nil, fmt.Errorf("GitHub did not return every PR: %w", partial)
 	}
-	if err := c.checkRepo(repo, data.Repository.NameWithOwner); err != nil {
+	if err := c.checkRepo(repo, data.Repository.NameWithOwner, partial); err != nil {
 		return nil, err
 	}
 	nodes := data.Repository.PullRequests.Nodes
@@ -130,18 +130,6 @@ func (c *Client) PRsOfBranch(ctx context.Context, repo, branch string) ([]review
 // not there. An error about a part of a PR, such as a reviewer, has a longer path.
 func (e QueryErrors) onlyNotFound() bool {
 	return !slices.ContainsFunc(e, func(one QueryError) bool { return one.Type != "NOT_FOUND" || len(one.Path) == 0 || len(one.Path) > 2 })
-}
-
-// checkRepo compares the repo that was asked for with the name that GitHub has for it, which
-// is empty when it shows no such repo.
-func (c *Client) checkRepo(asked, current string) error {
-	switch {
-	case current == "":
-		return fmt.Errorf("GitHub has no repo %s, or %s has no access to it", asked, c.tokenName)
-	case !strings.EqualFold(current, asked):
-		return fmt.Errorf("the repo %s is now %s. Change it in the config file", asked, current)
-	}
-	return nil
 }
 
 // MembersOf returns every member of each team, also those of the teams nested in it. A name

@@ -35,6 +35,7 @@ func newTodoCmd(app *App) *cobra.Command {
 		},
 	}
 	addListFlags(cmd, &watching, "show more columns: when the PR was updated and opened, CI, its size, and whether it can be merged")
+	addDraftsFlag(cmd)
 	return cmd
 }
 

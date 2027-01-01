@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -234,17 +236,32 @@ var (
 	emailPattern      = regexp.MustCompile(`^[^\s@:/]+@[^\s@:/]+$`)
 	handlePattern     = regexp.MustCompile(`^[A-Za-z0-9_]{1,32}$`)
 	jiraPrefixPattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,19}$`)
-	prOrTicketPattern = regexp.MustCompile(`^(?:#?[1-9][0-9]{0,9}|[A-Za-z][A-Za-z0-9_]{0,19}-[0-9]{1,10})$`)
-	prLinkPattern     = regexp.MustCompile(`^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9_-]{1,39}/[A-Za-z0-9._-]{1,100}/pull/[1-9][0-9]{0,9})(?:[/?#].*)?$`)
+	prNumberPattern   = regexp.MustCompile(`^#?([1-9][0-9]{0,9})$`)
+	ticketPattern     = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,19}-[0-9]{1,10}$`)
+	prLinkPattern     = regexp.MustCompile(`^(?i:https?://)?(?i:www\.)?(?i:github\.com)/([A-Za-z0-9_-]{1,39}/[A-Za-z0-9._-]{1,100}/pull/)([1-9][0-9]{0,9})(?:[/?#].*)?$`)
 )
 
-// trackEntry checks a PR number, a ticket key or a PR link. Of a link it keeps
-// only the part that names the PR.
-func trackEntry(text string) (string, bool) {
-	if m := prLinkPattern.FindStringSubmatch(text); m != nil {
-		return "https://github.com/" + m[1], true
+// TrackEntry checks a PR number, a ticket key, or a link to a PR or a ticket. Of a link it
+// keeps only the part that names one of them. The command "track" reads its arguments with
+// this too, so that they and the "track" list of a profile have the same forms.
+func TrackEntry(text string) (string, bool) {
+	// GitHub has no larger numbers. The patterns leave out a negative one, for which it would
+	// refuse the whole query, with all the other PRs in it.
+	fits := func(number string) bool {
+		_, err := strconv.ParseInt(number, 10, 32)
+		return err == nil
 	}
-	return text, prOrTicketPattern.MatchString(text)
+	if m := prLinkPattern.FindStringSubmatch(text); m != nil {
+		return "https://github.com/" + m[1] + m[2], fits(m[2])
+	}
+	if m := prNumberPattern.FindStringSubmatch(text); m != nil {
+		return text, fits(m[1])
+	}
+	if link, err := url.Parse(text); err == nil && (link.Scheme == "https" || link.Scheme == "http") {
+		// The link to a ticket on a Jira board has the key as a parameter.
+		text = cmp.Or(link.Query().Get("selectedIssue"), path.Base(link.Path))
+	}
+	return text, ticketPattern.MatchString(text)
 }
 
 func watchedLogin(text string) (string, bool) {
@@ -273,7 +290,7 @@ func (r *reader) profile(key, value *yaml.Node) profile {
 			{"jira_prefix", r.matching(&p.jiraPrefix, jiraPrefixPattern, "a Jira project key such as PROJ")},
 			{"approval_threshold", r.threshold(&p.approvalThreshold)},
 			{"thread_watch_users", r.list(&p.threadWatchUsers, watchedLogin, "a GitHub login")},
-			{"track", r.list(&p.track, trackEntry, "a PR number, a PR link or a Jira ticket")},
+			{"track", r.list(&p.track, TrackEntry, "a PR number, a PR link or a Jira ticket")},
 			{"github", r.github(&p.github)},
 			{"jira", r.jira(&p.jira)},
 		})

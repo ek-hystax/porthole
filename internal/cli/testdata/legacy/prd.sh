@@ -1,20 +1,10 @@
 #!/usr/bin/env bash
 # Runs "prd" of gh-pr-tools with the arguments after the first one, and prints its text with
-# ␛ in place of the escape character and a bar at the end of each line. The first argument is
-# the lib directory of gh-pr-tools, at the commit that SOURCE names. SETS names the recordings
-# that it runs on. With STATUSES=yes the profile has an account for Jira.
-#
-# To make the stored files again, run this here:
-#
-#     STATUSES=yes SETS="prd mine-teams prd-jira" bash prd.sh "$LIB" 501 > prd.txt
-#     SETS="prd-approved mine-teams" bash prd.sh "$LIB" 502 > prd-approved.txt
-#     SETS="prd-stale mine-teams" bash prd.sh "$LIB" 503 > prd-stale.txt
-#     SETS="prd-nobody" bash prd.sh "$LIB" 504 > prd-nobody.txt
-#
-# "SETS='prd-ticket prd mine-teams' bash prd.sh "$LIB" PROJ-51" and "SETS='prd-branch prd
-# mine-teams' bash prd.sh "$LIB" exports" print what 501 does, without the status.
+# ␛ in place of the escape character and a bar at the end of each line. SETS names the
+# recordings that it runs on. With STATUSES=yes the profile has an account for Jira. SOURCE
+# has the commands.
 set -euo pipefail
-lib="$1"
+lib="$1" # the lib directory of gh-pr-tools
 shift
 sets="$SETS"
 source "$(dirname "${BASH_SOURCE[0]}")/tools.sh"

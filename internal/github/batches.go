@@ -14,6 +14,9 @@ import (
 const (
 	checksPerRequest = 30
 	mergesPerRequest = 10
+	// prsPerRequest is for the other lookups. GitHub refused a request for 400 PRs because of
+	// what it costs, and 300 worked.
+	prsPerRequest = 100
 	// parallelBatches is low, because GitHub refuses bursts of slow requests.
 	parallelBatches = 3
 )

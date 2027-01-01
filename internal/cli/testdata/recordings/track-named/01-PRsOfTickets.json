@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "PRsOfTickets",
+    "query": [
+      "query PRsOfTickets($owner: String!, $name: String!, $search0: String!, $search1: String!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  t0: search(type: ISSUE, first: 100, query: $search0) { issueCount nodes { ... on PullRequest { number title headRefName } } }",
+      "  t1: search(type: ISSUE, first: 100, query: $search1) { issueCount nodes { ... on PullRequest { number title headRefName } } }",
+      "}"
+    ],
+    "variables": {
+      "search1": "repo:yourorg/backend is:pr in:title PROJ-99",
+      "owner": "yourorg",
+      "name": "backend",
+      "search0": "repo:yourorg/backend is:pr in:title PROJ-34"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "t0": {
+          "issueCount": 4,
+          "nodes": [
+            {
+              "number": 510,
+              "title": "Use the limits (proj-34)",
+              "headRefName": "feature/proj-34/use"
+            },
+            {
+              "number": 502,
+              "title": "PROJ-34: Read the limits from the config file",
+              "headRefName": "limits"
+            },
+            {
+              "number": 520,
+              "title": "PROJ: fix 34 typos",
+              "headRefName": "typos"
+            },
+            {
+              "number": 521,
+              "title": "PROJ-345: Something else, 34",
+              "headRefName": "other"
+            }
+          ]
+        },
+        "t1": {
+          "issueCount": 0,
+          "nodes": []
+        }
+      }
+    }
+  }
+}

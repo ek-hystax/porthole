@@ -12,7 +12,13 @@ import (
 
 // Tool runs one of the two tools with the arguments of a case and returns what
 // it printed.
-type Tool func(ctx context.Context, args ...string) (string, error)
+type Tool func(ctx context.Context, args ...string) (Output, error)
+
+// Output is what a tool printed.
+type Output struct {
+	Text   string // on stdout, which is compared
+	Errors string // on stderr
+}
 
 // GhPrTools is the old tool, which gh runs as an extension. gh is the path of
 // gh, and the errors that the tool prints go to stderr.
@@ -26,14 +32,15 @@ func Porthole(binary, profile string, stderr io.Writer) Tool {
 }
 
 func program(name string, stderr io.Writer, path string, first ...string) Tool {
-	return func(ctx context.Context, args ...string) (string, error) {
+	return func(ctx context.Context, args ...string) (Output, error) {
 		cmd := exec.CommandContext(ctx, path, slices.Concat(first, args)...) //nolint:gosec // starting the given program is the purpose
-		cmd.Stderr = stderr
+		var errs strings.Builder
+		cmd.Stderr = io.MultiWriter(stderr, &errs)
 		out, err := cmd.Output()
 		if err != nil {
-			return "", fmt.Errorf("%s %s: %w", name, strings.Join(args, " "), err)
+			return Output{}, fmt.Errorf("%s %s: %w", name, strings.Join(args, " "), err)
 		}
-		return string(out), nil
+		return Output{Text: string(out), Errors: errs.String()}, nil
 	}
 }
 
@@ -62,16 +69,16 @@ func Check(ctx context.Context, c Case, oldTool, newTool Tool, logf func(format 
 		if err != nil {
 			return Result{}, err
 		}
-		moved, err := c.compare(source{"the first run of gh-pr-tools", before}, source{"the second run of gh-pr-tools", after})
+		moved, err := c.compare(source{"the first run of gh-pr-tools", before.Text}, source{"the second run of gh-pr-tools", after.Text})
 		if err != nil {
 			return Result{}, err
 		}
 		if moved.Same() {
-			result, err := c.compare(source{"gh-pr-tools", after}, source{"porthole", output}, c.Allowed...)
+			result, err := c.compare(source{"gh-pr-tools", after.Text}, source{"porthole", output.Text}, allowedAfter(after.Errors, c.Allowed)...)
 			// GitHub works out the merge state of a PR in the background, after someone has
 			// asked for it. Until then it is "unknown". When it stays like this for one of
 			// the tools only, they do differ.
-			if err != nil || result.Same() || retries == maxRetries || !oneIsUnknown(c.mergeStates(after), c.mergeStates(output)) {
+			if err != nil || result.Same() || retries == maxRetries || !oneIsUnknown(c.mergeStates(after.Text), c.mergeStates(output.Text)) {
 				return result, err
 			}
 			logf("Only one of the tools has a merge state that is unknown, so GitHub may still work it out")
@@ -85,6 +92,17 @@ func Check(ctx context.Context, c Case, oldTool, newTool Tool, logf func(format 
 		logf("Trying again, %d of %d", retries+1, maxRetries)
 		before = after // the next run of the new tool is between two old ones again
 	}
+}
+
+// allowedAfter returns the allowances that count when gh-pr-tools has printed these errors.
+func allowedAfter(errs string, allowed []Allowance) []Allowance {
+	var counting []Allowance
+	for _, a := range allowed {
+		if strings.Contains(errs, a.OnlyAfter) {
+			counting = append(counting, a)
+		}
+	}
+	return counting
 }
 
 // source is an output and what an error calls the run it came from.

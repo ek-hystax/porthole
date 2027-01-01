@@ -18,6 +18,6 @@ func newRootCmd(app *App, name string) *cobra.Command {
 		SilenceUsage:  true,
 	}
 	root.PersistentFlags().StringP(profileFlag, "p", "", "use the profile `NAME` instead of the one for this checkout")
-	root.AddCommand(newTodoCmd(app), newMineCmd(app), newPrdCmd(app), newProfileCmd(app))
+	root.AddCommand(newTodoCmd(app), newMineCmd(app), newTrackCmd(app), newPrdCmd(app), newProfileCmd(app))
 	return root
 }

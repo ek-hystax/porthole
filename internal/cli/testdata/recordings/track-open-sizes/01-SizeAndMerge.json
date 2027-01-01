@@ -1,0 +1,65 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SizeAndMerge",
+    "query": [
+      "query SizeAndMerge($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr505: pullRequest(number: 505) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr501: pullRequest(number: 501) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr504: pullRequest(number: 504) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "    pr506: pullRequest(number: 506) { headRefOid changedFiles additions deletions mergeable mergeStateStatus }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "owner": "yourorg",
+      "name": "backend"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "pr505": {
+            "headRefOid": "0000000000000000000000000000000000001f90",
+            "changedFiles": 5,
+            "additions": 60,
+            "deletions": 20,
+            "mergeable": "CONFLICTING",
+            "mergeStateStatus": "DIRTY"
+          },
+          "pr501": {
+            "headRefOid": "0000000000000000000000000000000000001f50",
+            "changedFiles": 3,
+            "additions": 40,
+            "deletions": 5,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "BLOCKED"
+          },
+          "pr504": {
+            "headRefOid": "0000000000000000000000000000000000001f80",
+            "changedFiles": 1,
+            "additions": 1,
+            "deletions": 1,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "UNSTABLE"
+          },
+          "pr506": {
+            "headRefOid": "0000000000000000000000000000000000001fa0",
+            "changedFiles": 1,
+            "additions": 0,
+            "deletions": 9,
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "DRAFT"
+          }
+        }
+      }
+    }
+  }
+}
