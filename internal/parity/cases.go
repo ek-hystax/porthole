@@ -36,4 +36,9 @@ var Cases = []Case{
 	{Args: []string{"todo"}, Text: true},
 	{Args: []string{"todo", "--long"}, Text: true},
 	{Args: []string{"todo", "--short-links", "--short-labels"}, Text: true},
+	{Args: []string{"mine", "--json"}},
+	{Args: []string{"mine", "--json", "--include-assigned", "--include-drafts"}},
+	{Args: []string{"mine"}, Text: true},
+	{Args: []string{"mine", "--long"}, Text: true},
+	{Args: []string{"mine", "--include-assigned", "--include-drafts", "--short-links", "--short-labels"}, Text: true},
 }

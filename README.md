@@ -47,6 +47,8 @@ It runs the old tool, the new one and the old one again, for each command line i
 
 A table is compared as text, with its spaces and without colours and links. `gh-pr-tools` counts characters to line up its columns, and Porthole counts how much room they take on the screen. So a title with an emoji or with wide characters, such as Chinese ones, shows as a difference in the spaces.
 
+A check can fail and then have a newer run without a start time. `gh` gives that run the year 1, so `gh-pr-tools` takes it for the oldest and says `fail`. Porthole takes it for the newest and says `pending`. This is rare: GitHub gives most runs a start time while they are still in the queue.
+
 The report can hold private titles and logins. It goes to the terminal only. Do not paste it into an issue or a commit.
 
 ## Licence

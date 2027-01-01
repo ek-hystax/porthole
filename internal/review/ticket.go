@@ -9,7 +9,7 @@ import (
 // Ticket is the ticket that a PR belongs to.
 type Ticket struct {
 	Key    string // such as "PROJ-12"
-	URL    string // its page
+	URL    string // its page, or empty when it is not known
 	Status string // in the words of the tracker, or empty when it is not known
 }
 

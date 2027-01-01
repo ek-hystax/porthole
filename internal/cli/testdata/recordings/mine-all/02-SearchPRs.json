@@ -1,0 +1,190 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        assignees(first: 100) { nodes { login } }",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug name } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {"limit": 30, "name": "backend", "owner": "yourorg", "search": "assignee:@me is:open sort:created-asc repo:yourorg/backend type:pr"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {"nameWithOwner": "yourorg/backend"},
+        "viewer": {"login": "your-login"},
+        "search": {
+          "pageInfo": {"hasNextPage": false},
+          "nodes": [
+            {
+              "number": 304,
+              "title": "Handed over by ann, see PROJ-99",
+              "url": "https://github.com/yourorg/backend/pull/304",
+              "isDraft": false,
+              "createdAt": "2026-12-11T09:00:00Z",
+              "updatedAt": "2026-12-27T09:00:00Z",
+              "headRefName": "feature/proj-21/handover",
+              "headRefOid": "0000000000000000000000000000000000000130",
+              "assignees": {"nodes": [{"login": "bob"}, {"login": "your-login"}]},
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "bob"}}]},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-6",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T09:00:00Z",
+                    "author": {"login": "eve"},
+                    "commit": {"oid": "0000000000000000000000000000000000000130"}
+                  },
+                  {
+                    "id": "review-7",
+                    "state": "CHANGES_REQUESTED",
+                    "submittedAt": "2026-12-21T09:00:00Z",
+                    "author": {"login": "cid"},
+                    "commit": {"oid": "0000000000000000000000000000000000000130"}
+                  },
+                  {
+                    "id": "review-8",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-22T09:00:00Z",
+                    "author": {"login": "bob"},
+                    "commit": {"oid": "0000000000000000000000000000000000000130"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 305,
+              "title": "Opened by me and assigned to me",
+              "url": "https://github.com/yourorg/backend/pull/305",
+              "isDraft": false,
+              "createdAt": "2026-12-12T09:00:00Z",
+              "updatedAt": "2026-12-28T09:00:00Z",
+              "headRefName": "PROJ-40",
+              "headRefOid": "0000000000000000000000000000000000000131",
+              "assignees": {"nodes": [{"login": "your-login"}]},
+              "author": {"__typename": "User", "login": "your-login"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-9",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T09:00:00Z",
+                    "author": {"login": "ann"},
+                    "commit": {"oid": "0000000000000000000000000000000000000131"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 306,
+              "title": "Update the dependencies",
+              "url": "https://github.com/yourorg/backend/pull/306",
+              "isDraft": false,
+              "createdAt": "2026-12-12T09:00:00Z",
+              "updatedAt": "2026-12-21T09:00:00Z",
+              "headRefName": "deps",
+              "headRefOid": "0000000000000000000000000000000000000132",
+              "assignees": {"nodes": [{"login": "your-login"}]},
+              "author": {"__typename": "Bot", "login": "some-app"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {"pageInfo": {"hasNextPage": false}, "nodes": []}
+            },
+            {
+              "number": 307,
+              "title": "Opened by an account that is deleted",
+              "url": "https://github.com/yourorg/backend/pull/307",
+              "isDraft": false,
+              "createdAt": "2026-12-20T09:00:00Z",
+              "updatedAt": "2026-12-22T09:00:00Z",
+              "headRefName": "PROJ-55",
+              "headRefOid": "0000000000000000000000000000000000000133",
+              "assignees": {"nodes": [{"login": "your-login"}]},
+              "author": null,
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-10",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-21T09:00:00Z",
+                    "author": null,
+                    "commit": {"oid": "0000000000000000000000000000000000000001"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 308,
+              "title": "A thread without its last comment",
+              "url": "https://github.com/yourorg/backend/pull/308",
+              "isDraft": false,
+              "createdAt": "2026-12-21T09:00:00Z",
+              "updatedAt": "2026-12-26T14:00:00Z",
+              "headRefName": "branch-308",
+              "headRefOid": "0000000000000000000000000000000000000134",
+              "assignees": {"nodes": [{"login": "your-login"}]},
+              "author": {"__typename": "User", "login": "dan"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "your-login"}}]},
+              "reviews": {"pageInfo": {"hasNextPage": false}, "nodes": []}
+            },
+            {
+              "number": 309,
+              "title": "I have a draft review",
+              "url": "https://github.com/yourorg/backend/pull/309",
+              "isDraft": false,
+              "createdAt": "2026-12-29T13:15:00Z",
+              "updatedAt": "2026-12-29T13:59:40Z",
+              "headRefName": "bug/proj-7",
+              "headRefOid": "0000000000000000000000000000000000000135",
+              "assignees": {"nodes": [{"login": "your-login"}]},
+              "author": {"__typename": "User", "login": "dan"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-11",
+                    "state": "PENDING",
+                    "submittedAt": null,
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "0000000000000000000000000000000000000135"}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

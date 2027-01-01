@@ -2,6 +2,7 @@ package parity
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/google/go-cmp/cmp"
@@ -26,4 +27,27 @@ func CompareText(oldText, newText string, allowed ...Allowance) Result {
 	}
 	result.diff = cmp.Diff(strings.Split(oldText, "\n"), strings.Split(newText, "\n"))
 	return result
+}
+
+// numberOrLink is what the PR column of a table holds.
+var numberOrLink = regexp.MustCompile(`^(?:#|https://\S+/pull/)\d+$`)
+
+// mergeStatesInTable reads the MERGE column, which is the last one of a table that has it.
+// A title can also name a PR, but its column is before the one of the PR.
+func mergeStatesInTable(text string) map[string]string {
+	header, rows, _ := strings.Cut(colourOrLink.ReplaceAllString(text, ""), "\n")
+	if !strings.HasSuffix(strings.TrimSpace(header), " MERGE") {
+		return nil
+	}
+	states := map[string]string{}
+	for row := range strings.Lines(rows) {
+		words := strings.Fields(row)
+		for _, word := range slices.Backward(words) {
+			if numberOrLink.MatchString(word) {
+				states[word] = words[len(words)-1]
+				break
+			}
+		}
+	}
+	return states
 }

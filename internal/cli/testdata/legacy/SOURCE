@@ -6,16 +6,27 @@ the end of a line is there so that no editor cuts the spaces off.
 
 A fake gh gives the recorded answers of GitHub to it, in the form that gh 2.96 gives
 them. So an author who is an app is "app/name", and one whose account is deleted is
-"app/".
+"app/". A check that has not started has the year 1 as its start time.
 
 In todo-statuses.txt the profile has an account for Jira. A fake curl gives the answer in
 recordings/todo-table-jira, which is written by hand. In the others the profile has only
 the site.
 
+The files mine*.txt hold the tables that "mine" prints for the recordings whose names start
+with "mine", and mine.json the document of "mine --json", laid out by jq. The code and the
+fakes are the same. The document has the time of the test too.
+
 To make the files again, run this here, with LIB as the lib directory of a checkout of
-gh-pr-tools:
+gh-pr-tools. Both scripts use tools.sh:
 
     bash todo.sh "$LIB" > todo.txt
     bash todo.sh "$LIB" --long > todo-long.txt
     bash todo.sh "$LIB" --long --short-links --short-labels > todo-short.txt
     STATUSES=yes bash todo.sh "$LIB" --long > todo-statuses.txt
+
+    SETS="mine mine-teams" bash mine.sh "$LIB" > mine.txt
+    export SETS="mine-all mine-all-sizes mine-teams"
+    bash mine.sh "$LIB" -a -d > mine-all.txt
+    bash mine.sh "$LIB" -a -d --long --short-links --short-labels > mine-short.txt
+    STATUSES=yes SETS="$SETS mine-all-jira" bash mine.sh "$LIB" -a -d --long > mine-statuses.txt
+    STATUSES=yes SETS="mine-all mine-all-sizes mine-all-jira-titles" bash mine.sh "$LIB" --json -a -d > mine.json

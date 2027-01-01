@@ -46,7 +46,8 @@ var ErrMoving = errors.New("nothing was compared: gh-pr-tools never printed the 
 
 // Check runs the old tool, the new one and the old one again, and compares the
 // new output with the old. When the two old outputs differ, the live data
-// changed, and it tries again. It tells logf about each retry.
+// changed, and it tries again. It also does so when only one tool knows the merge state
+// of a PR. It tells logf about each retry.
 func Check(ctx context.Context, c Case, oldTool, newTool Tool, logf func(format string, args ...any)) (Result, error) {
 	before, err := oldTool(ctx, c.Args...)
 	if err != nil {
@@ -66,12 +67,20 @@ func Check(ctx context.Context, c Case, oldTool, newTool Tool, logf func(format 
 			return Result{}, err
 		}
 		if moved.Same() {
-			return c.compare(source{"gh-pr-tools", after}, source{"porthole", output}, c.Allowed...)
-		}
-		// This is not the report of a Result, which would blame Porthole.
-		logf("The two runs of gh-pr-tools differ, so the live data changed (-first +second):\n%s", moved.diff)
-		if retries == maxRetries {
-			return Result{}, ErrMoving
+			result, err := c.compare(source{"gh-pr-tools", after}, source{"porthole", output}, c.Allowed...)
+			// GitHub works out the merge state of a PR in the background, after someone has
+			// asked for it. Until then it is "unknown". When it stays like this for one of
+			// the tools only, they do differ.
+			if err != nil || result.Same() || retries == maxRetries || !oneIsUnknown(c.mergeStates(after), c.mergeStates(output)) {
+				return result, err
+			}
+			logf("Only one of the tools has a merge state that is unknown, so GitHub may still work it out")
+		} else {
+			// This is not the report of a Result, which would blame Porthole.
+			logf("The two runs of gh-pr-tools differ, so the live data changed (-first +second):\n%s", moved.diff)
+			if retries == maxRetries {
+				return Result{}, ErrMoving
+			}
 		}
 		logf("Trying again, %d of %d", retries+1, maxRetries)
 		before = after // the next run of the new tool is between two old ones again
@@ -80,6 +89,36 @@ func Check(ctx context.Context, c Case, oldTool, newTool Tool, logf func(format 
 
 // source is an output and what an error calls the run it came from.
 type source struct{ name, text string }
+
+// mergeStates returns the merge state of each PR in the output, by the number or the link
+// that the output has for the PR. An output without merge states has none.
+func (c Case) mergeStates(output string) map[string]string {
+	if c.Text {
+		return mergeStatesInTable(output)
+	}
+	document, err := source{text: output}.decode()
+	if err != nil {
+		return nil
+	}
+	states := map[string]string{}
+	for _, pr := range prs(document) {
+		if state, ok := pr["mergeState"].(string); ok {
+			states[prName(pr)] = state
+		}
+	}
+	return states
+}
+
+// oneIsUnknown says whether there is a PR whose merge state only one of the tools knows.
+func oneIsUnknown(older, newer map[string]string) bool {
+	const unknown = "unknown"
+	for pr, state := range older {
+		if other, ok := newer[pr]; ok && (state == unknown) != (other == unknown) {
+			return true
+		}
+	}
+	return false
+}
 
 func (c Case) compare(older, newer source, allowed ...Allowance) (Result, error) {
 	if c.Text {

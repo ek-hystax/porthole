@@ -47,11 +47,21 @@ func TestCheck(t *testing.T) {
 	doc := func(second int, title string) string {
 		return fmt.Sprintf(`{"generatedAt": "2026-12-01T09:00:0%dZ", "prs": [{"number": 1, "title": %q}]}`, second, title)
 	}
+	both := func(first, second string) string {
+		return fmt.Sprintf(`{"prs": [{"number": 1, "mergeState": %q}, {"number": 2, "mergeState": %q}]}`, first, second)
+	}
+	merge := func(state string) string { return both("clean", state) }
+	const (
+		hosts   = `{"prs": [{"number": 1, "mergeState": "clean"}, {"number": 2, "title": "Handle unknown hosts", "mergeState": "clean"}]}`
+		noHosts = `{"prs": [{"number": 1, "mergeState": "clean"}]}`
+	)
 	tests := map[string]struct {
 		old, new []string
 		same     bool
 		err      error
 		retries  int
+		// unsettled says that a try can fail because of the merge state.
+		unsettled bool
 	}{
 		"both old runs agree with the new one": {
 			old: []string{doc(1, "One"), doc(3, "One")}, new: []string{doc(2, "One")}, same: true,
@@ -67,6 +77,29 @@ func TestCheck(t *testing.T) {
 		"the data moves three times": {
 			old: []string{doc(1, "One"), doc(3, "Two"), doc(5, "Three"), doc(7, "Four"), doc(9, "Four")},
 			new: []string{doc(2, "One"), doc(4, "Two"), doc(6, "Three"), doc(8, "Four")}, same: true, retries: 3,
+		},
+		// GitHub works out the merge state in the background, so any run can come too early.
+		"Porthole runs before GitHub knows the merge state": {
+			old: []string{merge("clean"), merge("clean"), merge("clean")}, new: []string{merge("unknown"), merge("clean")},
+			same: true, retries: 1, unsettled: true,
+		},
+		"both old runs are before GitHub knows the merge state": {
+			old: []string{merge("unknown"), merge("unknown"), merge("clean"), merge("clean")}, new: []string{merge("clean"), merge("clean"), merge("clean")},
+			same: true, retries: 2, unsettled: true,
+		},
+		"Porthole never knows the merge state": {
+			old: slices.Repeat([]string{merge("clean")}, 5), new: slices.Repeat([]string{merge("unknown")}, 4), retries: 3, unsettled: true,
+		},
+		"each tool knows the merge state of another PR": {
+			old: []string{both("unknown", "clean"), both("unknown", "clean"), both("clean", "clean"), both("clean", "clean")}, new: []string{both("clean", "unknown"), both("clean", "clean"), both("clean", "clean")},
+			same: true, retries: 2, unsettled: true,
+		},
+		// The word is in a title, and no merge state is unknown.
+		"Porthole lacks a PR about something unknown": {
+			old: []string{hosts, hosts}, new: []string{noHosts},
+		},
+		"another merge state": {
+			old: []string{merge("clean"), merge("clean")}, new: []string{merge("dirty")},
 		},
 		"the data never stops moving": {
 			old: []string{doc(1, "One"), doc(3, "Two"), doc(5, "Three"), doc(7, "Four"), doc(9, "Five")},
@@ -91,6 +124,12 @@ func TestCheck(t *testing.T) {
 			if want := "old" + strings.Repeat(" new old", tt.retries+1); strings.Join(calls, " ") != want {
 				t.Errorf("the tools ran in the order %q, want %q", calls, want)
 			}
+			if tt.unsettled {
+				if !strings.Contains(log.String(), "Only one of the tools has a merge state that is unknown") {
+					t.Errorf("the log does not say why there was a retry:\n%s", log.String())
+				}
+				return
+			}
 			moves := tt.retries
 			if tt.err != nil {
 				moves++ // the last try, which has no retry after it
@@ -100,6 +139,42 @@ func TestCheck(t *testing.T) {
 			}
 			if moves > 0 && !strings.Contains(log.String(), `"Two"`) {
 				t.Errorf("the log does not show what changed:\n%s", log.String())
+			}
+		})
+	}
+}
+
+// A table has the merge state too.
+func TestCheckWaitsForTheMergeStateInATable(t *testing.T) {
+	t.Parallel()
+	for name, pr := range map[string]string{"with numbers": "#7", "with links": "https://github.com/yourorg/backend/pull/7"} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			row := func(state string) string {
+				return "TITLE      PR  MERGE\nOne        \x1b[4;36m" + pr + "\x1b[0m  " + state + "\nRevert #7  #8  clean\n"
+			}
+			got, err := parity.Check(t.Context(), parity.Case{Args: []string{"todo", "--json"}, Text: true},
+				script(t, row("clean"), row("clean"), row("clean")), script(t, row("unknown"), row("clean")), t.Logf)
+			if err != nil || got.String() != "same" {
+				t.Errorf("got the report %q and the error %v, want same after a retry", got, err)
+			}
+		})
+	}
+}
+
+// Only the merge state is worth a retry, and script fails the test when there is one.
+func TestCheckTakesNoOtherWordInATableForAMergeState(t *testing.T) {
+	t.Parallel()
+	for name, tables := range map[string][2]string{
+		"in a title":          {"TITLE    PR  MERGE\nunknown  #7  clean\n", "TITLE  PR  MERGE\nknown  #7  clean\n"},
+		"without that column": {"TITLE  PR  JIRA STATUS\nOne    #7  unknown\n", "TITLE  PR  JIRA STATUS\nOne    #7  Done\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got, err := parity.Check(t.Context(), parity.Case{Args: []string{"todo", "--json"}, Text: true},
+				script(t, tables[0], tables[0]), script(t, tables[1]), t.Logf)
+			if err != nil || got.Same() {
+				t.Errorf("got the report %q and the error %v, want a difference", got, err)
 			}
 		})
 	}

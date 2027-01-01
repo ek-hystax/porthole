@@ -1,0 +1,4 @@
+{
+  "request": {"method": "GET", "url": "https://yourorg.atlassian.net/_edge/tenant_info"},
+  "response": {"status": 200, "body": {"cloudId": "00000000-0000-4000-8000-000000000001"}}
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,18 +19,57 @@ import (
 // new field does not count.
 const schemaVersion = 1
 
-type todoDocument struct {
-	SchemaVersion int          `json:"schemaVersion"`
-	Command       string       `json:"command"`
-	GeneratedAt   time.Time    `json:"generatedAt"`
-	Repo          string       `json:"repo"`
-	Viewer        string       `json:"viewer"`
-	PRs           []todoPRJSON `json:"prs"`
+// document is what a command prints. PR is the form that a PR has there.
+type document[PR any] struct {
+	SchemaVersion int       `json:"schemaVersion"`
+	Command       string    `json:"command"`
+	GeneratedAt   time.Time `json:"generatedAt"`
+	Repo          string    `json:"repo"`
+	Viewer        string    `json:"viewer"`
+	PRs           []PR      `json:"prs"`
+}
+
+func newDocument[PR any](command string, report prReport, form func(review.PR) PR) document[PR] {
+	d := document[PR]{
+		SchemaVersion: schemaVersion,
+		Command:       command,
+		GeneratedAt:   report.loadedAt.UTC().Truncate(time.Second),
+		Repo:          report.repo,
+		Viewer:        report.viewer,
+	}
+	for _, pr := range report.prs {
+		d.PRs = append(d.PRs, form(pr))
+	}
+	return d
 }
 
 type todoPRJSON struct {
 	prJSON
 	RequestedFromMe bool `json:"requestedFromMe"`
+}
+
+type minePRJSON struct {
+	prJSON
+	CI         ciJSON `json:"ci"`
+	MergeState string `json:"mergeState"`
+	// PendingReviewers are logins and names of teams.
+	PendingReviewers []string `json:"pendingReviewers"`
+	// Jira is null when the PR names no ticket.
+	Jira *ticketJSON `json:"jira"`
+}
+
+type ciJSON struct {
+	// State is "unknown" when the lookup failed. gh-pr-tools prints no document then.
+	State      string   `json:"state"`
+	FailedJobs []string `json:"failedJobs"`
+}
+
+type ticketJSON struct {
+	Key string `json:"key"`
+	// URL is null without a Jira site.
+	URL *string `json:"url"`
+	// Status is null when it is not known.
+	Status *string `json:"status"`
 }
 
 // prJSON has the fields that a PR has in the document of every command.
@@ -80,8 +120,9 @@ type threadJSON struct {
 	Excerpt       string    `json:"excerpt"` // of the last comment
 }
 
-func newPRJSON(pr review.PR, threshold int, viewer string, watched review.WatchList) prJSON {
-	approval := pr.Approval(threshold)
+// newPRJSON lists the threads that listed says yes to.
+func newPRJSON(pr review.PR, report prReport, listed func(review.Thread) bool) prJSON {
+	approval := pr.Approval(report.threshold)
 	document := prJSON{
 		Number:    pr.Number,
 		URL:       pr.URL,
@@ -108,26 +149,26 @@ func newPRJSON(pr review.PR, threshold int, viewer string, watched review.WatchL
 		document.Reviews = append(document.Reviews, out)
 	}
 	if pr.Threads != nil {
-		document.Threads, document.ThreadsTruncated = new(newThreadsJSON(pr, viewer, watched)), pr.Threads.More
+		document.Threads, document.ThreadsTruncated = new(newThreadsJSON(pr, report, listed)), pr.Threads.More
 	}
 	return document
 }
 
-// newThreadsJSON lists the threads that the viewer opened. A thread without a
+// newThreadsJSON lists the threads that listed says yes to. A thread without a
 // last comment has nothing to show and is left out. Its comments are deleted, or
 // GitHub could not give the last one.
-func newThreadsJSON(pr review.PR, viewer string, watched review.WatchList) []threadJSON {
+func newThreadsJSON(pr review.PR, report prReport, listed func(review.Thread) bool) []threadJSON {
 	var list []threadJSON
 	for _, t := range pr.Threads.List {
-		if t.Last == nil || !t.OpenedBy(viewer) {
+		if t.Last == nil || !listed(t) {
 			continue
 		}
 		list = append(list, threadJSON{
 			ID:            t.ID,
-			State:         string(pr.ThreadState(t, viewer)),
-			Opener:        t.Opener,
+			State:         string(pr.ThreadState(t, report.viewer)),
+			Opener:        cmp.Or(t.Opener, deletedAccount),
 			LastAuthor:    cmp.Or(t.Last.Author, deletedAccount),
-			Watched:       watched.Has(t.Opener),
+			Watched:       report.watched.Has(t.Opener),
 			CommentCount:  t.Comments,
 			Path:          t.Path,
 			URL:           t.Last.URL,
@@ -136,6 +177,59 @@ func newThreadsJSON(pr review.PR, viewer string, watched review.WatchList) []thr
 		})
 	}
 	return list
+}
+
+func newMinePRJSON(pr review.PR, report prReport) minePRJSON {
+	document := minePRJSON{
+		prJSON:           newPRJSON(pr, report, func(review.Thread) bool { return true }),
+		CI:               ciJSON{State: unknownInDocument},
+		MergeState:       mergeStateInDocument(pr.Merge),
+		PendingReviewers: pendingReviewers(pr),
+	}
+	if pr.Checks != nil {
+		ci := pr.Checks.CI()
+		document.CI = ciJSON{State: string(ci.State), FailedJobs: ci.Failed}
+	}
+	if pr.Ticket != nil {
+		orNull := func(text string) *string {
+			if text == "" {
+				return nil
+			}
+			return &text
+		}
+		document.Jira = &ticketJSON{Key: pr.Ticket.Key, URL: orNull(pr.Ticket.URL), Status: orNull(pr.Ticket.Status)}
+	}
+	return document
+}
+
+// unknownInDocument is the state of what is not known.
+const unknownInDocument = "unknown"
+
+// mergeStateInDocument is not Merge.State, which a table shows: a PR with a conflict is
+// "dirty" here, as GitHub says, and everything that gh-pr-tools does not name is "unknown".
+func mergeStateInDocument(merge *review.Merge) string {
+	if merge != nil {
+		switch merge.Status {
+		case review.MergeBehind, review.MergeBlocked, review.MergeClean, review.MergeDirty, review.MergeUnstable, "draft", "has_hooks":
+			return string(merge.Status)
+		default:
+		}
+	}
+	return unknownInDocument
+}
+
+// maxPendingReviewers is how many of them the document names.
+const maxPendingReviewers = 20
+
+func pendingReviewers(pr review.PR) []string {
+	var names []string
+	for _, r := range pr.Requested {
+		name := cmp.Or(r.Login, r.TeamName)
+		if name != "" && len(names) < maxPendingReviewers && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 // deletedAccount is the login that the document has for a deleted account in a

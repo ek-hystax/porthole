@@ -1,0 +1,126 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        assignees(first: 100) { nodes { login } }",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug name } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {"limit": 30, "name": "backend", "owner": "yourorg", "search": "author:@me is:open -is:draft sort:created-asc repo:yourorg/backend type:pr"}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {"nameWithOwner": "yourorg/backend"},
+        "viewer": {"login": "your-login"},
+        "search": {
+          "pageInfo": {"hasNextPage": false},
+          "nodes": [
+            {
+              "number": 301,
+              "title": "Rename the queue of the mail service",
+              "url": "https://github.com/yourorg/backend/pull/301",
+              "isDraft": false,
+              "createdAt": "2026-06-01T09:00:00Z",
+              "updatedAt": "2026-12-29T12:00:00Z",
+              "headRefName": "PROJ-12-rename-queue",
+              "headRefOid": "000000000000000000000000000000000000012d",
+              "assignees": {"nodes": []},
+              "author": {"__typename": "User", "login": "your-login"},
+              "reviewRequests": {
+                "nodes": [
+                  {"requestedReviewer": {"login": "bob"}},
+                  {"requestedReviewer": {"combinedSlug": "yourorg/server-team", "name": "Server Team"}},
+                  {"requestedReviewer": {}},
+                  {"requestedReviewer": {"combinedSlug": "yourorg/old-servers", "name": "Server Team"}}
+                ]
+              },
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-1",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-20T09:00:00Z",
+                    "author": {"login": "cid"},
+                    "commit": {"oid": "000000000000000000000000000000000000012d"}
+                  },
+                  {
+                    "id": "review-2",
+                    "state": "COMMENTED",
+                    "submittedAt": "2026-12-20T10:00:00Z",
+                    "author": {"login": "your-login"},
+                    "commit": {"oid": "000000000000000000000000000000000000012d"}
+                  },
+                  {
+                    "id": "review-3",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-21T09:00:00Z",
+                    "author": {"login": "ann"},
+                    "commit": {"oid": "000000000000000000000000000000000000012d"}
+                  }
+                ]
+              }
+            },
+            {
+              "number": 302,
+              "title": "PROJ-31: Read the limits from the config file, and stop with a clear message when one is wrong",
+              "url": "https://github.com/yourorg/backend/pull/302",
+              "isDraft": false,
+              "createdAt": "2026-11-14T09:00:00Z",
+              "updatedAt": "2026-12-15T09:00:00Z",
+              "headRefName": "limits",
+              "headRefOid": "000000000000000000000000000000000000012e",
+              "assignees": {"nodes": []},
+              "author": {"__typename": "User", "login": "your-login"},
+              "reviewRequests": {"nodes": []},
+              "reviews": {
+                "pageInfo": {"hasNextPage": false},
+                "nodes": [
+                  {
+                    "id": "review-4",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-10T09:00:00Z",
+                    "author": {"login": "dan"},
+                    "commit": {"oid": "0000000000000000000000000000000000000001"}
+                  },
+                  {
+                    "id": "review-5",
+                    "state": "APPROVED",
+                    "submittedAt": "2026-12-16T09:00:00Z",
+                    "author": {"login": "bob"},
+                    "commit": {"oid": "000000000000000000000000000000000000012e"}
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

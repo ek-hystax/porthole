@@ -33,11 +33,14 @@ type PR struct {
 	Ticket *Ticket
 }
 
-// Reviewer is a person or a team whose review is asked for. One of the fields is
-// empty.
+// Reviewer is a person or a team whose review is asked for. Login is empty for a team,
+// and the rest is empty for a person.
 type Reviewer struct {
 	Login string
 	Team  string // with the organization, such as "yourorg/backend"
+	// TeamName is how the team is called, such as "Backend Team". It is empty when the
+	// command does not ask for it.
+	TeamName string
 }
 
 // Review is one review of a PR.
