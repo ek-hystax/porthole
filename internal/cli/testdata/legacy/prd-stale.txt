@@ -1,0 +1,14 @@
+␛[32m#503␛[0m  Queue the exports|
+␛[2mauthor:␛[0m ␛[36mann␛[0m   ␛[2mupdated:␛[0m 1w ago   ␛[2mdecision:␛[0m ␛[32mapproved␛[0m␛[33m (stale)␛[0m|
+|
+␛[2mPR:␛[0m https://github.com/yourorg/backend/pull/503|
+␛[2mJira:␛[0m https://yourorg.atlassian.net/browse/PROJ-52|
+␛[2mBranch:␛[0m proj-52/queue -> exports|
+|
+Approved by:|
+  ␛[32mcid␛[0m  ␛[2m(team)␛[0m ␛[33m(stale)␛[0m  https://t.me/cid_tg|
+  ␛[32mhal␛[0m  ␛[33m(stale)␛[0m  -|
+|
+Waiting on:|
+  cid  ␛[33mstale approval␛[0m  https://t.me/cid_tg|
+  hal  ␛[33mstale approval␛[0m  -|

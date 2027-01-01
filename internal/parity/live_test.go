@@ -42,7 +42,16 @@ func TestParity(t *testing.T) {
 	if len(named) == 0 {
 		t.Log("PORTHOLE_PARITY_TRACK is not set, so this run does not cover PRs and tickets that are named")
 	}
-	for _, c := range slices.Concat(parity.Cases, named) {
+	// The cases of prd need a PR of the repo. Without one, the rest is still compared.
+	var prdCases []parity.Case
+	listed, err := withEmptyCache(t, parity.GhPrTools("gh", profile, t.Output()))(t.Context(), parity.PrdSource...)
+	if err == nil {
+		prdCases, err = parity.PrdCases(listed.Text)
+	}
+	if err != nil {
+		t.Errorf("prd is not compared: %v", err)
+	}
+	for _, c := range slices.Concat(parity.Cases, named, prdCases) {
 		// One after the other, because GitHub limits how fast one may search.
 		t.Run(c.String(), func(t *testing.T) {
 			oldTool := withEmptyCache(t, parity.GhPrTools("gh", profile, t.Output()))

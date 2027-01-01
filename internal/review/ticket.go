@@ -20,10 +20,16 @@ type TicketPattern struct{ regexp *regexp.Regexp }
 // the prefix. Without a prefix, any word with a hyphen and a number after it counts.
 func NewTicketPattern(prefix string) TicketPattern {
 	project := cmp.Or(regexp.QuoteMeta(prefix), "[A-Z]+")
+	return TicketPattern{wordPattern(project + "-[0-9]+")}
+}
+
+// wordPattern finds what the pattern matches when it is a word of its own, in upper or lower
+// case. An underscore is a part of a word. The word is the first group.
+func wordPattern(pattern string) *regexp.Regexp {
 	// \b knows only the letters of ASCII, and would find a key inside of a word in
 	// another script.
 	const wordPart = `\pL\pM\pN\p{Pc}`
-	return TicketPattern{regexp.MustCompile(`(?i)(?:^|[^` + wordPart + `])(` + project + `-[0-9]+)(?:[^` + wordPart + `]|$)`)}
+	return regexp.MustCompile(`(?i)(?:^|[^` + wordPart + `])(` + pattern + `)(?:[^` + wordPart + `]|$)`)
 }
 
 // Find returns the first key in the first text that has one, or "". A key can be

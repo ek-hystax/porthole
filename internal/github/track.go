@@ -105,21 +105,6 @@ func (c *Client) OpenPRs(ctx context.Context, repo string, limit int, withReques
 	}
 }
 
-// checkRepo returns an error for a repo that GitHub does not show or that has a new name.
-// current is the name in an answer.
-func (c *Client) checkRepo(repo, current string, partial QueryErrors) error {
-	notFound := func(e QueryError) bool { return e.Type == "NOT_FOUND" }
-	switch {
-	case current == "" && len(partial) > 0 && !slices.ContainsFunc(partial, notFound):
-		return fmt.Errorf("GitHub did not return the repo %s: %w", repo, partial)
-	case current == "":
-		return fmt.Errorf("GitHub has no repo %s, or %s has no access to it", repo, c.tokenName)
-	case !strings.EqualFold(current, repo):
-		return fmt.Errorf("the repo %s is now %s. Change it in the config file", repo, current)
-	}
-	return nil
-}
-
 // NumberedPRs is the result of asking for PRs by their numbers.
 type NumberedPRs struct {
 	PRs []review.PR // in the order of the numbers

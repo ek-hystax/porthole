@@ -21,6 +21,10 @@ with "track", and track*.json its documents. track.txt and track.json are about 
 and the others about PRs and tickets that are named. In the tables of those, the author whose
 account is deleted is "null", because gh-pr-tools gets them from GitHub and not from gh.
 
+The files prd*.txt hold the text that "prd" prints for the recordings whose names start with
+"prd". prd.sh adds what only that command asks to the fake gh, and a map of Telegram handles.
+In prd.txt the profile has an account for Jira.
+
 To make the files again, run this here, with LIB as the lib directory of a checkout of
 gh-pr-tools. The scripts use tools.sh:
 
@@ -44,3 +48,14 @@ gh-pr-tools. The scripts use tools.sh:
     bash track.sh "$LIB" --long "${named[@]}" > track-named.txt
     bash track.sh "$LIB" --long --short-links --short-labels "${named[@]}" > track-short.txt
     STATUSES=yes SETS="$SETS track-named-json" bash track.sh "$LIB" --json "${named[@]}" > track-named.json
+
+    STATUSES=yes SETS="prd mine-teams prd-jira" bash prd.sh "$LIB" 501 > prd.txt
+    SETS="prd-approved mine-teams" bash prd.sh "$LIB" 502 > prd-approved.txt
+    SETS="prd-stale mine-teams" bash prd.sh "$LIB" 503 > prd-stale.txt
+    SETS="prd-nobody" bash prd.sh "$LIB" 504 > prd-nobody.txt
+
+The first of these prints the same for a ticket and for a branch, when the recordings of the
+search are there too:
+
+    STATUSES=yes SETS="prd-ticket prd mine-teams prd-jira" bash prd.sh "$LIB" PROJ-51 | diff - prd.txt
+    STATUSES=yes SETS="prd-branch prd mine-teams prd-jira" bash prd.sh "$LIB" exports | diff - prd.txt

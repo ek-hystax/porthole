@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "PR",
+    "query": [
+      "query PR($owner: String!, $name: String!, $number: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    nameWithOwner",
+      "    pullRequest(number: $number) {",
+      "      number",
+      "      title",
+      "      url",
+      "      isDraft",
+      "      createdAt",
+      "      updatedAt",
+      "      headRefName",
+      "      headRefOid",
+      "      baseRefName",
+      "      author { __typename login }",
+      "      reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "      reviews(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id state submittedAt author { login } commit { oid } } }",
+      "    }",
+      "  }",
+      "  viewer { login }",
+      "}"
+    ],
+    "variables": {"owner": "yourorg", "name": "backend", "number": 502, "after": null}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend",
+          "pullRequest": {
+            "number": 502,
+            "title": "Update the dependencies",
+            "url": "https://github.com/yourorg/backend/pull/502",
+            "isDraft": false,
+            "createdAt": "2026-12-01T09:00:00Z",
+            "updatedAt": "2026-12-29T13:30:00Z",
+            "headRefName": "updates",
+            "headRefOid": "new",
+            "baseRefName": "main",
+            "author": {"__typename": "Bot", "login": "robot"},
+            "reviewRequests": {"nodes": []},
+            "reviews": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {"id": "review-14", "state": "APPROVED", "submittedAt": "2026-12-28T09:00:00Z", "author": {"login": "hal"}, "commit": {"oid": "new"}},
+                {"id": "review-15", "state": "APPROVED", "submittedAt": "2026-12-28T08:00:00Z", "author": {"login": "gus"}, "commit": {"oid": "new"}}
+              ]
+            }
+          }
+        },
+        "viewer": {"login": "your-login"}
+      }
+    }
+  }
+}

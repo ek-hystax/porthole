@@ -1,0 +1,86 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "SearchPRs",
+    "query": [
+      "query SearchPRs($owner: String!, $name: String!, $search: String!, $limit: Int!) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $limit) {",
+      "    pageInfo { hasNextPage }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        isDraft",
+      "        createdAt",
+      "        updatedAt",
+      "        headRefName",
+      "        headRefOid",
+      "        author { __typename login }",
+      "        reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "        reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {"owner": "yourorg", "name": "backend", "search": "PROJ-51 in:title is:open repo:yourorg/backend type:pr", "limit": 100}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {"nameWithOwner": "yourorg/backend"},
+        "viewer": {"login": "your-login"},
+        "search": {
+          "pageInfo": {"hasNextPage": false},
+          "nodes": [
+            {
+              "number": 501,
+              "title": "PROJ-51: Limit the exports",
+              "url": "https://github.com/yourorg/backend/pull/501",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-20T14:00:00Z",
+              "headRefName": "exports",
+              "headRefOid": "new",
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "cid"}}]},
+              "reviews": {"pageInfo": {"hasNextPage": false}, "nodes": []}
+            },
+            {
+              "number": 505,
+              "title": "Part 51 of PROJ-510",
+              "url": "https://github.com/yourorg/backend/pull/505",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-20T14:00:00Z",
+              "headRefName": "other",
+              "headRefOid": "new",
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "cid"}}]},
+              "reviews": {"pageInfo": {"hasNextPage": false}, "nodes": []}
+            },
+            {
+              "number": 506,
+              "title": "PROJ-51-UI. Show the limit of the exports",
+              "url": "https://github.com/yourorg/backend/pull/506",
+              "isDraft": false,
+              "createdAt": "2026-12-01T09:00:00Z",
+              "updatedAt": "2026-12-20T14:00:00Z",
+              "headRefName": "exports-ui",
+              "headRefOid": "new",
+              "author": {"__typename": "User", "login": "ann"},
+              "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "cid"}}]},
+              "reviews": {"pageInfo": {"hasNextPage": false}, "nodes": []}
+            }
+          ]
+        }
+      }
+    }
+  }
+}

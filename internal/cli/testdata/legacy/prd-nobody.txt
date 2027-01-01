@@ -1,0 +1,10 @@
+␛[32m#504␛[0m  PROJ-53 Raise the limits|
+␛[2mauthor:␛[0m ␛[36mann␛[0m   ␛[2mupdated:␛[0m just now   ␛[2mdecision:␛[0m ␛[33mawaiting approval␛[0m|
+|
+␛[2mPR:␛[0m https://github.com/yourorg/backend/pull/504|
+␛[2mJira:␛[0m https://yourorg.atlassian.net/browse/PROJ-53|
+␛[2mBranch:␛[0m limits -> main|
+|
+Waiting on:|
+  cid  ␛[33mrequested␛[0m       https://t.me/cid_tg|
+  gus  ␛[33mteam:data-team␛[0m  -|
