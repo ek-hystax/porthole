@@ -1,0 +1,6 @@
+␛[32m3␛[0m␛[2m of 5 closed PRs still have a branch␛[0m|
+|
+␛[2mPR    TITLE                                                                             BRANCH                   MERGED  CLOSED   URL                                        ␛[0m|
+␛[32m#430␛[0m  Try another queue                                                                 ␛[36mspike/queue␛[0m              ␛[2m-␛[0m       ␛[2m2mo ago␛[0m  ␛[2mhttps://github.com/yourorg/backend/pull/430␛[0m|
+␛[32m#377␛[0m  Keep the connection to the mail server open between two jobs, and close it when   ␛[36mPROJ-40-mail-connection␛[0m  ␛[32myes␛[0m     ␛[2m3w ago␛[0m   ␛[2mhttps://github.com/yourorg/backend/pull/377␛[0m|
+␛[32m#512␛[0m  Show the limits on the status page                                                ␛[36mPROJ-77-status-limits␛[0m    ␛[32myes␛[0m     ␛[2m2h ago␛[0m   ␛[2mhttps://github.com/yourorg/backend/pull/512␛[0m|

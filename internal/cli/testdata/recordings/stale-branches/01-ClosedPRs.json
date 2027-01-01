@@ -1,0 +1,101 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "ClosedPRs",
+    "query": [
+      "query ClosedPRs($owner: String!, $name: String!, $search: String!, $size: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $size, after: $after) {",
+      "    issueCount",
+      "    pageInfo { hasNextPage endCursor }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        closedAt",
+      "        mergedAt",
+      "        headRefName",
+      "        headRef { id }",
+      "        author { login }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "after": null,
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "author:@me is:closed sort:updated-desc repo:yourorg/backend type:pr",
+      "size": 100
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "issueCount": 5,
+          "pageInfo": {
+            "hasNextPage": true,
+            "endCursor": "cursor-3"
+          },
+          "nodes": [
+            {
+              "number": 512,
+              "title": "Show the limits on the status page",
+              "url": "https://github.com/yourorg/backend/pull/512",
+              "closedAt": "2026-12-29T11:15:00Z",
+              "mergedAt": "2026-12-29T11:15:00Z",
+              "headRefName": "PROJ-77-status-limits",
+              "headRef": {
+                "id": "ref-512"
+              },
+              "author": {
+                "login": "your-login"
+              }
+            },
+            {
+              "number": 498,
+              "title": "Remove the old importer",
+              "url": "https://github.com/yourorg/backend/pull/498",
+              "closedAt": "2026-12-20T09:00:00Z",
+              "mergedAt": "2026-12-20T09:00:00Z",
+              "headRefName": "remove-importer",
+              "headRef": null,
+              "author": {
+                "login": "your-login"
+              }
+            },
+            {
+              "number": 430,
+              "title": "Try another queue",
+              "url": "https://github.com/yourorg/backend/pull/430",
+              "closedAt": "2026-10-02T09:00:00Z",
+              "mergedAt": null,
+              "headRefName": "spike/queue",
+              "headRef": {
+                "id": "ref-430"
+              },
+              "author": {
+                "login": "your-login"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "ClosedPRs",
+    "query": [
+      "query ClosedPRs($owner: String!, $name: String!, $search: String!, $size: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $size, after: $after) {",
+      "    issueCount",
+      "    pageInfo { hasNextPage endCursor }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        closedAt",
+      "        mergedAt",
+      "        headRefName",
+      "        headRef { id }",
+      "        author { login }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "after": "cursor-3",
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "author:@me is:closed sort:updated-desc repo:yourorg/backend type:pr",
+      "size": 100
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "issueCount": 5,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "cursor-5"
+          },
+          "nodes": [
+            {
+              "number": 377,
+              "title": "Keep the connection to the mail server open between two jobs, and close it when nothing was sent for a minute",
+              "url": "https://github.com/yourorg/backend/pull/377",
+              "closedAt": "2026-12-08T09:00:00Z",
+              "mergedAt": "2026-12-08T09:00:00Z",
+              "headRefName": "PROJ-40-mail-connection",
+              "headRef": {
+                "id": "ref-377"
+              },
+              "author": {
+                "login": "your-login"
+              }
+            },
+            {
+              "number": 351,
+              "title": "Fix a typo",
+              "url": "https://github.com/yourorg/backend/pull/351",
+              "closedAt": "2026-05-02T09:00:00Z",
+              "mergedAt": null,
+              "headRefName": "fix-typo",
+              "headRef": null,
+              "author": {
+                "login": "your-login"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

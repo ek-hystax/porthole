@@ -1,0 +1,7 @@
+<green>4</><dim> of 5 closed PRs still have a branch</>|
+|
+<dim>PR    TITLE              AUTHOR      BRANCH          MERGED  CLOSED    URL                                        </>|
+<link https://github.com/yourorg/backend/pull/590><green>#590</></link>  Add the audit log  <cyan>ghost</>       <cyan>audit-log</>       <green>yes</>     <dim>22mo ago</>  <link https://github.com/yourorg/backend/pull/590><dim>https://github.com/yourorg/backend/pull/590</></link>|
+<link https://github.com/yourorg/backend/pull/604><green>#604</></link>  Update the linter  <cyan>some-bot</>    <cyan>deps/linter</>     <green>yes</>     <dim>3d ago</>    <link https://github.com/yourorg/backend/pull/604><dim>https://github.com/yourorg/backend/pull/604</></link>|
+<link https://github.com/yourorg/backend/pull/603><green>#603</></link>  Update the parser  <cyan>some-bot</>    <cyan>deps/parser</>     <dim>-</>       <dim>3d ago</>    <link https://github.com/yourorg/backend/pull/603><dim>https://github.com/yourorg/backend/pull/603</></link>|
+<link https://github.com/yourorg/backend/pull/588><green>#588</></link>  Rename a setting   <cyan>your-login</>  <cyan>rename-setting</>  <green>yes</>     <dim>just now</>  <link https://github.com/yourorg/backend/pull/588><dim>https://github.com/yourorg/backend/pull/588</></link>|

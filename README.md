@@ -49,6 +49,10 @@ A table is compared as text, with its spaces and without colours and links. `gh-
 
 A check can fail and then have a newer run without a start time. `gh` gives that run the year 1, so `gh-pr-tools` takes it for the oldest and says `fail`. Porthole takes it for the newest and says `pending`. This is rare: GitHub gives most runs a start time while they are still in the queue.
 
+`stale-branches` leaves out a PR that is open again, because its branch is in use. GitHub's search can find such a PR as closed for a while. `gh-pr-tools` lists it then, with "-" as the time it was closed, and counts it in the line above the table. So the two can differ shortly after someone has opened a PR again.
+
+`stale-branches` also links the number and the URL of each PR, and `gh-pr-tools` does not. The comparison leaves out links, so this does not show as a difference.
+
 The report can hold private titles and logins. It goes to the terminal only. Do not paste it into an issue or a commit.
 
 ## Licence

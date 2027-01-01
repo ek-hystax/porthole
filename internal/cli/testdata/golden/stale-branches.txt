@@ -1,0 +1,7 @@
+4 of 5 closed PRs still have a branch|
+|
+PR    TITLE              AUTHOR      BRANCH          MERGED  CLOSED    URL                                        |
+#590  Add the audit log  ghost       audit-log       yes     22mo ago  https://github.com/yourorg/backend/pull/590|
+#604  Update the linter  some-bot    deps/linter     yes     3d ago    https://github.com/yourorg/backend/pull/604|
+#603  Update the parser  some-bot    deps/parser     -       3d ago    https://github.com/yourorg/backend/pull/603|
+#588  Rename a setting   your-login  rename-setting  yes     just now  https://github.com/yourorg/backend/pull/588|

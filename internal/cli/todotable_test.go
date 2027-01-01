@@ -156,14 +156,18 @@ func TestTheTodoTableMatchesGhPrTools(t *testing.T) {
 	}
 }
 
-// checkLegacyTable compares a table with a stored one of gh-pr-tools.
-func checkLegacyTable(t *testing.T, file, table string) {
+// checkLegacyTable compares a table with a stored one of gh-pr-tools. Each of changes makes
+// one intended difference to the old table first. Everything else has to be the same.
+func checkLegacyTable(t *testing.T, file, table string, changes ...func(old string) string) {
 	t.Helper()
 	stored, err := os.ReadFile(filepath.Join("testdata", "legacy", file))
 	if err != nil {
 		t.Fatal(err)
 	}
 	old := strings.NewReplacer("␛", "\x1b", "|\n", "\n").Replace(string(stored))
+	for _, change := range changes {
+		old = change(old)
+	}
 	// The check on a live repo compares in this way.
 	if result := parity.CompareText(old, table); result.String() != "same" {
 		t.Errorf("the parity check says: %s", result)

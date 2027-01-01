@@ -41,4 +41,7 @@ var Cases = []Case{
 	{Args: []string{"mine"}, Text: true},
 	{Args: []string{"mine", "--long"}, Text: true},
 	{Args: []string{"mine", "--include-assigned", "--include-drafts", "--short-links", "--short-labels"}, Text: true},
+	{Args: []string{"stale-branches"}, Text: true},
+	{Args: []string{"stale-branches", "--limit", "5"}, Text: true},
+	{Args: []string{"stale-branches", "--all"}, Text: true},
 }

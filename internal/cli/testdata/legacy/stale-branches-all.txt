@@ -1,0 +1,7 @@
+␛[32m4␛[0m␛[2m of 5 closed PRs still have a branch␛[0m|
+|
+␛[2mPR    TITLE              AUTHOR      BRANCH          MERGED  CLOSED    URL                                        ␛[0m|
+␛[32m#590␛[0m  Add the audit log  ␛[36mghost␛[0m       ␛[36maudit-log␛[0m       ␛[32myes␛[0m     ␛[2m22mo ago␛[0m  ␛[2mhttps://github.com/yourorg/backend/pull/590␛[0m|
+␛[32m#604␛[0m  Update the linter  ␛[36msome-bot␛[0m    ␛[36mdeps/linter␛[0m     ␛[32myes␛[0m     ␛[2m3d ago␛[0m    ␛[2mhttps://github.com/yourorg/backend/pull/604␛[0m|
+␛[32m#603␛[0m  Update the parser  ␛[36msome-bot␛[0m    ␛[36mdeps/parser␛[0m     ␛[2m-␛[0m       ␛[2m3d ago␛[0m    ␛[2mhttps://github.com/yourorg/backend/pull/603␛[0m|
+␛[32m#588␛[0m  Rename a setting   ␛[36myour-login␛[0m  ␛[36mrename-setting␛[0m  ␛[32myes␛[0m     ␛[2mjust now␛[0m  ␛[2mhttps://github.com/yourorg/backend/pull/588␛[0m|
