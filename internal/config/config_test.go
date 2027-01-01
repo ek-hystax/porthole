@@ -641,6 +641,7 @@ func TestLoadAcceptsEveryFormOfASetting(t *testing.T) {
 		"PR link to a tab":       "track: [https://github.com/yourorg/backend/pull/4512/files]",
 		"PR link to a comment":   `track: ["https://github.com/yourorg/backend/pull/4512#discussion_r123"]`,
 		"PR link without https":  "track: [github.com/yourorg/backend/pull/4512]",
+		"largest PR number":      "track: [2147483647]",
 		"bot with its suffix":    `thread_watch_users: ["some-bot[bot]"]`,
 		"login that is a number": "username: 12345",
 		"managed user as org":    "org: some-login_corp",
@@ -666,10 +667,35 @@ func TestTrackKeepsOnlyThePRPartOfALink(t *testing.T) {
 		want + "/files#diff-0123456789012345678901234567890123456789012345678901234567890123",
 		want + "?token=fake",
 		"www.github.com/yourorg/backend/pull/12/",
+		"HTTPS://GitHub.com/yourorg/backend/pull/12",
 	} {
 		got := settings(t, "profiles: {backend: {repo: yourorg/backend, track: ['"+link+"']}}", "backend", config.Flags{}, nil).Track
 		if diff := cmp.Diff([]string{want}, got); diff != "" {
 			t.Errorf("Track for %s (-want +got):\n%s", link, diff)
+		}
+	}
+}
+
+func TestTrackKeepsOnlyTheKeyOfALinkToATicket(t *testing.T) {
+	t.Parallel()
+	for _, link := range []string{
+		"https://yourorg.atlassian.net/browse/PROJ-12",
+		"https://someone:fake-token@yourorg.atlassian.net/browse/PROJ-12/?focusedId=1#comment",
+		"https://yourorg.atlassian.net/jira/software/projects/PROJ/boards/1?selectedIssue=PROJ-12&token=fake",
+	} {
+		got := settings(t, "profiles: {backend: {repo: yourorg/backend, track: ['"+link+"']}}", "backend", config.Flags{}, nil).Track
+		if diff := cmp.Diff([]string{"PROJ-12"}, got); diff != "" {
+			t.Errorf("Track for %s (-want +got):\n%s", link, diff)
+		}
+	}
+}
+
+// For a negative number, GitHub refuses the whole query, with all the other PRs in it.
+func TestTrackRefusesWhatIsNoPRNumber(t *testing.T) {
+	t.Parallel()
+	for _, entry := range []string{"0", "-5", "#-5", "0160", "2147483648", "https://github.com/yourorg/backend/pull/2147483648", "https://github.com/yourorg/backend/issues/12"} {
+		if got, ok := config.TrackEntry(entry); ok {
+			t.Errorf("TrackEntry(%q) = %q, want it refused", entry, got)
 		}
 	}
 }

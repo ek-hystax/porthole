@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up gh-pr-tools for todo.sh and mine.sh, which source this file. They set $lib, the
+# Sets up gh-pr-tools for todo.sh, mine.sh and track.sh, which source this file. They set $lib, the
 # lib directory of gh-pr-tools, and $sets, the names of the recordings to answer with. The
 # function gh_pr_tools then runs a command. With STATUSES=yes the profile has an account for
 # Jira.
@@ -66,9 +66,11 @@ case "$arguments" in
     fi
     jq -s --arg search "$(option --search)" --arg fields "$(option --json)" --argjson details "$details" '
       ($search | gsub(" +"; " ")) as $search
-      | [.[] | select(.request.operation == "SearchPRs" and (.request.variables.search | startswith($search + " ")))]
+      | [.[] | if $search == "is:open sort:created-asc"
+          then select(.request.operation == "OpenPRs") | .response.body.data.repository.pullRequests.nodes
+          else select(.request.operation == "SearchPRs" and (.request.variables.search | startswith($search + " ")))
+            | .response.body.data.search.nodes end]
       | if length == 1 then .[0] else error("no recording of the search \($search)") end
-      | .response.body.data.search.nodes
       | map(
           (.author // {login: ""}) as $author
           | $details["pr\(.number)"] as $more
@@ -89,6 +91,13 @@ case "$arguments" in
           | with_entries(select(.key | IN($fields | split(",")[]))))' $RECORDINGS ;;
   "api graphql --input -")
     query=$(jq -r .query)
+    if [[ "$query" == *":search("* ]]; then
+      # Both tools have to search for the same tickets, in the same order.
+      recorded=$(jq -r 'select(.request.operation == "PRsOfTickets") | .request.variables | to_entries[] | select(.key | startswith("search")) | "\(.key) \(.value)"' $RECORDINGS | sort | cut -d' ' -f2-)
+      [ "$(grep -oE 'repo:[^"]+' <<<"$query")" = "$recorded" ] || fail "other searches than in the recording"
+      answers PRsOfTickets | jq '{data: .}'
+      exit
+    fi
     operation=ReviewThreads
     if [[ "$query" == *"after:"* ]]; then operation=MoreReviewThreads; fi
     # Both tools have to ask for the same pages.
@@ -96,6 +105,11 @@ case "$arguments" in
     recorded=$(jq -r "select(.request.operation == \"$operation\") | .request.query[]" $RECORDINGS | pages)
     [ "$(pages <<<"$query")" = "$recorded" ] || fail "other pages than in the recording of $operation"
     answers "$operation" | jq '{data: .}' ;;
+  "api graphql "*rollupCommits:*)
+    numbers() { grep -oE 'pullRequest\(number: ?[0-9]+' | tr -d ' ' | sort; }
+    recorded=$(jq -r 'select(.request.operation == "PRsByNumber") | .request.query[]' $RECORDINGS | numbers)
+    [ "$(numbers <<<"$arguments")" = "$recorded" ] || fail "other PRs than in the recording of PRsByNumber"
+    { answers PRsByNumber; answers Checks; answers SizeAndMerge; } | jq -s '{data: (reduce .[] as $part ({}; . * $part))}' ;;
   "api graphql "*userLogins*)
     answers Teams | jq '{data: {organization: {teams: {nodes: [.repositoryOwner.teams.nodes[] | .slug = (.combinedSlug | split("/")[1])]}}}}' ;;
   "api graphql "*"team(slug:"*)

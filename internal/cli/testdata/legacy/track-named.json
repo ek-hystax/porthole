@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "command": "track",
+  "generatedAt": "2026-12-29T14:00:00Z",
+  "repo": "yourorg/backend",
+  "viewer": "your-login",
+  "prs": [
+    {
+      "number": 501,
+      "url": "https://github.com/yourorg/backend/pull/501",
+      "title": "Rename the queue of the mail service",
+      "branch": "proj-12-rename-queue",
+      "author": "ann",
+      "isDraft": false,
+      "createdAt": "2026-11-01T09:00:00Z",
+      "updatedAt": "2026-12-27T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001f50",
+      "reviews": [
+        {
+          "id": "review-1",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-20T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f50"
+        },
+        {
+          "id": "review-2",
+          "author": "eve",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-19T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f51"
+        },
+        {
+          "id": "review-3",
+          "author": "ann",
+          "state": "COMMENTED",
+          "submittedAt": "2026-12-20T10:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f50"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "cid"
+        ],
+        "staleApprovers": [
+          "eve"
+        ],
+        "changesRequestedBy": [],
+        "decision": "approved_stale"
+      },
+      "threads": [
+        {
+          "id": "thread-1",
+          "state": "answered",
+          "opener": "bob",
+          "lastAuthor": "ann",
+          "watched": false,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/501#discussion_r1",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        },
+        {
+          "id": "thread-2",
+          "state": "pending",
+          "opener": "bob",
+          "lastAuthor": "bob",
+          "watched": false,
+          "commentCount": 1,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/501#discussion_r2",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Why not both?"
+        },
+        {
+          "id": "thread-3",
+          "state": "pending",
+          "opener": "some-bot",
+          "lastAuthor": "some-bot",
+          "watched": true,
+          "commentCount": 1,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/501#discussion_r3",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        },
+        {
+          "id": "thread-4",
+          "state": "resolved",
+          "opener": "A-Lead",
+          "lastAuthor": "ann",
+          "watched": true,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/501#discussion_r4",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        },
+        {
+          "id": "thread-5",
+          "state": "pending",
+          "opener": "your-login",
+          "lastAuthor": "your-login",
+          "watched": false,
+          "commentCount": 3,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/501#discussion_r5",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "pass",
+        "failedJobs": []
+      },
+      "mergeState": "blocked",
+      "pendingReviewers": [
+        "bob",
+        "Server Team",
+        "some-bot"
+      ],
+      "jira": {
+        "key": "PROJ-12",
+        "url": "https://yourorg.atlassian.net/browse/PROJ-12",
+        "status": "Approved"
+      },
+      "state": "open",
+      "closedAt": null
+    },
+    {
+      "number": 502,
+      "url": "https://github.com/yourorg/backend/pull/502",
+      "title": "PROJ-34: Read the limits from the config file",
+      "branch": "limits",
+      "author": "bob",
+      "isDraft": false,
+      "createdAt": "2026-10-01T09:00:00Z",
+      "updatedAt": "2026-12-01T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001f60",
+      "reviews": [
+        {
+          "id": "review-4",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-11-20T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f60"
+        },
+        {
+          "id": "review-5",
+          "author": "eve",
+          "state": "APPROVED",
+          "submittedAt": "2026-11-19T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f61"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "cid"
+        ],
+        "staleApprovers": [
+          "eve"
+        ],
+        "changesRequestedBy": [],
+        "decision": "approved_stale"
+      },
+      "threads": [
+        {
+          "id": "thread-6",
+          "state": "pending",
+          "opener": "cid",
+          "lastAuthor": "cid",
+          "watched": false,
+          "commentCount": 1,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/502#discussion_r6",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        },
+        {
+          "id": "thread-7",
+          "state": "answered",
+          "opener": "some-bot",
+          "lastAuthor": "bob",
+          "watched": true,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/502#discussion_r7",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "fail",
+        "failedJobs": [
+          "CI / test"
+        ]
+      },
+      "mergeState": "dirty",
+      "pendingReviewers": [
+        "eve"
+      ],
+      "jira": {
+        "key": "PROJ-34",
+        "url": "https://yourorg.atlassian.net/browse/PROJ-34",
+        "status": "Review"
+      },
+      "state": "merged",
+      "closedAt": "2026-12-01T09:00:00Z"
+    },
+    {
+      "number": 510,
+      "url": "https://github.com/yourorg/backend/pull/510",
+      "title": "Use the limits (proj-34)",
+      "branch": "feature/proj-34/use",
+      "author": "ann",
+      "isDraft": false,
+      "createdAt": "2026-12-15T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001fe0",
+      "reviews": [
+        {
+          "id": "review-12",
+          "author": "bob",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-16T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001fe0"
+        },
+        {
+          "id": "review-13",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-16T10:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001fe1"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "bob"
+        ],
+        "staleApprovers": [
+          "cid"
+        ],
+        "changesRequestedBy": [],
+        "decision": "approved_stale"
+      },
+      "threads": [
+        {
+          "id": "thread-11",
+          "state": "resolved",
+          "opener": "eve",
+          "lastAuthor": "eve",
+          "watched": false,
+          "commentCount": 1,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/510#discussion_r11",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "pass",
+        "failedJobs": []
+      },
+      "mergeState": "clean",
+      "pendingReviewers": [],
+      "jira": {
+        "key": "PROJ-34",
+        "url": "https://yourorg.atlassian.net/browse/PROJ-34",
+        "status": "Review"
+      },
+      "state": "open",
+      "closedAt": null
+    },
+    {
+      "number": 503,
+      "url": "https://github.com/yourorg/backend/pull/503",
+      "title": "Try another database",
+      "branch": "spike",
+      "author": "your-login",
+      "isDraft": true,
+      "createdAt": "2026-12-02T09:00:00Z",
+      "updatedAt": "2026-12-10T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001f70",
+      "reviews": [
+        {
+          "id": "review-6",
+          "author": "bob",
+          "state": "CHANGES_REQUESTED",
+          "submittedAt": "2026-12-05T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f70"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [
+          "bob"
+        ],
+        "decision": "awaiting"
+      },
+      "threads": [
+        {
+          "id": "thread-8",
+          "state": "answered",
+          "opener": "bob",
+          "lastAuthor": "your-login",
+          "watched": false,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/503#discussion_r8",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "pass",
+        "failedJobs": []
+      },
+      "mergeState": "unknown",
+      "pendingReviewers": [],
+      "jira": null,
+      "state": "closed",
+      "closedAt": "2026-12-10T09:00:00Z"
+    },
+    {
+      "number": 504,
+      "url": "https://github.com/yourorg/backend/pull/504",
+      "title": "Bump a library",
+      "branch": "bot/bump-7",
+      "author": "update-bot",
+      "isDraft": false,
+      "createdAt": "2026-12-25T09:00:00Z",
+      "updatedAt": "2026-12-29T12:00:00Z",
+      "headOid": "0000000000000000000000000000000000001f80",
+      "reviews": [
+        {
+          "id": "review-7",
+          "author": "update-bot",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-26T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f80"
+        },
+        {
+          "id": "review-8",
+          "author": "bob",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-26T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f80"
+        },
+        {
+          "id": "review-9",
+          "author": "cid",
+          "state": "APPROVED",
+          "submittedAt": "2026-12-26T09:30:00Z",
+          "commitOid": "0000000000000000000000000000000000001f80"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [
+          "bob",
+          "cid"
+        ],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "approved"
+      },
+      "threads": [
+        {
+          "id": "thread-9",
+          "state": "answered",
+          "opener": "bob",
+          "lastAuthor": "update-bot",
+          "watched": false,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/504#discussion_r9",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "fail",
+        "failedJobs": [
+          "CI / test",
+          "CI / lint"
+        ]
+      },
+      "mergeState": "unstable",
+      "pendingReviewers": [],
+      "jira": null,
+      "state": "open",
+      "closedAt": null
+    },
+    {
+      "number": 505,
+      "url": "https://github.com/yourorg/backend/pull/505",
+      "title": "Left by someone who is gone",
+      "branch": "old-work",
+      "author": "ghost",
+      "isDraft": false,
+      "createdAt": "2026-06-01T09:00:00Z",
+      "updatedAt": "2026-12-01T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001f90",
+      "reviews": [
+        {
+          "id": "review-10",
+          "author": "ghost",
+          "state": "COMMENTED",
+          "submittedAt": "2026-06-02T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f90"
+        },
+        {
+          "id": "review-11",
+          "author": "bob",
+          "state": "APPROVED",
+          "submittedAt": "2026-06-03T09:00:00Z",
+          "commitOid": "0000000000000000000000000000000000001f91"
+        }
+      ],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [
+          "bob"
+        ],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": [
+        {
+          "id": "thread-10",
+          "state": "pending",
+          "opener": "ghost",
+          "lastAuthor": "ghost",
+          "watched": false,
+          "commentCount": 2,
+          "path": "server/queue.go",
+          "url": "https://github.com/yourorg/backend/pull/505#discussion_r10",
+          "lastCommentAt": "2026-12-22T09:00:00Z",
+          "excerpt": "Looks good"
+        }
+      ],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "pass",
+        "failedJobs": []
+      },
+      "mergeState": "dirty",
+      "pendingReviewers": [],
+      "jira": null,
+      "state": "open",
+      "closedAt": null
+    },
+    {
+      "number": 506,
+      "url": "https://github.com/yourorg/backend/pull/506",
+      "title": "A draft for [PROJ-7]",
+      "branch": "draft",
+      "author": "cid",
+      "isDraft": true,
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-29T13:30:00Z",
+      "headOid": "0000000000000000000000000000000000001fa0",
+      "reviews": [],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": [],
+      "threadsTruncated": false,
+      "ci": {
+        "state": "none",
+        "failedJobs": []
+      },
+      "mergeState": "draft",
+      "pendingReviewers": [],
+      "jira": {
+        "key": "PROJ-7",
+        "url": "https://yourorg.atlassian.net/browse/PROJ-7",
+        "status": "Merge"
+      },
+      "state": "open",
+      "closedAt": null
+    },
+    {
+      "number": 507,
+      "url": "https://github.com/yourorg/backend/pull/507",
+      "title": "GitHub gives no threads for this one",
+      "branch": "PROJ-55_slow",
+      "author": "eve",
+      "isDraft": false,
+      "createdAt": "2026-12-20T09:00:00Z",
+      "updatedAt": "2026-12-22T09:00:00Z",
+      "headOid": "0000000000000000000000000000000000001fb0",
+      "reviews": [],
+      "approval": {
+        "threshold": 2,
+        "approvers": [],
+        "staleApprovers": [],
+        "changesRequestedBy": [],
+        "decision": "awaiting"
+      },
+      "threads": null,
+      "threadsTruncated": false,
+      "ci": {
+        "state": "pending",
+        "failedJobs": []
+      },
+      "mergeState": "behind",
+      "pendingReviewers": [],
+      "jira": null,
+      "state": "open",
+      "closedAt": null
+    }
+  ],
+  "tickets": [
+    {
+      "key": "PROJ-34",
+      "url": "https://yourorg.atlassian.net/browse/PROJ-34",
+      "status": "Review",
+      "prs": [
+        502,
+        510
+      ]
+    },
+    {
+      "key": "PROJ-99",
+      "url": "https://yourorg.atlassian.net/browse/PROJ-99",
+      "status": "To Do",
+      "prs": []
+    }
+  ]
+}

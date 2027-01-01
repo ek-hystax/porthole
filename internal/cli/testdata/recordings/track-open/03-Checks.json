@@ -1,0 +1,175 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "Checks",
+    "query": [
+      "query Checks($owner: String!, $name: String!) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    pr505: pullRequest(number: 505) { headRefOid rollupCommits: commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { ...checks } } } } } }",
+      "    pr501: pullRequest(number: 501) { headRefOid rollupCommits: commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { ...checks } } } } } }",
+      "    pr504: pullRequest(number: 504) { headRefOid rollupCommits: commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { ...checks } } } } } }",
+      "    pr506: pullRequest(number: 506) { headRefOid rollupCommits: commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { ...checks } } } } } }",
+      "  }",
+      "}",
+      "fragment checks on StatusCheckRollupContextConnection {",
+      "  pageInfo { hasNextPage }",
+      "  nodes {",
+      "    __typename",
+      "    ... on CheckRun { name status conclusion startedAt checkSuite { workflowRun { workflow { name } } } }",
+      "    ... on StatusContext { context state createdAt }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "owner": "yourorg",
+      "name": "backend"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "pr505": {
+            "headRefOid": "0000000000000000000000000000000000001f90",
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {
+                          "hasNextPage": false
+                        },
+                        "nodes": [
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test",
+                            "status": "COMPLETED",
+                            "conclusion": "SUCCESS",
+                            "startedAt": "2026-12-20T09:00:00Z",
+                            "checkSuite": {
+                              "workflowRun": {
+                                "workflow": {
+                                  "name": "CI"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr501": {
+            "headRefOid": "0000000000000000000000000000000000001f50",
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {
+                          "hasNextPage": false
+                        },
+                        "nodes": [
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test",
+                            "status": "COMPLETED",
+                            "conclusion": "SUCCESS",
+                            "startedAt": "2026-12-20T09:00:00Z",
+                            "checkSuite": {
+                              "workflowRun": {
+                                "workflow": {
+                                  "name": "CI"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "__typename": "StatusContext",
+                            "context": "deploy",
+                            "state": "SUCCESS",
+                            "createdAt": "2026-12-20T09:00:00Z"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr504": {
+            "headRefOid": "0000000000000000000000000000000000001f80",
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "contexts": {
+                        "pageInfo": {
+                          "hasNextPage": false
+                        },
+                        "nodes": [
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test",
+                            "status": "COMPLETED",
+                            "conclusion": "FAILURE",
+                            "startedAt": "2026-12-20T09:00:00Z",
+                            "checkSuite": {
+                              "workflowRun": {
+                                "workflow": {
+                                  "name": "CI"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "lint",
+                            "status": "COMPLETED",
+                            "conclusion": "TIMED_OUT",
+                            "startedAt": "2026-12-20T09:00:00Z",
+                            "checkSuite": {
+                              "workflowRun": {
+                                "workflow": {
+                                  "name": "CI"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pr506": {
+            "headRefOid": "0000000000000000000000000000000000001fa0",
+            "rollupCommits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": null
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

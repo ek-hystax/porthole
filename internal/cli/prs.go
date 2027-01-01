@@ -24,11 +24,15 @@ import (
 func addListFlags(cmd *cobra.Command, watching *watchFlag, long string) {
 	flags := cmd.Flags()
 	flags.Bool("json", false, "print one JSON document in place of the table")
-	flags.BoolP("include-drafts", "d", false, "list draft PRs too")
 	flags.BoolP("long", "l", false, long)
 	flags.BoolP("short-links", "s", false, "show the number of a PR and the key of a ticket in place of their links")
 	flags.BoolP("short-labels", "S", false, `shorten the states of review threads, such as "2 pending" to "2P"`)
 	addWatchFlag(cmd, watching)
+}
+
+// addDraftsFlag is for the commands that leave drafts out.
+func addDraftsFlag(cmd *cobra.Command) {
+	cmd.Flags().BoolP("include-drafts", "d", false, "list draft PRs too")
 }
 
 // tableFlags are the flags that --json cannot be combined with.
@@ -59,10 +63,11 @@ func checkListFlags(cmd *cobra.Command) error {
 	return nil
 }
 
-// boolFlag returns the value of a flag, or nil when it was not given.
+// boolFlag returns the value of a flag, or nil when it was not given or the command has none
+// of that name.
 func boolFlag(cmd *cobra.Command, name string) *bool {
 	flag := cmd.Flag(name)
-	if !flag.Changed {
+	if flag == nil || !flag.Changed {
 		return nil
 	}
 	return new(flag.Value.String() == "true")
@@ -160,10 +165,10 @@ func oldestFirst(found ...[]review.PR) []review.PR {
 type prReport struct {
 	loadedAt   time.Time
 	repo       string
-	viewer     string // the login of the user
+	viewer     string // the login of the user, or empty for a table that is not about them
 	threshold  int
 	watched    review.WatchList
-	prs        []review.PR // oldest first
+	prs        []review.PR // in the order of the output
 	teamLookup teamLookup  // empty when the command does not need the teams
 	details    []detailLookup
 	statuses   statusLookup
@@ -193,6 +198,8 @@ type foundPRs struct {
 	// teams are only needed for the approvals from them, and entry is where they are cached.
 	teams teamLookup
 	entry teamEntry
+	// tickets need a status too, whether or not a PR names them.
+	tickets []*review.Ticket
 }
 
 // loadDetails returns the report for the PRs that a command has found, with the details
@@ -200,7 +207,7 @@ type foundPRs struct {
 func (a *App) loadDetails(ctx context.Context, client *github.Client, s config.Settings, found foundPRs, show prDetails) (prReport, error) {
 	prs, teams := found.prs, found.teams
 	setTickets(prs, s, show.tickets)
-	finishStatuses := a.startStatusLookup(ctx, s, prs)
+	finishStatuses := a.startStatusLookup(ctx, s, prs, found.tickets...)
 	details, err := lookUpDetails(ctx, client, s.Repo, prs, show)
 	// GitHub is asked for the members last, so that a page of them that fails, or that
 	// uses up a limit, takes nothing else away. They do not wait for Jira.

@@ -1,0 +1,264 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "OpenPRs",
+    "query": [
+      "query OpenPRs($owner: String!, $name: String!, $first: Int!, $after: String) {",
+      "  viewer { login }",
+      "  repository(owner: $owner, name: $name) {",
+      "    nameWithOwner",
+      "    pullRequests(states: OPEN, orderBy: {field: CREATED_AT, direction: ASC}, first: $first, after: $after) {",
+      "      pageInfo { hasNextPage endCursor }",
+      "      nodes { ...tracked }",
+      "    }",
+      "  }",
+      "}",
+      "fragment tracked on PullRequest {",
+      "  number",
+      "  title",
+      "  url",
+      "  state",
+      "  isDraft",
+      "  createdAt",
+      "  updatedAt",
+      "  closedAt",
+      "  headRefName",
+      "  headRefOid",
+      "  author { __typename login }",
+      "  reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug name } } } }",
+      "  reviews(first: 100) { pageInfo { hasNextPage } nodes { id state submittedAt author { login } commit { oid } } }",
+      "}"
+    ],
+    "variables": {
+      "owner": "yourorg",
+      "name": "backend",
+      "first": 4
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "viewer": {
+          "login": "your-login"
+        },
+        "repository": {
+          "nameWithOwner": "yourorg/backend",
+          "pullRequests": {
+            "pageInfo": {
+              "hasNextPage": true,
+              "endCursor": "cursor-4"
+            },
+            "nodes": [
+              {
+                "number": 505,
+                "title": "Left by someone who is gone",
+                "url": "https://github.com/yourorg/backend/pull/505",
+                "state": "OPEN",
+                "isDraft": false,
+                "createdAt": "2026-06-01T09:00:00Z",
+                "updatedAt": "2026-12-01T09:00:00Z",
+                "closedAt": null,
+                "headRefName": "old-work",
+                "headRefOid": "0000000000000000000000000000000000001f90",
+                "author": null,
+                "reviewRequests": {
+                  "nodes": []
+                },
+                "reviews": {
+                  "pageInfo": {
+                    "hasNextPage": false
+                  },
+                  "nodes": [
+                    {
+                      "id": "review-10",
+                      "state": "COMMENTED",
+                      "submittedAt": "2026-06-02T09:00:00Z",
+                      "author": null,
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f90"
+                      }
+                    },
+                    {
+                      "id": "review-11",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-06-03T09:00:00Z",
+                      "author": {
+                        "login": "bob"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f91"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "number": 501,
+                "title": "Rename the queue of the mail service",
+                "url": "https://github.com/yourorg/backend/pull/501",
+                "state": "OPEN",
+                "isDraft": false,
+                "createdAt": "2026-11-01T09:00:00Z",
+                "updatedAt": "2026-12-27T09:00:00Z",
+                "closedAt": null,
+                "headRefName": "proj-12-rename-queue",
+                "headRefOid": "0000000000000000000000000000000000001f50",
+                "author": {
+                  "__typename": "User",
+                  "login": "ann"
+                },
+                "reviewRequests": {
+                  "nodes": [
+                    {
+                      "requestedReviewer": {
+                        "login": "bob"
+                      }
+                    },
+                    {
+                      "requestedReviewer": {
+                        "combinedSlug": "yourorg/server-team",
+                        "name": "Server Team"
+                      }
+                    },
+                    {
+                      "requestedReviewer": {}
+                    }
+                  ]
+                },
+                "reviews": {
+                  "pageInfo": {
+                    "hasNextPage": false
+                  },
+                  "nodes": [
+                    {
+                      "id": "review-1",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-12-20T09:00:00Z",
+                      "author": {
+                        "login": "cid"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f50"
+                      }
+                    },
+                    {
+                      "id": "review-2",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-12-19T09:00:00Z",
+                      "author": {
+                        "login": "eve"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f51"
+                      }
+                    },
+                    {
+                      "id": "review-3",
+                      "state": "COMMENTED",
+                      "submittedAt": "2026-12-20T10:00:00Z",
+                      "author": {
+                        "login": "ann"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f50"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "number": 504,
+                "title": "Bump a library",
+                "url": "https://github.com/yourorg/backend/pull/504",
+                "state": "OPEN",
+                "isDraft": false,
+                "createdAt": "2026-12-25T09:00:00Z",
+                "updatedAt": "2026-12-29T12:00:00Z",
+                "closedAt": null,
+                "headRefName": "bot/bump-7",
+                "headRefOid": "0000000000000000000000000000000000001f80",
+                "author": {
+                  "__typename": "Bot",
+                  "login": "update-bot"
+                },
+                "reviewRequests": {
+                  "nodes": []
+                },
+                "reviews": {
+                  "pageInfo": {
+                    "hasNextPage": false
+                  },
+                  "nodes": [
+                    {
+                      "id": "review-7",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-12-26T09:00:00Z",
+                      "author": {
+                        "login": "update-bot"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f80"
+                      }
+                    },
+                    {
+                      "id": "review-8",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-12-26T09:00:00Z",
+                      "author": {
+                        "login": "bob"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f80"
+                      }
+                    },
+                    {
+                      "id": "review-9",
+                      "state": "APPROVED",
+                      "submittedAt": "2026-12-26T09:30:00Z",
+                      "author": {
+                        "login": "cid"
+                      },
+                      "commit": {
+                        "oid": "0000000000000000000000000000000000001f80"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "number": 506,
+                "title": "A draft for [PROJ-7]",
+                "url": "https://github.com/yourorg/backend/pull/506",
+                "state": "OPEN",
+                "isDraft": true,
+                "createdAt": "2026-12-28T09:00:00Z",
+                "updatedAt": "2026-12-29T13:30:00Z",
+                "closedAt": null,
+                "headRefName": "draft",
+                "headRefOid": "0000000000000000000000000000000000001fa0",
+                "author": {
+                  "__typename": "User",
+                  "login": "cid"
+                },
+                "reviewRequests": {
+                  "nodes": []
+                },
+                "reviews": {
+                  "pageInfo": {
+                    "hasNextPage": false
+                  },
+                  "nodes": []
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
