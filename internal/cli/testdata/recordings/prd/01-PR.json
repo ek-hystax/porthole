@@ -1,0 +1,81 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "PR",
+    "query": [
+      "query PR($owner: String!, $name: String!, $number: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) {",
+      "    nameWithOwner",
+      "    pullRequest(number: $number) {",
+      "      number",
+      "      title",
+      "      url",
+      "      isDraft",
+      "      createdAt",
+      "      updatedAt",
+      "      headRefName",
+      "      headRefOid",
+      "      baseRefName",
+      "      author { __typename login }",
+      "      reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { combinedSlug } } } }",
+      "      reviews(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id state submittedAt author { login } commit { oid } } }",
+      "    }",
+      "  }",
+      "  viewer { login }",
+      "}"
+    ],
+    "variables": {"owner": "yourorg", "name": "backend", "number": 501, "after": null}
+  },
+  "response": {
+    "status": 200,
+    "headers": {"X-OAuth-Scopes": "read:org, repo"},
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend",
+          "pullRequest": {
+            "number": 501,
+            "title": "PROJ-51: Limit the exports",
+            "url": "https://github.com/yourorg/backend/pull/501",
+            "isDraft": false,
+            "createdAt": "2026-12-01T09:00:00Z",
+            "updatedAt": "2026-12-26T09:00:00Z",
+            "headRefName": "exports",
+            "headRefOid": "new",
+            "baseRefName": "release/2026.12",
+            "author": {"__typename": "User", "login": "eve"},
+            "reviewRequests": {
+              "nodes": [
+                {"requestedReviewer": {"combinedSlug": "yourorg/data-team"}},
+                {"requestedReviewer": {"login": "bob"}},
+                {"requestedReviewer": {"login": "dan"}},
+                {"requestedReviewer": {"login": "fay"}},
+                {"requestedReviewer": {}}
+              ]
+            },
+            "reviews": {
+              "pageInfo": {"hasNextPage": false, "endCursor": "cursor-end"},
+              "nodes": [
+                {"id": "review-1", "state": "COMMENTED", "submittedAt": "2026-12-02T09:00:00Z", "author": {"login": "eve"}, "commit": {"oid": "old"}},
+                {"id": "review-2", "state": "APPROVED", "submittedAt": "2026-12-03T09:00:00Z", "author": {"login": "zed-has-a-long-login"}, "commit": {"oid": "old"}},
+                {"id": "review-3", "state": "COMMENTED", "submittedAt": "2026-12-03T10:00:00Z", "author": {"login": "fay"}, "commit": {"oid": "old"}},
+                {"id": "review-4", "state": "APPROVED", "submittedAt": "2026-12-04T09:00:00Z", "author": {"login": "cid"}, "commit": {"oid": "old"}},
+                {"id": "review-5", "state": "COMMENTED", "submittedAt": "2026-12-05T09:00:00Z", "author": {"login": "dan"}, "commit": {"oid": "old"}},
+                {"id": "review-6", "state": "APPROVED", "submittedAt": "2026-12-26T10:00:00Z", "author": {"login": "hal"}, "commit": {"oid": "new"}},
+                {"id": "review-7", "state": "APPROVED", "submittedAt": "2026-12-26T09:00:00Z", "author": {"login": "fay"}, "commit": {"oid": "new"}},
+                {"id": "review-8", "state": "COMMENTED", "submittedAt": "2026-12-26T11:00:00Z", "author": {"login": "ida"}, "commit": {"oid": "new"}},
+                {"id": "review-9", "state": "CHANGES_REQUESTED", "submittedAt": "2026-12-26T12:00:00Z", "author": {"login": "jo"}, "commit": {"oid": "new"}},
+                {"id": "review-10", "state": "DISMISSED", "submittedAt": "2026-12-06T09:00:00Z", "author": {"login": "kim"}, "commit": {"oid": "old"}},
+                {"id": "review-11", "state": "COMMENTED", "submittedAt": "2026-12-07T09:00:00Z", "author": null, "commit": {"oid": "old"}},
+                {"id": "review-12", "state": "APPROVED", "submittedAt": "2026-12-27T09:00:00Z", "author": {"login": "your-login"}, "commit": {"oid": "new"}},
+                {"id": "review-13", "state": "PENDING", "submittedAt": null, "author": {"login": "lee"}, "commit": {"oid": "new"}}
+              ]
+            }
+          }
+        },
+        "viewer": {"login": "your-login"}
+      }
+    }
+  }
+}

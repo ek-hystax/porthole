@@ -1,0 +1,26 @@
+␛[32m#501␛[0m  PROJ-51: Limit the exports|
+␛[2mauthor:␛[0m ␛[36meve␛[0m   ␛[2mupdated:␛[0m 3d ago   ␛[2mdecision:␛[0m ␛[33mawaiting approval␛[0m|
+|
+␛[2mPR:␛[0m https://github.com/yourorg/backend/pull/501|
+␛[2mJira:␛[0m https://yourorg.atlassian.net/browse/PROJ-51   ␛[33mReview␛[0m|
+␛[2mBranch:␛[0m exports -> release/2026.12|
+|
+Approved by:|
+  ␛[32mzed-has-a-long-login␛[0m  ␛[33m(stale)␛[0m  -|
+  ␛[32mcid␛[0m                   ␛[2m(team)␛[0m ␛[33m(stale)␛[0m  https://t.me/cid_tg|
+  ␛[32mfay␛[0m                     https://t.me/fay_tg|
+  ␛[32mhal␛[0m                     -|
+  ␛[32myour-login␛[0m            ␛[2m(team)␛[0m  -|
+|
+Waiting on:|
+  bob                   ␛[33mrequested␛[0m          https://t.me/bob_tg|
+  dan                   ␛[33mre-requested␛[0m       -|
+  fay                   ␛[33mre-requested␛[0m       https://t.me/fay_tg|
+  gus                   ␛[33mteam:data-team␛[0m     -|
+  ida                   ␛[36mcommented␛[0m          -|
+  lee                   ␛[33mteam:data-team␛[0m     -|
+                        ␛[36mcommented␛[0m          -|
+  jo                    ␛[31mchanges requested␛[0m  -|
+  kim                   ␛[36mdismissed␛[0m          -|
+  cid                   ␛[33mstale approval␛[0m     https://t.me/cid_tg|
+  zed-has-a-long-login  ␛[33mstale approval␛[0m     -|

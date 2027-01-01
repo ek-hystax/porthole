@@ -34,7 +34,16 @@ func TestParity(t *testing.T) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("cannot build Porthole: %v\n%s", err, out)
 	}
-	for _, c := range parity.Cases {
+	// The cases of prd need a PR of the repo. Without one, the rest is still compared.
+	var prdCases []parity.Case
+	listed, err := withEmptyCache(t, parity.GhPrTools("gh", profile, t.Output()))(t.Context(), parity.PrdSource...)
+	if err == nil {
+		prdCases, err = parity.PrdCases(listed)
+	}
+	if err != nil {
+		t.Errorf("prd is not compared: %v", err)
+	}
+	for _, c := range append(parity.Cases, prdCases...) {
 		// One after the other, because GitHub limits how fast one may search.
 		t.Run(c.String(), func(t *testing.T) {
 			oldTool := withEmptyCache(t, parity.GhPrTools("gh", profile, t.Output()))

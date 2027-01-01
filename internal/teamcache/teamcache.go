@@ -41,7 +41,8 @@ func Dir(goos string, getenv func(string) string) (string, error) {
 	return filepath.Join(home, ".cache", "porthole"), nil
 }
 
-// Cache is a directory with one file for each account and organization.
+// Cache is a directory with one file for each account and organization, and one for each account
+// and team whose review a PR has asked for.
 type Cache struct {
 	Dir      string
 	Lifetime time.Duration    // how old an entry may be

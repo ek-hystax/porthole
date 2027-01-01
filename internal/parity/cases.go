@@ -29,7 +29,7 @@ type Allowance struct {
 }
 
 // Cases are the commands that are compared. A ported command adds its own here,
-// one for each set of flags that changes the output.
+// one for each set of flags that changes the output. Those of prd are in PrdCases.
 var Cases = []Case{
 	{Args: []string{"todo", "--json"}},
 	{Args: []string{"todo", "--json", "--include-drafts"}},

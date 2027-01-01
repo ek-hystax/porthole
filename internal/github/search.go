@@ -129,7 +129,8 @@ type prNode struct {
 	} `json:"reviewRequests"`
 	Reviews struct {
 		PageInfo struct {
-			HasNextPage bool `json:"hasNextPage"`
+			HasNextPage bool   `json:"hasNextPage"`
+			EndCursor   string `json:"endCursor"` // only for one PR
 		} `json:"pageInfo"`
 		Nodes []struct {
 			ID          string    `json:"id"`

@@ -16,3 +16,4 @@ of gh-pr-tools:
     jq -L "$LIB" -f threads.jq threads.cases.json > threads.want.json
     jq -L "$LIB" -f checks.jq checks.cases.json > checks.want.json
     jq -L "$LIB" -f tickets.jq tickets.cases.json > tickets.want.json
+    bash reviewers.sh "$LIB" > reviewers.want.json

@@ -1,0 +1,12 @@
+␛[32m#502␛[0m  Update the dependencies|
+␛[2mauthor:␛[0m ␛[36mapp/robot␛[0m   ␛[2mupdated:␛[0m 30m ago   ␛[2mdecision:␛[0m ␛[32mapproved␛[0m|
+|
+␛[2mPR:␛[0m https://github.com/yourorg/backend/pull/502|
+␛[2mJira:␛[0m -|
+␛[2mBranch:␛[0m updates -> main|
+|
+Approved by:|
+  ␛[32mgus␛[0m    -|
+  ␛[32mhal␛[0m    -|
+|
+␛[32mAll reviewers have approved.␛[0m|

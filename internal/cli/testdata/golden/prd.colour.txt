@@ -1,0 +1,25 @@
+<green>#501</>  PROJ-51: Limit the exports|
+<dim>author:</> <cyan>eve</>   <dim>updated:</> 3d ago   <dim>decision:</> <yellow>awaiting approval</>|
+|
+<dim>PR:</> <link https://github.com/yourorg/backend/pull/501>https://github.com/yourorg/backend/pull/501</link>|
+<dim>Branch:</> exports -> release/2026.12|
+|
+Approved by:|
+  <green>zed-has-a-long-login</>  <yellow>(stale)</>  -|
+  <green>cid</>                   <dim>(team)</> <yellow>(stale)</>  https://t.me/cid_tg|
+  <green>fay</>                     https://t.me/fay_tg|
+  <green>hal</>                     -|
+  <green>your-login</>            <dim>(team)</>  -|
+|
+Waiting on:|
+  bob                   <yellow>requested</>          https://t.me/bob_tg|
+  dan                   <yellow>re-requested</>       -|
+  fay                   <yellow>re-requested</>       https://t.me/fay_tg|
+  gus                   <yellow>team:data-team</>     -|
+  ida                   <cyan>commented</>          -|
+  lee                   <yellow>team:data-team</>     -|
+                        <cyan>commented</>          -|
+  jo                    <red>changes requested</>  -|
+  kim                   <cyan>dismissed</>          -|
+  cid                   <yellow>stale approval</>     https://t.me/cid_tg|
+  zed-has-a-long-login  <yellow>stale approval</>     -|
