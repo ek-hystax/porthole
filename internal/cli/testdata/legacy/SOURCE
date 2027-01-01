@@ -25,6 +25,11 @@ The files prd*.txt hold the text that "prd" prints for the recordings whose name
 "prd". prd.sh adds what only that command asks to the fake gh, and a map of Telegram handles.
 In prd.txt the profile has an account for Jira.
 
+The files stale-branches*.txt hold the tables that "stale-branches" prints for the recordings
+of the same names. That command asks GitHub for a search that no other one has, so
+stale-branches.sh replaces the fake gh of tools.sh with its own. GitHub gives the login of an
+app without "app/" there, and an author whose account is deleted is "ghost".
+
 To make the files again, run this here, with LIB as the lib directory of a checkout of
 gh-pr-tools. The scripts use tools.sh:
 
@@ -54,7 +59,10 @@ gh-pr-tools. The scripts use tools.sh:
     SETS="prd-stale mine-teams" bash prd.sh "$LIB" 503 > prd-stale.txt
     SETS="prd-nobody" bash prd.sh "$LIB" 504 > prd-nobody.txt
 
-The first of these prints the same for a ticket and for a branch, when the recordings of the
+    SETS=stale-branches bash stale-branches.sh "$LIB" > stale-branches.txt
+    SETS=stale-branches-all bash stale-branches.sh "$LIB" --all > stale-branches-all.txt
+
+The first command for prd prints the same for a ticket and for a branch, when the recordings of the
 search are there too:
 
     STATUSES=yes SETS="prd-ticket prd mine-teams prd-jira" bash prd.sh "$LIB" PROJ-51 | diff - prd.txt

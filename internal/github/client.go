@@ -304,10 +304,19 @@ func (c *Client) check(status int, header http.Header, body []byte) error {
 		if message != "" {
 			text += ": " + message
 		}
-		return fmt.Errorf("GitHub answered with %s", text)
+		return &statusError{status, text}
 	}
 	return nil
 }
+
+// statusError is an answer with the status of an error, when nothing better is known about it.
+// A rate limit and an outage that says how long to wait are no statusError, but a pause.
+type statusError struct {
+	status int
+	text   string
+}
+
+func (e *statusError) Error() string { return "GitHub answered with " + e.text }
 
 // missingScopes returns the scopes that the token should have and does not.
 // GitHub lists the scopes in every answer to a token that has them. Fine-grained

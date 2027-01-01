@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Sets up gh-pr-tools for todo.sh, mine.sh, track.sh and prd.sh, which source this file. They set $lib, the
-# lib directory of gh-pr-tools, and $sets, the names of the recordings to answer with. The
-# function gh_pr_tools then runs a command. With STATUSES=yes the profile has an account for
-# Jira.
+# Sets up gh-pr-tools for todo.sh, mine.sh, track.sh, prd.sh and stale-branches.sh, which
+# source this file. They set $lib, the lib directory of gh-pr-tools, and $sets, the names of
+# the recordings to answer with. The function gh_pr_tools then runs a command. With
+# STATUSES=yes the profile has an account for Jira.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

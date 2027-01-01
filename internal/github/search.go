@@ -82,23 +82,33 @@ func (c *Client) searchPRs(ctx context.Context, query, repo, search string, limi
 	if err != nil {
 		return FoundPRs{}, err
 	}
-	noRepo := func(e QueryError) bool {
-		return e.Type == "NOT_FOUND" && len(e.Path) == 1 && e.Path[0] == "repository"
-	}
-	if len(partial) > 0 && !slices.ContainsFunc(partial, noRepo) {
-		return FoundPRs{}, fmt.Errorf("GitHub did not return every PR: %w", partial)
-	}
-	if err := c.checkRepo(repo, data.Repository.NameWithOwner, partial); err != nil {
+	if err := c.checkSearch(repo, data.Repository.NameWithOwner, data.Viewer.Login, partial); err != nil {
 		return FoundPRs{}, err
-	}
-	if data.Viewer.Login == "" {
-		return FoundPRs{}, fmt.Errorf("GitHub did not say who %s belongs to", c.tokenName)
 	}
 	found := FoundPRs{Viewer: data.Viewer.Login, More: data.Search.PageInfo.HasNextPage}
 	for _, node := range data.Search.Nodes {
 		found.PRs = append(found.PRs, node.toPR())
 	}
 	return found, nil
+}
+
+// checkSearch returns an error when a search may lack PRs, when it was not in the repo that it
+// should be in, or when it is not known whose token it used. current is the name of the repo in
+// the answer.
+func (c *Client) checkSearch(repo, current, viewer string, partial QueryErrors) error {
+	noRepo := func(e QueryError) bool {
+		return e.Type == "NOT_FOUND" && len(e.Path) == 1 && e.Path[0] == "repository"
+	}
+	if len(partial) > 0 && !slices.ContainsFunc(partial, noRepo) {
+		return fmt.Errorf("GitHub did not return every PR: %w", partial)
+	}
+	if err := c.checkRepo(repo, current, partial); err != nil {
+		return err
+	}
+	if viewer == "" {
+		return fmt.Errorf("GitHub did not say who %s belongs to", c.tokenName)
+	}
+	return nil
 }
 
 // checkRepo returns an error for a repo that GitHub does not show or that has a new name.

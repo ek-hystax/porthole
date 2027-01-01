@@ -82,6 +82,9 @@ var Cases = []Case{
 	{Args: []string{"track", "--json", "--limit", "20"}},
 	{Args: []string{"track"}, Text: true},
 	{Args: []string{"track", "--long", "--limit", "5", "--short-links", "--short-labels"}, Text: true},
+	{Args: []string{"stale-branches"}, Text: true},
+	{Args: []string{"stale-branches", "--limit", "5"}, Text: true},
+	{Args: []string{"stale-branches", "--all"}, Text: true},
 }
 
 // NamedCases are the cases for PRs and tickets that are named. They belong to one repo, so the

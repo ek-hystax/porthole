@@ -1,0 +1,101 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "https://api.github.com/graphql",
+    "operation": "ClosedPRs",
+    "query": [
+      "query ClosedPRs($owner: String!, $name: String!, $search: String!, $size: Int!, $after: String) {",
+      "  repository(owner: $owner, name: $name) { nameWithOwner }",
+      "  viewer { login }",
+      "  search(query: $search, type: ISSUE, first: $size, after: $after) {",
+      "    issueCount",
+      "    pageInfo { hasNextPage endCursor }",
+      "    nodes {",
+      "      ... on PullRequest {",
+      "        number",
+      "        title",
+      "        url",
+      "        closedAt",
+      "        mergedAt",
+      "        headRefName",
+      "        headRef { id }",
+      "        author { login }",
+      "      }",
+      "    }",
+      "  }",
+      "}"
+    ],
+    "variables": {
+      "after": null,
+      "name": "backend",
+      "owner": "yourorg",
+      "search": "is:closed sort:updated-desc repo:yourorg/backend type:pr",
+      "size": 100
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "X-OAuth-Scopes": "read:org, repo"
+    },
+    "body": {
+      "data": {
+        "repository": {
+          "nameWithOwner": "yourorg/backend"
+        },
+        "viewer": {
+          "login": "your-login"
+        },
+        "search": {
+          "issueCount": 5,
+          "pageInfo": {
+            "hasNextPage": true,
+            "endCursor": "cursor-3"
+          },
+          "nodes": [
+            {
+              "number": 604,
+              "title": "Update the linter",
+              "url": "https://github.com/yourorg/backend/pull/604",
+              "closedAt": "2026-12-26T09:00:00Z",
+              "mergedAt": "2026-12-26T09:00:00Z",
+              "headRefName": "deps/linter",
+              "headRef": {
+                "id": "ref-604"
+              },
+              "author": {
+                "login": "some-bot"
+              }
+            },
+            {
+              "number": 603,
+              "title": "Update the parser",
+              "url": "https://github.com/yourorg/backend/pull/603",
+              "closedAt": "2026-12-26T09:00:00Z",
+              "mergedAt": null,
+              "headRefName": "deps/parser",
+              "headRef": {
+                "id": "ref-603"
+              },
+              "author": {
+                "login": "some-bot"
+              }
+            },
+            {
+              "number": 601,
+              "title": "Log every retry",
+              "url": "https://github.com/yourorg/backend/pull/601",
+              "closedAt": "2026-12-28T09:00:00Z",
+              "mergedAt": "2026-12-28T09:00:00Z",
+              "headRefName": "log-retries",
+              "headRef": null,
+              "author": {
+                "login": "ann"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -147,23 +147,3 @@ func trackListEntries(text string) []string {
 	}
 	return entries
 }
-
-// trackLimit is the value of --limit.
-type trackLimit int
-
-var countPattern = regexp.MustCompile(`^[1-9][0-9]*$`)
-
-// Set is a part of pflag.Value. The type for numbers in pflag takes "010" for 8.
-func (l *trackLimit) Set(text string) error {
-	n, err := strconv.Atoi(text)
-	if err != nil || !countPattern.MatchString(text) {
-		return errors.New("use a number from 1 on, without zeros in front")
-	}
-	*l = trackLimit(n)
-	return nil
-}
-
-func (l *trackLimit) String() string { return strconv.Itoa(int(*l)) }
-
-// Type is a part of pflag.Value.
-func (*trackLimit) Type() string { return "int" }

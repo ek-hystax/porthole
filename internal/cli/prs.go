@@ -3,8 +3,11 @@ package cli
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -34,6 +37,26 @@ func addListFlags(cmd *cobra.Command, watching *watchFlag, long string) {
 func addDraftsFlag(cmd *cobra.Command) {
 	cmd.Flags().BoolP("include-drafts", "d", false, "list draft PRs too")
 }
+
+// limitFlag is the value of --limit.
+type limitFlag int
+
+var countPattern = regexp.MustCompile(`^[1-9][0-9]*$`)
+
+// Set is a part of pflag.Value. The type for numbers in pflag takes "010" for 8.
+func (l *limitFlag) Set(text string) error {
+	n, err := strconv.Atoi(text)
+	if err != nil || !countPattern.MatchString(text) {
+		return errors.New("use a number from 1 on, without zeros in front")
+	}
+	*l = limitFlag(n)
+	return nil
+}
+
+func (l *limitFlag) String() string { return strconv.Itoa(int(*l)) }
+
+// Type is a part of pflag.Value.
+func (*limitFlag) Type() string { return "int" }
 
 // tableFlags are the flags that --json cannot be combined with.
 var tableFlags = []string{"long", "short-links", "short-labels", "watch"}

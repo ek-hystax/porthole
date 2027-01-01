@@ -55,22 +55,23 @@ func TestPrdMatchesGhPrTools(t *testing.T) {
 			t.Parallel()
 			got := runTableOf(t, prdMachine(t, tt.config, tt.recordings...), "prd", true, "", tt.arg)
 			for _, url := range tt.links {
-				got = withoutLink(t, got, url)
+				got = withoutLink(t, got, url, url)
 			}
 			checkLegacyTable(t, tt.file, got)
 		})
 	}
 }
 
-// withoutLink takes the link off an address that is its own text, once. A link that goes
-// elsewhere or has another text stays, so that the comparison with the old tool finds it.
-func withoutLink(t *testing.T, text, url string) string {
+// withoutLink takes the link to an address off a text, once. shown is the text with its
+// colours. A link that goes elsewhere or has another text stays, so that the comparison with
+// the old tool finds it.
+func withoutLink(t *testing.T, text, shown, url string) string {
 	t.Helper()
-	link := "\x1b]8;;" + url + "\x1b\\" + url + "\x1b]8;;\x1b\\"
+	link := "\x1b]8;;" + url + "\x1b\\" + shown + "\x1b]8;;\x1b\\"
 	if strings.Count(text, link) != 1 {
-		t.Errorf("%q does not have one link to %s", text, url)
+		t.Errorf("%q does not have one link to %s with the text %q", text, url, shown)
 	}
-	return strings.Replace(text, link, url, 1)
+	return strings.Replace(text, link, shown, 1)
 }
 
 func TestPrdLinksThePRAndTheTicket(t *testing.T) {
@@ -80,7 +81,7 @@ func TestPrdLinksThePRAndTheTicket(t *testing.T) {
 		return runTableOf(t, prdMachine(t, telegram+siteConfig, "prd-nobody"), "prd", terminal, "", "504")
 	}
 	linked := run(true)
-	if rest := withoutLink(t, withoutLink(t, linked, pr), ticket); strings.Contains(rest, "\x1b]8;") {
+	if rest := withoutLink(t, withoutLink(t, linked, pr, pr), ticket, ticket); strings.Contains(rest, "\x1b]8;") {
 		t.Errorf("%q has another link", linked)
 	}
 	if piped := run(false); strings.Contains(piped, "\x1b") || !strings.Contains(piped, "\nPR: "+pr+"\nJira: "+ticket+"\n") {

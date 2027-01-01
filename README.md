@@ -69,6 +69,10 @@ In the summary of `prd`, Porthole makes the addresses of the PR and of the Jira 
 
 `prd` needs a PR, so its cases are not in `internal/parity/cases.go`. They are for open PRs of the repo that `gh pr-tools todo` lists, by number, one of each kind: the approvals, a request for changes, other reviews, a request to you and a ticket make the kind. The list does not say which teams are asked for a review, so a PR that asks a team is only compared when it is picked for another reason. When the list is empty or fails, the check fails and still compares the other commands.
 
+`stale-branches` leaves out a PR that is open again, because its branch is in use. GitHub's search can find such a PR as closed for a while. `gh-pr-tools` lists it then, with "-" as the time it was closed, and counts it in the line above the table. So the two can differ shortly after someone has opened a PR again.
+
+`stale-branches` also links the number and the URL of each PR, and `gh-pr-tools` does not. The comparison leaves out links, so this does not show as a difference.
+
 The report can hold private titles and logins. It goes to the terminal only. Do not paste it into an issue or a commit.
 
 ## Licence

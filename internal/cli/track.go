@@ -19,7 +19,7 @@ import (
 
 func newTrackCmd(app *App) *cobra.Command {
 	watching := watchFlag{needsUnit: true}
-	limit := trackLimit(50)
+	limit := limitFlag(50)
 	cmd := &cobra.Command{
 		Use:   "track [PR|TICKET]...",
 		Short: "Follow a set of PRs, or all open PRs of the repo",
